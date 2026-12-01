@@ -1,0 +1,389 @@
+// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+package com.evilenor.tuner
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.Choreographer
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.evilenor.tuner.audio.ToneSynth
+import com.evilenor.tuner.audio.TunerAudio
+import com.evilenor.tuner.music.Instruments
+import com.evilenor.tuner.music.Notes
+import com.evilenor.tuner.update.UpdateController
+
+/**
+ * The tuner. One custom view ([TunerView]) draws everything; this activity listens to the microphone, feeds the
+ * detector's readings to the [TunerEngine] and keeps the screen in step. Nothing runs in the background:
+ * the microphone is released the moment the app is not in front.
+ */
+class MainActivity : Activity(), TunerView.Host {
+
+    private lateinit var prefs: Prefs
+    private lateinit var tv: TunerView
+    private lateinit var bar: LinearLayout
+    private lateinit var barText: TextView
+    private lateinit var barBtn: TextView
+    private lateinit var upd: UpdateController
+    private lateinit var audio: TunerAudio
+    private val engine = TunerEngine()
+    private val choreo: Choreographer by lazy { Choreographer.getInstance() }
+
+    private var active = false
+    private var audioReady = false
+    private var lastSeq = -1
+    private var lastResultAt = 0L
+    private var lastFrame = 0L
+    private var muteUntil = 0L
+    private var insetBottom = 0
+    private var micBlocked = false
+
+    private val frameCb = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!active) return
+            val now = SystemClock.uptimeMillis()
+            if (now - lastFrame >= 14L) { lastFrame = now; pump(now) }
+            choreo.postFrameCallback(this)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        prefs = Prefs(this)
+        Palette.apply(Palette.isDark(this, prefs.theme))
+        super.onCreate(savedInstanceState)
+        Ui.window(this)
+        audio = TunerAudio(applicationContext)
+
+        tv = TunerView(this)
+        tv.engine = engine
+        tv.host = this
+        val root = FrameLayout(this)
+        root.addView(tv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        buildUpdateBar(root)
+        setContentView(root)
+        Ui.insets(root) { _, top, _, bottom ->
+            insetBottom = bottom
+            tv.setInsets(top, bottom)
+            (bar.layoutParams as FrameLayout.LayoutParams).bottomMargin = bottom + Ui.dp(this, 14f)
+            bar.requestLayout()
+        }
+
+        upd = UpdateController(this) { renderUpdate() }
+        upd.restore()
+        applyTuning()
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // lifecycle
+    // ------------------------------------------------------------------------------------------------------------
+
+    override fun onResume() {
+        super.onResume()
+        if (Palette.isDark(this, prefs.theme) != Palette.dark) { recreate(); return }
+        active = true
+        applyTuning()
+        if (prefs.keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        if (hasMic()) {
+            startAudio()
+        } else {
+            // First launch: ask once, right away. Afterwards the hint on screen explains and a tap asks again.
+            if (!prefs.sp.getBoolean("asked", false)) {
+                prefs.sp.edit().putBoolean("asked", true).apply()
+                requestMic()
+            }
+            tv.micState = if (micBlocked) 2 else 1
+        }
+        lastFrame = 0L
+        choreo.postFrameCallback(frameCb)
+
+        upd.onResume()
+        if (prefs.autoUpdate) upd.scheduleSilentCheck()
+    }
+
+    override fun onPause() {
+        active = false
+        choreo.removeFrameCallback(frameCb)
+        upd.stop()
+        audioReady = false
+        audio.stop()
+        ToneSynth.stop()
+        super.onPause()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (prefs.theme == 0 && Palette.isDark(this, 0) != Palette.dark) recreate()
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // configuration
+    // ------------------------------------------------------------------------------------------------------------
+
+    /** Applies instrument, tuning, notation and reference pitch from the settings. */
+    private fun applyTuning() {
+        val inst = Instruments.find(prefs.instrument)
+        val tun = inst.tuning(prefs.tuningId(inst.id))
+        val a4 = prefs.a4
+        val same = engine.tuning === tun
+        engine.a4 = a4.toFloat()
+        engine.pro = prefs.strict
+        if (!same) {
+            engine.tuning = tun
+            engine.manualIndex = 0
+            engine.clearTuned()
+        }
+        engine.auto = prefs.auto
+        val r = Notes.searchRange(tun.notes, a4.toFloat())
+        audio.minHz = r[0]
+        audio.maxHz = r[1]
+        tv.tuning = tun
+        tv.tuningLabel = if (tun.isChromatic) getString(inst.nameRes) else getString(inst.nameRes) + " \u00B7 " + getString(tun.nameRes)
+        tv.a4 = a4
+        tv.flats = prefs.flats
+        tv.solfege = prefs.solfege
+        tv.split = prefs.split && inst.styleSelectable
+        tv.auto = prefs.auto
+    }
+
+    private fun applyA4() {
+        val a4 = prefs.a4
+        engine.a4 = a4.toFloat()
+        val r = Notes.searchRange(engine.tuning?.notes ?: IntArray(0), a4.toFloat())
+        audio.minHz = r[0]
+        audio.maxHz = r[1]
+        tv.a4 = a4
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // the loop
+    // ------------------------------------------------------------------------------------------------------------
+
+    private fun pump(now: Long) {
+        val s = engine.s
+        if (audio.isRunning) {
+            if (now < muteUntil) {
+                s.level *= 0.92f
+            } else {
+                val seq = audio.seq
+                if (seq != lastSeq) {
+                    lastSeq = seq
+                    lastResultAt = now
+                    engine.update(audio.latest, now)
+                } else if (now - lastResultAt > 150L) {
+                    engine.update(null, now)
+                }
+            }
+        }
+        if (s.justTuned) onTuned(now)
+        if (audioReady && !audio.isRunning && audio.failed && tv.micState == 0) tv.micState = 3
+        tv.tick(now)
+    }
+
+    private fun onTuned(now: Long) {
+        if (prefs.haptics) {
+            tv.performHapticFeedback(
+                if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS
+            )
+        }
+        if (prefs.ding) {
+            // The chime must not be mistaken for the string: stay deaf for a moment.
+            muteUntil = now + 650L
+            ToneSynth.ding()
+        }
+    }
+
+    private fun playReference(freq: Float) {
+        muteUntil = SystemClock.uptimeMillis() + 2950L
+        engine.resetReading()
+        Thread { ToneSynth.pluck(freq) }.start()
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // microphone
+    // ------------------------------------------------------------------------------------------------------------
+
+    private fun hasMic(): Boolean =
+        Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun requestMic() {
+        if (Build.VERSION.SDK_INT >= 23) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_MIC) return
+        if (hasMic()) {
+            micBlocked = false
+            if (active) startAudio()
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            micBlocked = !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+            tv.micState = if (micBlocked) 2 else 1
+        }
+    }
+
+    private fun startAudio() {
+        if (audio.isRunning) { tv.micState = 0; audioReady = true; return }
+        tv.micState = 0
+        Thread {
+            val ok = audio.start()
+            runOnUiThread {
+                if (!active) {
+                    audio.stop()
+                } else {
+                    tv.micState = if (ok) 0 else 3
+                    audioReady = true
+                    lastSeq = -1
+                }
+            }
+        }.start()
+    }
+
+    override fun onMicTap() {
+        when {
+            hasMic() -> startAudio()
+            micBlocked -> {
+                try {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                } catch (_: Exception) { }
+            }
+            else -> requestMic()
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // TunerView.Host
+    // ------------------------------------------------------------------------------------------------------------
+
+    override fun onSettings() {
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
+    override fun onDonate() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DONATE_URL)))
+        } catch (_: Exception) {
+            Ui.toast(this, DONATE_URL)
+        }
+    }
+
+    override fun onPickTuning() {
+        Sheet.tuningPicker(this, insetBottom, prefs) { applyTuning() }
+    }
+
+    override fun onPickA4() {
+        Sheet.a4Picker(this, insetBottom, prefs) { applyA4() }
+    }
+
+    override fun onToggleAuto() {
+        val a = !prefs.auto
+        prefs.auto = a
+        // Switching to manual keeps you on the string you were tuning.
+        val s = engine.s
+        if (!a && s.hasReading && s.target >= 0) engine.manualIndex = s.target
+        engine.auto = a
+        tv.auto = a
+    }
+
+    override fun onString(index: Int) {
+        val t = engine.tuning ?: return
+        if (index !in t.notes.indices) return
+        if (prefs.auto) {
+            prefs.auto = false
+            engine.auto = false
+            tv.auto = false
+        }
+        engine.manualIndex = index
+        if (prefs.tapSound) playReference(Notes.freq(t.notes[index], prefs.a4.toFloat()))
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // update banner
+    // ------------------------------------------------------------------------------------------------------------
+
+    private fun buildUpdateBar(root: FrameLayout) {
+        bar = LinearLayout(this)
+        bar.orientation = LinearLayout.HORIZONTAL
+        bar.gravity = Gravity.CENTER_VERTICAL
+        bar.background = Ui.rounded(Palette.surfaceHi, Ui.dp(this, 24f).toFloat(), Palette.accent, Ui.dp(this, 1f))
+        bar.setPadding(Ui.dp(this, 18f), Ui.dp(this, 8f), Ui.dp(this, 8f), Ui.dp(this, 8f))
+        barText = Ui.label(this, "", 14f, Palette.text, true)
+        barBtn = Ui.label(this, "", 14f, Palette.onAccent, true)
+        barBtn.gravity = Gravity.CENTER
+        barBtn.minHeight = Ui.dp(this, 40f)
+        barBtn.setPadding(Ui.dp(this, 18f), 0, Ui.dp(this, 18f), 0)
+        barBtn.background = Ui.tap(this, Palette.accent, 20f)
+        bar.addView(barText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        bar.addView(barBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        bar.visibility = View.GONE
+        val lp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        lp.leftMargin = Ui.dp(this, 16f)
+        lp.rightMargin = Ui.dp(this, 16f)
+        lp.bottomMargin = Ui.dp(this, 14f)
+        root.addView(bar, lp)
+        barBtn.setOnClickListener { upd.primary() }
+        barText.setOnClickListener { whatsNew() }
+    }
+
+    private fun renderUpdate() {
+        val i = upd.info
+        val v = i?.version ?: ""
+        when (upd.phase) {
+            UpdateController.Phase.NONE -> {
+                bar.visibility = View.GONE
+                tv.bottomReserve = 0
+                return
+            }
+            UpdateController.Phase.AVAILABLE -> {
+                barText.text = getString(R.string.update_available, v)
+                barBtn.text = getString(R.string.update)
+            }
+            UpdateController.Phase.DOWNLOADING -> {
+                barText.text = getString(R.string.update_downloading, upd.percent)
+                barBtn.text = getString(R.string.update_cancel)
+            }
+            UpdateController.Phase.READY -> {
+                barText.text = getString(R.string.update_ready, v)
+                barBtn.text = getString(R.string.update_install)
+            }
+            UpdateController.Phase.FAILED -> {
+                barText.text = getString(R.string.update_failed)
+                barBtn.text = getString(R.string.update)
+            }
+        }
+        barBtn.isEnabled = !upd.cancelling
+        if (bar.visibility != View.VISIBLE) {
+            bar.visibility = View.VISIBLE
+            tv.bottomReserve = Ui.dp(this, 68f)
+        }
+    }
+
+    private fun whatsNew() {
+        val i = upd.info ?: return
+        if (i.notes.isEmpty()) return
+        // Release notes are Markdown; show them as plain, lightly cleaned text.
+        val text = i.notes.replace(Regex("(?m)^#+\\s*"), "").replace("**", "").replace("`", "")
+            .replace(Regex("\\[([^\\]]+)\\]\\(([^)]+)\\)"), "$1")
+        Sheet.message(this, insetBottom, getString(R.string.whats_new, i.version), text, getString(R.string.ok))
+    }
+
+    companion object {
+        private const val REQ_MIC = 7
+        const val DONATE_URL = "https://the-evilenor.vercel.app/support"
+    }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night (Sosu-style deep violet). -->
+    <color name="bg">#FF1B1827</color>
+    <color name="accent">#FF8E4DFF</color>
+</resources>

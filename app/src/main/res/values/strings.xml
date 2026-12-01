@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">LiteTuner</string>
+
+    <!-- tuner screen -->
+    <string name="hint_play">Play a string</string>
+    <string name="hint_play_any">Play any note</string>
+    <string name="hint_tune_up">Tune up</string>
+    <string name="hint_tune_down">Tune down</string>
+    <string name="hint_in_tune">In tune</string>
+    <string name="hint_mic">Tap to allow the microphone</string>
+    <string name="hint_mic_blocked">Microphone blocked. Tap to open settings</string>
+    <string name="hint_mic_error">Microphone busy. Tap to retry</string>
+    <string name="chip_auto">Auto</string>
+    <string name="chip_manual">Manual</string>
+    <string name="chip_a4">A4 = %1$d Hz</string>
+    <string name="shortcut_tune">Tune</string>
+
+    <!-- instruments -->
+    <string name="inst_guitar">Guitar</string>
+    <string name="inst_bass">Bass</string>
+    <string name="inst_ukulele">Ukulele</string>
+    <string name="inst_violin">Violin</string>
+    <string name="inst_viola">Viola</string>
+    <string name="inst_cello">Cello</string>
+    <string name="inst_banjo">Banjo</string>
+    <string name="inst_mandolin">Mandolin</string>
+    <string name="inst_oud">Oud</string>
+    <string name="inst_chromatic">Chromatic</string>
+
+    <!-- tunings -->
+    <string name="t_standard">Standard</string>
+    <string name="t_halfdown">Half step down</string>
+    <string name="t_fulldown">Full step down</string>
+    <string name="t_dropd">Drop D</string>
+    <string name="t_dropc">Drop C</string>
+    <string name="t_doubledropd">Double drop D</string>
+    <string name="t_dadgad">DADGAD</string>
+    <string name="t_opend">Open D</string>
+    <string name="t_openg">Open G</string>
+    <string name="t_opene">Open E</string>
+    <string name="t_opena">Open A</string>
+    <string name="t_openc">Open C</string>
+    <string name="t_nashville">Nashville</string>
+    <string name="t_g7">7-string standard</string>
+    <string name="t_g7drop">7-string drop A</string>
+    <string name="t_g12">12-string</string>
+    <string name="t_b4">4-string standard</string>
+    <string name="t_b4dropd">4-string drop D</string>
+    <string name="t_b4half">4-string half step down</string>
+    <string name="t_b4full">4-string full step down</string>
+    <string name="t_b5">5-string</string>
+    <string name="t_b6">6-string</string>
+    <string name="t_uke">Standard (high G)</string>
+    <string name="t_ukelowg">Low G</string>
+    <string name="t_ukebari">Baritone</string>
+    <string name="t_banjo">Open G (5-string)</string>
+    <string name="t_oud">Arabic (C F A D G C)</string>
+    <string name="t_chromatic">Any note</string>
+
+    <!-- sheets -->
+    <string name="sheet_tuning">Instrument and tuning</string>
+    <string name="sheet_a4">Reference pitch</string>
+    <string name="a4_value">%1$d Hz</string>
+    <string name="a4_reset">Reset to 440 Hz</string>
+    <string name="ok">OK</string>
+
+    <!-- settings -->
+    <string name="settings_title">Settings</string>
+    <string name="sec_tuning">TUNING</string>
+    <string name="sec_feedback">SOUND AND FEEL</string>
+    <string name="sec_display">DISPLAY</string>
+    <string name="sec_updates">UPDATES</string>
+    <string name="sec_support">SUPPORT</string>
+    <string name="sec_about">ABOUT</string>
+    <string name="set_a4">Reference pitch (A4)</string>
+    <string name="set_headstock">Headstock</string>
+    <string name="set_headstock_sub">Guitar and bass</string>
+    <string name="headstock_split">3 + 3</string>
+    <string name="headstock_inline">In line</string>
+    <string name="set_notation">Note names</string>
+    <string name="notation_letters">Letters (C D E F G A B)</string>
+    <string name="notation_solfege">Solfège (Do Re Mi Fa Sol La Si)</string>
+    <string name="notation_letters_short">C D E</string>
+    <string name="notation_solfege_short">Do Re Mi</string>
+    <string name="set_accidentals">Sharps or flats</string>
+    <string name="acc_sharps">Sharps ♯</string>
+    <string name="acc_flats">Flats ♭</string>
+    <string name="set_precision">Precision</string>
+    <string name="set_precision_sub">How close counts as in tune</string>
+    <string name="prec_strict">Pro ±3¢</string>
+    <string name="prec_relaxed">Relaxed ±5¢</string>
+    <string name="set_tapsound">Play string on tap</string>
+    <string name="set_tapsound_sub">Tap a peg to hear its note</string>
+    <string name="set_ding">Chime when in tune</string>
+    <string name="set_haptics">Vibrate when in tune</string>
+    <string name="set_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Night</string>
+    <string name="theme_light">Day</string>
+    <string name="set_keepon">Keep screen on</string>
+    <string name="set_autoupdate">Check for updates</string>
+    <string name="set_autoupdate_sub">Tiny request to GitHub when the app opens</string>
+    <string name="check_update">Updates</string>
+    <string name="check_now">Check</string>
+    <string name="set_version">Version %1$s</string>
+    <string name="set_source">Source code</string>
+    <string name="donate_button">Support LiteTuner</string>
+    <string name="donate_sub">Free, no ads, no tracking. Kept alive by you.</string>
+    <string name="about">About LiteTuner</string>
+    <string name="about_message">LiteTuner %1$s\n\nA tiny, fast, precise tuner. It opens already listening, finds the string by itself and tells you when it is in tune.\n\nNo ads, no account, no tracking. The microphone is used only while the tuner is on screen and nothing is recorded or sent anywhere.\n\nMade by The Evilenor.\n© 2026 Evilenor. All rights reserved.</string>
+    <string name="footer">made with ♥ by The Evilenor</string>
+
+    <!-- updates -->
+    <string name="update">Update</string>
+    <string name="update_available">Version %1$s is out</string>
+    <string name="update_downloading">Downloading %1$d%%</string>
+    <string name="update_ready">Version %1$s is ready</string>
+    <string name="update_install">Install</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_failed">Update failed. Try again</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_tap_notes">Tap to see what is new</string>
+    <string name="update_allow">Allow LiteTuner to install the update, then come back</string>
+    <string name="update_check_failed">Could not reach GitHub</string>
+    <string name="update_up_to_date">You have the latest version (%1$s)</string>
+    <string name="whats_new">What is new in %1$s</string>
+</resources>

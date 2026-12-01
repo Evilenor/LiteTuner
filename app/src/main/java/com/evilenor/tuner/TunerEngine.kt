@@ -1,0 +1,187 @@
+// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+package com.evilenor.tuner
+
+import com.evilenor.tuner.audio.PitchResult
+import com.evilenor.tuner.music.Notes
+import com.evilenor.tuner.music.Tuning
+import kotlin.math.abs
+import kotlin.math.log10
+
+/** What the screen shows right now. Written only by [TunerEngine], read by the UI (same thread). */
+class TunerState {
+    /** A reading is on screen (live, or still held for a moment after the sound faded). */
+    var hasReading = false
+    /** The microphone is hearing a pitch right now. */
+    var live = false
+    /** Index of the string being tuned, -1 in chromatic mode. */
+    var target = -1
+    /** MIDI note shown (the string's note, or the nearest note in chromatic mode). */
+    var midi = 0
+    var hz = 0f
+    var targetHz = 0f
+    /** Smoothed offset from the target in cents. Positive = sharp. */
+    var cents = 0f
+    var inTune = false
+    /** Pulses true for exactly one [TunerEngine.update] when a string becomes in tune. */
+    var justTuned = false
+    /** 0..1 loudness for the "listening" glow. */
+    var level = 0f
+}
+
+/**
+ * Turns raw pitch readings into a calm, trustworthy display: picks the string (auto) or uses the chosen one
+ * (manual) or the nearest note (chromatic), rejects octave glitches, smooths, holds the last reading for a
+ * moment and decides when a string counts as "in tune". Pure Kotlin, unit-tested.
+ */
+class TunerEngine {
+
+    companion object {
+        const val HOLD_MS = 1300L
+        private const val JUMP_CENTS = 220f
+    }
+
+    val s = TunerState()
+
+    var a4 = Notes.A4_DEFAULT
+        set(v) { field = v; recompute() }
+    var tuning: Tuning? = null
+        set(v) { field = v; recompute(); resetReading() }
+    var auto = true
+    var manualIndex = 0
+        set(v) { field = v; resetReading() }
+    var pro = true
+
+    /** Strings found in tune during this session (shown with a green check). */
+    var tuned = BooleanArray(0)
+        private set
+
+    private var targetHz = FloatArray(0)
+    private val median = FloatArray(5)
+    private var medN = 0
+    private var medPos = 0
+    private var shown = 0f
+    private var lastVoiced = 0L
+    private var candidate = -1
+    private var candidateFrames = 0
+    private var jumpFrames = 0
+    private var lastHz = 0f
+    private var okFrames = 0
+    private var badFrames = 0
+    private var armed = true
+
+    private fun recompute() {
+        val t = tuning
+        targetHz = if (t == null) FloatArray(0) else FloatArray(t.notes.size) { Notes.freq(t.notes[it], a4) }
+        if (tuned.size != targetHz.size) tuned = BooleanArray(targetHz.size)
+    }
+
+    fun clearTuned() { tuned = BooleanArray(targetHz.size) }
+
+    fun resetReading() {
+        s.hasReading = false; s.live = false; s.inTune = false; s.justTuned = false
+        s.target = -1; s.cents = 0f; s.hz = 0f
+        medN = 0; medPos = 0; shown = 0f; candidate = -1; candidateFrames = 0
+        jumpFrames = 0; lastHz = 0f; okFrames = 0; badFrames = 0; armed = true
+    }
+
+    private val tolIn get() = if (pro) 3f else 5f
+    private val tolOut get() = if (pro) 6f else 9f
+
+    /** Feed one detector result (or null when muted). [now] is a monotonic millisecond clock. */
+    fun update(p: PitchResult?, now: Long) {
+        s.justTuned = false
+        if (p != null) {
+            val db = 20f * log10(p.level.coerceAtLeast(1e-5f))
+            s.level = ((db + 62f) / 40f).coerceIn(0f, 1f)
+        } else {
+            s.level *= 0.9f
+        }
+        val voiced = p != null && p.freq > 0f && p.clarity >= 0.72f
+        if (!voiced) {
+            s.live = false
+            if (s.hasReading && now - lastVoiced > HOLD_MS) {
+                s.hasReading = false; s.inTune = false
+                medN = 0; medPos = 0; candidate = -1; candidateFrames = 0; jumpFrames = 0
+                lastHz = 0f; okFrames = 0; badFrames = 0; armed = true
+            }
+            return
+        }
+        val f = p!!.freq
+
+        // A sudden jump of more than ~2 semitones is usually an octave / harmonic glitch: accept it only when it persists.
+        if (s.hasReading && lastHz > 0f && abs(Notes.cents(f, lastHz)) > JUMP_CENTS) {
+            if (++jumpFrames < 4) return
+            medN = 0; medPos = 0; okFrames = 0; badFrames = 0
+        }
+        jumpFrames = 0
+        lastHz = f
+        lastVoiced = now
+        s.live = true
+
+        val chromatic = tuning?.isChromatic != false
+        if (chromatic) {
+            var m = Notes.nearestMidi(f, a4)
+            if (s.hasReading && s.target == -1 && s.midi != 0 &&
+                abs(Notes.cents(f, Notes.freq(s.midi, a4))) < 56f
+            ) m = s.midi
+            if (!s.hasReading || m != s.midi) { medN = 0; medPos = 0; okFrames = 0; badFrames = 0; armed = true }
+            s.target = -1
+            s.midi = m
+            s.targetHz = Notes.freq(m, a4)
+        } else {
+            val t = tuning!!
+            val idx: Int
+            if (!auto) {
+                idx = manualIndex.coerceIn(0, t.notes.size - 1)
+            } else {
+                val near = Notes.nearestTarget(f, targetHz)
+                if (!s.hasReading || s.target < 0) {
+                    idx = near; candidate = -1; candidateFrames = 0
+                } else if (near == s.target) {
+                    idx = s.target; candidate = -1; candidateFrames = 0
+                } else {
+                    if (near == candidate) candidateFrames++ else { candidate = near; candidateFrames = 1 }
+                    if (candidateFrames >= 3) { idx = near; candidate = -1; candidateFrames = 0 } else idx = s.target
+                }
+            }
+            if (idx != s.target) { medN = 0; medPos = 0; okFrames = 0; badFrames = 0; armed = true }
+            s.target = idx
+            s.midi = t.notes[idx]
+            s.targetHz = targetHz[idx]
+        }
+
+        s.hz = f
+        val raw = Notes.cents(f, s.targetHz)
+
+        // Median of the last 5 readings, then a light low-pass: steady needle, still reacts at once to a turn of the peg.
+        median[medPos] = raw
+        medPos = (medPos + 1) % median.size
+        if (medN < median.size) medN++
+        val med = medianOf()
+        if (!s.hasReading || medN <= 1) shown = med else shown += (med - shown) * (if (abs(med - shown) > 10f) 0.7f else 0.45f)
+        s.cents = shown
+        s.hasReading = true
+
+        val a = abs(shown)
+        if (a <= tolIn) { okFrames++; badFrames = 0 } else if (a > tolOut) { badFrames++; okFrames = 0 }
+        if (!s.inTune && okFrames >= 4) {
+            s.inTune = true
+            if (armed) { s.justTuned = true; armed = false }
+            if (s.target >= 0 && s.target < tuned.size) tuned[s.target] = true
+        } else if (s.inTune && badFrames >= 3) {
+            s.inTune = false
+        }
+        if (a > 14f) {
+            armed = true
+            if (s.target >= 0 && s.target < tuned.size && a > 25f) tuned[s.target] = false
+        }
+    }
+
+    private fun medianOf(): Float {
+        val n = medN
+        if (n == 0) return 0f
+        val tmp = FloatArray(n) { median[it] }
+        java.util.Arrays.sort(tmp)
+        return tmp[n / 2]
+    }
+}

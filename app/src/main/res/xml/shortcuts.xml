@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the launcher icon: "Tune" opens straight into the tuner (also pinnable). API 25+. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="tune"
+        android:shortcutShortLabel="@string/shortcut_tune">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.evilenor.tuner.MainActivity"
+            android:targetPackage="com.evilenor.tuner" />
+    </shortcut>
+</shortcuts>
