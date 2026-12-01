@@ -1,5 +1,10 @@
 # LiteTuner Changelog
 
+## 1.1.0 - 2026-12-01
+- New dial: an arc meter like a real tuner (GuitarTuna style) in The Evilenor's chunky ink-outline look. The knob rides the arc, the ticks sit inside it, the note letter sits inside the dial.
+- In tune: the note keeps its cream colour on a green shadow (it was an unreadable green blob), the screen floods green and the knob turns green.
+- Fixed the octave number overlapping the note's shadow.
+
 ## 1.0.1 - 2026-12-01
 - Redesigned tuner screen: real headstock with metal keys, nut and frets, glowing vibrating active string, live listening bars, green in-tune state. Night theme is now the default.
 - Pitch engine: hum/rumble high-pass in the refinement stage, lower silence gate (quiet phone microphones are picked up). New detector tests for mains hum.

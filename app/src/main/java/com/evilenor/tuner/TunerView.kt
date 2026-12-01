@@ -720,7 +720,7 @@ class TunerView(ctx: Context) : View(ctx) {
         } else midi = -1
 
         val ra = if (dim) 0.55f else readAlpha
-        val color = Palette.mix(Palette.withAlpha(Palette.textDim, 150), Palette.mix(Palette.text, Palette.good, goodMix), ra)
+        val color = Palette.mix(Palette.withAlpha(Palette.textDim, 150), Palette.text, ra)
         if (midi < 0) {
             drawListening(c)
             return
@@ -748,7 +748,7 @@ class TunerView(ctx: Context) : View(ctx) {
         val x0 = cx - total / 2f
 
         // the letter sits on a hard coral shadow (green once it is in tune), like the headings on the site
-        val shadow = Palette.withAlpha(Palette.mix(Palette.accent, Palette.good, goodMix), (255f * (0.35f + 0.65f * ra)).toInt())
+        val shadow = Palette.withAlpha(Palette.mix(Palette.accent, 0xFF0B6B47.toInt(), goodMix), (255f * (0.35f + 0.65f * ra)).toInt())
         for (pass in 0..1) {
             val ox = if (pass == 0) sd else 0f
             pText.color = if (pass == 0) shadow else color
@@ -761,7 +761,7 @@ class TunerView(ctx: Context) : View(ctx) {
             }
             pText.textSize = size * 0.30f
             if (pass == 1) pText.color = Palette.mix(Palette.textDim, color, 0.55f)
-            c.drawText(oct, x0 + wl + sd + 5f * d + ox * 0.5f, noteBase + ox * 0.5f, pText)
+            if (pass == 1) c.drawText(oct, x0 + wl + sd + 5f * d, noteBase, pText)
         }
     }
 
