@@ -111,6 +111,23 @@ class TunerEngineTest {
     }
 
     @Test
+    fun overtoneOfALowStringIsFoldedDown() {
+        // A microphone that cannot hear a low string's fundamental makes the detector report the 2nd harmonic.
+        val e = guitar()
+        feed(e, hz("E2", 6f) * 2f, 12)
+        assertEquals(0, e.s.target)
+        assertEquals(6f, e.s.cents, 1f)
+        val a = guitar()
+        feed(a, hz("A2", -9f) * 2f, 12)
+        assertEquals(1, a.s.target)
+        assertEquals(-9f, a.s.cents, 1f)
+        // A real high note is never folded: a detuned high E (down a whole tone) stays a high-E reading.
+        val h = guitar()
+        feed(h, hz("E4", -200f), 12)
+        assertEquals(5, h.s.target)
+    }
+
+    @Test
     fun versionCompare() {
         assertTrue(Updater.compare("1.10.0", "1.9.3") > 0)
         assertTrue(Updater.compare("1.0", "1.0.0") == 0)

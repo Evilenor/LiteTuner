@@ -33,11 +33,13 @@ class PitchDetector {
         private const val W = 1024          // YIN integration window (coarse samples)
         private const val THRESH = 0.15f
         private const val REFINE_HALF = 8   // refine search: +/- this many 44.1 kHz samples
+        private const val GN = 4096         // Goertzel window (44.1 kHz samples)
+        private val hann = FloatArray(GN) { (0.5 - 0.5 * Math.cos(2.0 * Math.PI * it / (GN - 1))).toFloat() }
         private val FIR = floatArrayOf(1f / 20, 2f / 20, 3f / 20, 4f / 20, 4f / 20, 3f / 20, 2f / 20, 1f / 20)
     }
 
     /** RMS (of the low-passed signal) below which nothing is analysed. */
-    @Volatile var gate = 0.0018f
+    @Volatile var gate = 0.0008f
 
     private val full = FloatArray(FULL_N)
     private val lp = FloatArray(FULL_N)
@@ -148,6 +150,10 @@ class PitchDetector {
             for (i in max(tauMin, c - 2)..min(tauMax - 1, c + 2)) if (cm[i] < cm[m]) m = i
             if (cm[m] < 0.22f && cm[m] < cm[tau] + 0.12f) tau = m
         }
+        // 3b. Missing-fundamental guard: phone microphones barely pick up a low E or A, so the 2nd harmonic can look like
+        //     the whole note and the reading lands an octave high. Real energy half-way down (a sub-octave Goertzel bin
+        //     that is a decent share of the candidate's own) plus a periodic signal at twice the lag means the real note is lower.
+        tau = subOctaveGuard(tau, tauMax)
         if (tau < 1 || tau >= tauMax) return PitchResult(0f, 0f, rms)
 
         // 4. Parabolic interpolation on the coarse curve.
@@ -244,6 +250,40 @@ class PitchDetector {
             z2 = z1; z1 = z0
             lp[i] = z0
         }
+    }
+
+    /**
+     * Returns the lag of the note one octave below [tau] when the signal really contains it, otherwise [tau].
+     * Only runs for candidates of 60 Hz and up whose half-frequency is clear of mains hum (50/60 Hz).
+     */
+    private fun subOctaveGuard(tau: Int, tauMax: Int): Int {
+        val f = CSR.toFloat() / tau
+        val half = f * 0.5f
+        val t2 = 2 * tau
+        if (f < 60f || t2 + 3 > tauMax - 1) return tau
+        if (abs(half - 50f) < 12f || abs(half - 60f) < 12f) return tau
+        var m = t2
+        for (i in t2 - 3..t2 + 3) if (cm[i] < cm[m]) m = i
+        if (cm[m] > 0.25f) return tau
+        val aHalf = goertzel(half)
+        val aFull = goertzel(f)
+        return if (aFull > 0f && aHalf > 0.10f * aFull) m else tau
+    }
+
+    /** Hann-windowed Goertzel amplitude (arbitrary scale) of [freq] over the newest [GN] full-rate samples. */
+    private fun goertzel(freq: Float): Float {
+        val w = 2.0 * Math.PI * freq / SR
+        val coeff = 2.0 * Math.cos(w)
+        var s1 = 0.0
+        var s2 = 0.0
+        val start = FULL_N - GN
+        for (i in 0 until GN) {
+            val s = full[start + i] * hann[i] + coeff * s1 - s2
+            s2 = s1
+            s1 = s
+        }
+        val p = s1 * s1 + s2 * s2 - coeff * s1 * s2
+        return sqrt(max(0.0, p)).toFloat()
     }
 
     /** Offset (-1..1) of the vertex of the parabola through three equally spaced points. */

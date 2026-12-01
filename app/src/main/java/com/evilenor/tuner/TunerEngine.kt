@@ -106,7 +106,7 @@ class TunerEngine {
             }
             return
         }
-        val f = p!!.freq
+        val f = fold(p!!.freq)
 
         // A sudden jump of more than ~2 semitones is usually an octave / harmonic glitch: accept it only when it persists.
         if (s.hasReading && lastHz > 0f && abs(Notes.cents(f, lastHz)) > JUMP_CENTS) {
@@ -175,6 +175,29 @@ class TunerEngine {
             armed = true
             if (s.target >= 0 && s.target < tuned.size && a > 25f) tuned[s.target] = false
         }
+    }
+
+    /**
+     * Safety net for a microphone that cannot hear a low string's fundamental: the detector then reports an overtone
+     * (2x, 3x or 4x). When the reading is far from every string (> 120 cents) but dividing it lands on a low string
+     * (below 130 Hz, the range phone microphones roll off), the lower note is the real one. In manual mode only the
+     * chosen string counts. Chromatic mode and higher strings are never folded.
+     */
+    private fun fold(f0: Float): Float {
+        val t = tuning
+        if (t == null || t.isChromatic || targetHz.isEmpty()) return f0
+        val from = if (auto) 0 else manualIndex.coerceIn(0, targetHz.size - 1)
+        val to = if (auto) targetHz.size - 1 else from
+        var nearest = Float.MAX_VALUE
+        for (i in from..to) nearest = minOf(nearest, abs(Notes.cents(f0, targetHz[i])))
+        if (nearest <= 120f) return f0
+        for (d in 2..4) {
+            val g = f0 / d
+            for (i in from..to) {
+                if (targetHz[i] < 130f && abs(Notes.cents(g, targetHz[i])) <= 35f) return g
+            }
+        }
+        return f0
     }
 
     private fun medianOf(): Float {

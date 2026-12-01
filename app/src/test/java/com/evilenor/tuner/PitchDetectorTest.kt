@@ -108,6 +108,18 @@ class PitchDetectorTest {
     }
 
     @Test
+    fun veryWeakFundamentalOfLowStringsStillReadsTheRealNote() {
+        // Cheaper phone microphones: the low E / A fundamental is about 15 dB below its own 2nd harmonic.
+        for (note in arrayOf("E2", "A2", "D3")) {
+            val f = Notes.freq(Notes.parse(note))
+            val res = run(pluck(f, 1.6f, fundamental = 0.08f, noise = 0.003f, seed = 5), 60f, 700f, skip = 0.4f)
+            val (err, share) = score(res, f)
+            assertTrue("$note very weak fundamental: error $err cents", err < 1f)
+            assertTrue("$note very weak fundamental: voiced ${share * 100}%", share > 0.7f)
+        }
+    }
+
+    @Test
     fun noisyRoomStillReadsWithinACent() {
         for (note in arrayOf("E2", "D3", "B3", "E4", "A4", "E5")) {
             val f = Notes.freq(Notes.parse(note))
