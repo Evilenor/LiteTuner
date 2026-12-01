@@ -4,6 +4,7 @@ package com.evilenor.tuner
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
@@ -20,6 +21,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.evilenor.tuner.audio.PitchResult
 import com.evilenor.tuner.audio.ToneSynth
 import com.evilenor.tuner.audio.TunerAudio
 import com.evilenor.tuner.music.Instruments
@@ -51,6 +53,8 @@ class MainActivity : Activity(), TunerView.Host {
     private var muteUntil = 0L
     private var insetBottom = 0
     private var micBlocked = false
+    private var demoMidi = -1
+    private var demoCents = 0f
 
     private val frameCb = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -63,6 +67,7 @@ class MainActivity : Activity(), TunerView.Host {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
+        readDemo()
         Palette.apply(Palette.isDark(this, prefs.theme))
         super.onCreate(savedInstanceState)
         Ui.window(this)
@@ -90,6 +95,21 @@ class MainActivity : Activity(), TunerView.Host {
     // ------------------------------------------------------------------------------------------------------------
     // lifecycle
     // ------------------------------------------------------------------------------------------------------------
+
+    /**
+     * Debug builds only (never in a release APK): lets the CI emulator show the tuner in a given state by faking the
+     * microphone, e.g. `am start ... --ei demo_midi 40 --ef demo_cents -18 --es demo_inst guitar --ei demo_split 1`.
+     */
+    private fun readDemo() {
+        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
+        val i = intent ?: return
+        i.getStringExtra("demo_inst")?.let { prefs.instrument = it }
+        if (i.hasExtra("demo_split")) prefs.split = i.getIntExtra("demo_split", 1) == 1
+        if (i.hasExtra("demo_theme")) prefs.theme = i.getIntExtra("demo_theme", 1)
+        if (i.hasExtra("demo_auto")) prefs.auto = i.getIntExtra("demo_auto", 1) == 1
+        demoMidi = i.getIntExtra("demo_midi", -1)
+        demoCents = i.getFloatExtra("demo_cents", 0f)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -176,7 +196,10 @@ class MainActivity : Activity(), TunerView.Host {
 
     private fun pump(now: Long) {
         val s = engine.s
-        if (audio.isRunning) {
+        if (demoMidi >= 0) {
+            val f = (Notes.freq(demoMidi, prefs.a4.toFloat()) * Math.pow(2.0, demoCents / 1200.0)).toFloat()
+            engine.update(PitchResult(f, 0.95f, 0.06f), now)
+        } else if (audio.isRunning) {
             if (now < muteUntil) {
                 s.level *= 0.92f
             } else {

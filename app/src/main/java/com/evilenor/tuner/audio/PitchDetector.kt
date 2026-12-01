@@ -37,7 +37,7 @@ class PitchDetector {
     }
 
     /** RMS (of the low-passed signal) below which nothing is analysed. */
-    @Volatile var gate = 0.0035f
+    @Volatile var gate = 0.0018f
 
     private val full = FloatArray(FULL_N)
     private val lp = FloatArray(FULL_N)

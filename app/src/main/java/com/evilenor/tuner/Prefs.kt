@@ -64,9 +64,9 @@ class Prefs(ctx: Context) {
         get() = bool("keep_on", true)
         set(v) = put("keep_on", v)
 
-    /** 0 = system, 1 = dark, 2 = light. */
+    /** 0 = system, 1 = dark (the default: it is the look of the app), 2 = light. */
     var theme: Int
-        get() = sp.getInt("theme", 0).coerceIn(0, 2)
+        get() = sp.getInt("theme", 1).coerceIn(0, 2)
         set(v) = sp.edit().putInt("theme", v).apply()
 
     var autoUpdate: Boolean

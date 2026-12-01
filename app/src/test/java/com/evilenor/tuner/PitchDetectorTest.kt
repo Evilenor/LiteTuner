@@ -118,6 +118,22 @@ class PitchDetectorTest {
     }
 
     @Test
+    fun mainsHumAndPhoneMicRolloffDoNotFoolIt() {
+        // A phone on a charger picks up 50/60 Hz hum, and its microphone rolls off everything below ~100 Hz.
+        for (hum in doubleArrayOf(50.0, 60.0)) for (note in arrayOf("E2", "A2", "D3", "G3", "B3", "E4")) {
+            val f = Notes.freq(Notes.parse(note))
+            val x = pluck(f, 1.6f, fundamental = 0.35f, noise = 0.004f, seed = 11)
+            for (i in x.indices) {
+                val t = i.toDouble() / sr
+                x[i] += (0.08 * sin(2 * PI * hum * t) + 0.04 * sin(2 * PI * hum * 2 * t) + 0.02 * sin(2 * PI * hum * 3 * t)).toFloat()
+            }
+            val (err, share) = score(run(x, 60f, 1400f, skip = 0.4f), f)
+            assertTrue("$note with ${hum}Hz hum: error $err cents", err < 1.5f)
+            assertTrue("$note with ${hum}Hz hum: voiced ${share * 100}%", share > 0.7f)
+        }
+    }
+
+    @Test
     fun silenceAndNoiseGiveNoPitch() {
         val quiet = FloatArray(sr) { 0f }
         assertTrue(run(quiet, 60f, 1400f).all { it.freq == 0f })

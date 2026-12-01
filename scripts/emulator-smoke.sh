@@ -47,16 +47,28 @@ else
   sleep 2; need_fg "settings"; shot 2-settings
 fi
 
-echo "== dark theme (API 29+) =="
-if [ "$API" -ge 29 ]; then
-  adb shell cmd uimode night yes >/dev/null 2>&1 || true
-  sleep 2
-  adb shell am force-stop $PKG; sleep 1   # otherwise the already-open Settings screen stays on top
-  launch .MainActivity >/dev/null; sleep 4; need_fg "dark tuner"; shot 6-dark-tuner
-  launch .SettingsActivity >/dev/null; sleep 2; shot 7-dark-settings
-  adb shell cmd uimode night no >/dev/null 2>&1 || true
-  sleep 2
-fi
+echo "== demo states (debug build fakes the microphone, so every tuner state can be photographed) =="
+demo() { # $1 = shot name, rest = intent extras
+  local name="$1"; shift
+  adb shell am force-stop $PKG; sleep 1
+  adb shell am start -W -n "$PKG/.MainActivity" "$@" >/dev/null 2>&1
+  sleep 4
+  need_fg "demo $name"; shot "$name"
+}
+BASE="--es demo_inst guitar --ei demo_split 1 --ei demo_theme 1 --ei demo_auto 1"
+demo 6-flat        $BASE --ei demo_midi 40 --ef demo_cents -18
+demo 7-intune      $BASE --ei demo_midi 40 --ef demo_cents 0.4
+demo 8-sharp       $BASE --ei demo_midi 59 --ef demo_cents 22
+demo 9-bass        --es demo_inst bass --ei demo_split 1 --ei demo_theme 1 --ei demo_auto 1 --ei demo_midi 28 --ef demo_cents -9
+demo 10-ukulele    --es demo_inst ukulele --ei demo_split 1 --ei demo_theme 1 --ei demo_auto 1 --ei demo_midi 69 --ef demo_cents 6
+demo 11-inline     --es demo_inst guitar --ei demo_split 0 --ei demo_theme 1 --ei demo_auto 1 --ei demo_midi 52 --ef demo_cents -30
+demo 12-chromatic  --es demo_inst chromatic --ei demo_theme 1 --ei demo_auto 1 --ei demo_midi 69 --ef demo_cents 14
+demo 13-light      $BASE --ei demo_theme 2 --ei demo_midi 45 --ef demo_cents -6
+demo 14-idle-dark  $BASE
+# leave the app in its normal state for the steps below
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -W -n "$PKG/.MainActivity" $BASE >/dev/null 2>&1; sleep 2
+launch .SettingsActivity >/dev/null; sleep 2; shot 15-settings-dark
 
 echo "== back to tuner, tap around the headstock =="
 adb shell am force-stop $PKG; sleep 1

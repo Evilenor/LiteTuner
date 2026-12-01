@@ -96,7 +96,6 @@ class TunerView(ctx: Context) : View(ctx) {
     private val pBg = Paint()
     private val pGlowA = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pGlowG = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pBody = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -159,11 +158,24 @@ class TunerView(ctx: Context) : View(ctx) {
     private val kOct = arrayOfNulls<String>(MAXS)
     private var kr = 0f
     private var rows = 0
-    private var bodyL = 0f
-    private var bodyR = 0f
-    private var bodyT = 0f
     private var inline = false
     private var neck = false
+
+    // the instrument (headstock, nut, neck, frets)
+    private var woodTop = 0f
+    private var nutY = 0f
+    private var hwTop = 0f
+    private var hwNut = 0f
+    private var taper = 0.4f
+    private val hsPath = Path()
+    private val neckPath = Path()
+    private val slotX = FloatArray(MAXS)
+    private val wound = BooleanArray(MAXS)
+    private val fretY = FloatArray(FRETS + 2)
+    private var fretN = 0
+    private var animT = 0f
+    private val pWood = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pNeck = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pcLabel = arrayOfNulls<String>(12)
     private val pcX = FloatArray(12)
     private val pcY = FloatArray(12)
@@ -193,6 +205,7 @@ class TunerView(ctx: Context) : View(ctx) {
     fun tick(nowMs: Long) {
         val dt = if (lastTick == 0L) 16f else (nowMs - lastTick).coerceIn(1L, 64L).toFloat()
         lastTick = nowMs
+        animT = (nowMs % 1000000L) / 1000f
         val s = engine.s
         val tc = if (s.hasReading) s.cents.coerceIn(-50f, 50f) else 0f
         val target = tc / 50f * SWEEP
@@ -285,7 +298,6 @@ class TunerView(ctx: Context) : View(ctx) {
         val gr = meterR * 2.3f
         pGlowA.shader = RadialGradient(cx, cy, gr, Palette.withAlpha(Palette.accent, if (Palette.dark) 80 else 50), 0, Shader.TileMode.CLAMP)
         pGlowG.shader = RadialGradient(cx, cy, gr, Palette.withAlpha(Palette.good, if (Palette.dark) 95 else 70), 0, Shader.TileMode.CLAMP)
-        pBody.shader = LinearGradient(0f, bodyT, 0f, hsBottom, Palette.surface, Palette.withAlpha(Palette.surface, 0), Shader.TileMode.CLAMP)
         noteKey = -1
     }
 
@@ -294,6 +306,9 @@ class TunerView(ctx: Context) : View(ctx) {
         sn = 0
         neck = false
         inline = false
+        hsPath.rewind()
+        neckPath.rewind()
+        fretN = 0
         if (t == null || t.isChromatic) {
             // 12 pitch-class pegs, 6 + 6
             pcR = min(26f * d, (w - 56f * d) / 12.8f)
@@ -315,39 +330,44 @@ class TunerView(ctx: Context) : View(ctx) {
             val nm = Notes.name(t.notes[i], flats, solfege)
             kLabel[i] = nm.letter + nm.accidental
             kOct[i] = nm.octave.toString()
+            wound[i] = t.notes[i] < 55
         }
+        val h = height.toFloat()
         val hsH = hsBottom - hsTop
         if (split) {
+            // 3 + 3 (or 2 + 2, 5 + 5 ...): the pegs sit on the two edges of the headstock, as on the real thing.
             val nl = (n + 1) / 2
             val nr = n - nl
             rows = max(nl, nr)
-            kr = min(min(30f * d, w * 0.095f), hsH / (rows * 2.5f + 0.6f))
-            val pitch = if (rows > 1) min((hsH - 2f * kr) / (rows - 1), 88f * d) else 0f
+            woodTop = hsTop
+            nutY = hsTop + hsH * 0.80f
+            val headH = nutY - woodTop
+            kr = min(min(30f * d, w * 0.095f), headH / (rows * 2.45f + 0.5f))
+            hwTop = w * 0.185f
+            hwNut = w * 0.105f
+            taper = 0.38f
+            val pitch = if (rows > 1) min((headH - 2f * kr - 16f * d) / (rows - 1), 92f * d) else 0f
             val groupH = 2f * kr + pitch * (rows - 1)
-            val y0 = hsTop + (hsH - groupH) / 2f + kr
-            val lx = max(w * 0.19f, kr + 14f * d)
-            val rx = w - lx
+            val y0 = woodTop + (headH - groupH) / 2f + kr + 4f * d
             for (i in 0 until nl) {
                 val idx = nl - 1 - i
-                kx[idx] = lx; ky[idx] = y0 + i * pitch; side[idx] = -1; rowOf[idx] = i
+                ky[idx] = y0 + i * pitch; side[idx] = -1; rowOf[idx] = i
             }
             for (i in 0 until nr) {
                 val idx = nl + i
-                kx[idx] = rx; ky[idx] = y0 + i * pitch; side[idx] = 1; rowOf[idx] = i
+                ky[idx] = y0 + i * pitch; side[idx] = 1; rowOf[idx] = i
             }
-            bodyL = cx - w * 0.165f
-            bodyR = cx + w * 0.165f
-            bodyT = y0 - kr * 1.35f
+            for (i in 0 until n) kx[i] = cx + side[i] * (hwAt(ky[i]) + kr * 0.34f)
         } else {
+            // all pegs in a row (6-in-line, ukulele, violin ...) on a wide fan-shaped headstock
             inline = true
             val lines = (n + 5) / 6
             val per = (n + lines - 1) / lines
             rows = lines
-            kr = min(min(30f * d, (w - 32f * d) / (per * 2.35f)), hsH / (lines * 2.7f + 1f))
-            val step = (w - 32f * d - 2f * kr) / max(per - 1, 1)
-            val gapX = min(step, kr * 2.6f)
-            val rowGap = kr * 2.7f
-            val firstY = hsTop + kr + 10f * d
+            kr = min(min(28f * d, (w - 40f * d) / (per * 2.5f)), hsH / (lines * 2.9f + 2.4f))
+            val gapX = min((w - 40f * d - 2f * kr) / max(per - 1, 1), kr * 2.7f)
+            val rowGap = kr * 2.55f
+            val firstY = hsTop + kr + 16f * d
             for (i in 0 until n) {
                 val r = i / per
                 val c = i % per
@@ -357,10 +377,60 @@ class TunerView(ctx: Context) : View(ctx) {
                 ky[i] = firstY + r * rowGap
                 side[i] = 0; rowOf[i] = r
             }
-            neck = lines == 1
-            bodyT = firstY
+            woodTop = hsTop
+            hwTop = min(gapX * (per - 1) / 2f + kr * 1.4f, w * 0.46f)
+            hwNut = min(w * 0.115f, hwTop * 0.8f)
+            nutY = min(firstY + (lines - 1) * rowGap + kr + 44f * d, hsBottom - 30f * d)
+            taper = 0.45f
         }
+
+        // nut slots and the neck below them
+        val slotGap = if (n > 1) 2f * hwNut * 0.76f / (n - 1) else 0f
+        for (i in 0 until n) slotX[i] = cx + (i - (n - 1) / 2f) * slotGap
+
+        val steps = 64
+        for (k in 0..steps) {
+            val y = woodTop + (nutY - woodTop) * k / steps
+            val x = cx - hwAt(y)
+            if (k == 0) hsPath.moveTo(x, y) else hsPath.lineTo(x, y)
+        }
+        for (k in steps downTo 0) {
+            val y = woodTop + (nutY - woodTop) * k / steps
+            hsPath.lineTo(cx + hwAt(y), y)
+        }
+        hsPath.close()
+        val bw = hwNut * NECK_FLARE
+        neckPath.moveTo(cx - hwNut, nutY)
+        neckPath.lineTo(cx + hwNut, nutY)
+        neckPath.lineTo(cx + bw, h + 4f * d)
+        neckPath.lineTo(cx - bw, h + 4f * d)
+        neckPath.close()
+        val scale = 927f * d   // frets are spaced like a real 25.5" scale
+        for (k in 1..FRETS) {
+            val fy = nutY + scale * (1f - Math.pow(2.0, -k / 12.0).toFloat())
+            if (fy > h) break
+            fretY[fretN++] = fy
+        }
+        pWood.shader = LinearGradient(0f, woodTop, 0f, nutY, Palette.wood0, Palette.wood1, Shader.TileMode.CLAMP)
+        pNeck.shader = LinearGradient(0f, nutY, 0f, h, Palette.board0, Palette.board1, Shader.TileMode.CLAMP)
     }
+
+    /** Half-width of the headstock at height [y]: wide at the top with rounded corners, tapering into the neck at the nut. */
+    private fun hwAt(y: Float): Float {
+        val s = ((y - woodTop) / max(1f, nutY - woodTop)).coerceIn(0f, 1f)
+        val u = ((s - taper) / (1f - taper)).coerceIn(0f, 1f)
+        var hw = hwTop + (hwNut - hwTop) * (u * u * (3f - 2f * u))
+        val r = 26f * d
+        val dy = y - woodTop
+        if (dy < r) {
+            val q = r - dy
+            hw -= r - sqrt(max(0f, r * r - q * q))
+        }
+        return hw
+    }
+
+    private fun neckHw(y: Float): Float =
+        hwNut + hwNut * (NECK_FLARE - 1f) * ((y - nutY) / max(1f, height - nutY)).coerceIn(0f, 1.2f)
 
     // ------------------------------------------------------------------------------------------------------------
     // drawing
@@ -465,6 +535,11 @@ class TunerView(ctx: Context) : View(ctx) {
         // soft disc behind the note, breathes with the loudness
         pFill.color = Palette.withAlpha(Palette.mix(Palette.accent, Palette.good, goodMix), (18f + 55f * lvl).toInt())
         c.drawCircle(cx, cy, meterR * (0.60f + 0.05f * lvl), pFill)
+        if (goodMix > 0.02f) {
+            pLine.strokeWidth = 3f * d
+            pLine.color = Palette.withAlpha(Palette.good, (goodMix * 210f).toInt())
+            c.drawCircle(cx, cy, meterR * 0.66f, pLine)
+        }
 
         // track and active arc
         arc.set(cx - meterR, cy - meterR, cx + meterR, cy + meterR)
@@ -585,11 +660,7 @@ class TunerView(ctx: Context) : View(ctx) {
         val ra = if (dim) 0.55f else readAlpha
         val color = Palette.mix(Palette.withAlpha(Palette.textDim, 150), Palette.mix(Palette.text, Palette.good, goodMix), ra)
         if (midi < 0) {
-            pText.typeface = tfLight
-            pText.textSize = meterR * 0.9f
-            pText.color = color
-            pText.textAlign = Paint.Align.CENTER
-            centerText(c, "\u2013", cx, noteBase - meterR * 0.31f)
+            drawListening(c)
             return
         }
         val key = midi * 4 + (if (flats) 1 else 0) + (if (solfege) 2 else 0)
@@ -663,67 +734,104 @@ class TunerView(ctx: Context) : View(ctx) {
         val tuned = engine.tuned
         val active = if (s.hasReading) s.target else if (!engine.auto) engine.manualIndex else -1
         val goodNow = s.hasReading && s.inTune
+        val h = height.toFloat()
 
-        // headstock body / neck
-        if (!inline) {
-            rr.set(bodyL, bodyT, bodyR, hsBottom + 60f * d)
-            c.drawRoundRect(rr, 42f * d, 42f * d, pBody)
-            pLine.strokeWidth = 1f * d
-            pLine.color = Palette.withAlpha(Palette.outline, 140)
-            c.drawLine(bodyL + 1f, bodyT + 42f * d, bodyL + 1f, hsBottom, pLine)
-            c.drawLine(bodyR - 1f, bodyT + 42f * d, bodyR - 1f, hsBottom, pLine)
-        } else if (neck) {
-            val f = kx[0] - kr * 0.9f
-            val l = kx[sn - 1] + kr * 0.9f
-            path.rewind()
-            path.moveTo(f, bodyT)
-            path.lineTo(l, bodyT)
-            path.lineTo(cx + (l - cx) * 0.62f, hsBottom)
-            path.lineTo(cx - (cx - f) * 0.62f, hsBottom)
-            path.close()
-            c.drawPath(path, pBody)
+        // fretboard with frets and two position dots
+        c.drawPath(neckPath, pNeck)
+        pLine.strokeWidth = 1.2f * d
+        pLine.color = Palette.withAlpha(Palette.woodEdge, 150)
+        c.drawPath(neckPath, pLine)
+        pLine.strokeWidth = 1.5f * d
+        pLine.color = Palette.withAlpha(Palette.fret, 140)
+        for (k in 0 until fretN) {
+            val hw = neckHw(fretY[k])
+            c.drawLine(cx - hw, fretY[k], cx + hw, fretY[k], pLine)
         }
+        pFill.color = Palette.withAlpha(Palette.fret, 44)
+        if (fretN >= 3) c.drawCircle(cx, (fretY[1] + fretY[2]) / 2f, 4.5f * d, pFill)
+        if (fretN >= 5) c.drawCircle(cx, (fretY[3] + fretY[4]) / 2f, 4.5f * d, pFill)
 
-        // strings
+        // headstock: soft shadow, wood, edge, engraved name
+        c.save()
+        c.translate(0f, 3.5f * d)
+        pFill.color = 0x59000000
+        c.drawPath(hsPath, pFill)
+        c.restore()
+        c.drawPath(hsPath, pWood)
+        pLine.strokeWidth = 1.6f * d
+        pLine.color = Palette.withAlpha(Palette.woodEdge, 235)
+        c.drawPath(hsPath, pLine)
+        rr.set(cx - hwNut - d, nutY - 3.5f * d, cx + hwNut + d, nutY + 3.5f * d)
+        pFill.color = Palette.nut
+        c.drawRoundRect(rr, 3f * d, 3f * d, pFill)
+        pText.typeface = tfLight
+        pText.textSize = 10f * sp
+        pText.letterSpacing = 0.28f
+        pText.textAlign = Paint.Align.CENTER
+        pText.color = Palette.withAlpha(Palette.nut, 78)
+        centerText(c, "LITETUNER", cx, woodTop + 15f * d)
+        pText.letterSpacing = 0f
+
+        // strings: post -> nut slot -> down the neck. The string being tuned glows and shivers with the sound.
+        val amp = if (s.live) min(3.4f * d, lvl * 5f * d) else 0f
         for (i in 0 until sn) {
             val hot = i == active
-            pLine.strokeWidth = (if (hot) 2.6f else 1.6f) * d
-            pLine.color = if (hot) Palette.mix(Palette.accentHi, Palette.good, if (goodNow) 1f else 0f)
-            else Palette.withAlpha(Palette.textDim, 110)
-            if (inline) {
-                if (neck) {
-                    val ex = cx + (kx[i] - cx) * 0.62f
-                    c.drawLine(kx[i], ky[i] + kr, ex, hsBottom, pLine)
+            val tw = (2.7f - 1.5f * i / max(1, sn - 1)) * d + (if (hot) 0.9f * d else 0f)
+            val col = when {
+                hot -> Palette.mix(Palette.accentHi, Palette.good, if (goodNow) 1f else 0f)
+                wound[i] -> Palette.stringWound
+                else -> Palette.stringPlain
+            }
+            val bx = cx + (slotX[i] - cx) * NECK_FLARE
+            if (hot) {
+                pLine.strokeWidth = tw + 7f * d
+                pLine.color = Palette.withAlpha(col, 55)
+                c.drawLine(kx[i], ky[i], slotX[i], nutY, pLine)
+                c.drawLine(slotX[i], nutY, bx, h, pLine)
+            }
+            pLine.strokeWidth = tw
+            pLine.color = if (hot) col else Palette.withAlpha(col, 215)
+            c.drawLine(kx[i], ky[i], slotX[i], nutY, pLine)
+            if (hot && amp > 0.2f) {
+                path.rewind()
+                path.moveTo(slotX[i], nutY)
+                for (k in 1..16) {
+                    val f = k / 16f
+                    val dx = amp * sin(f * 2.4f) * sin(animT * 52f + f * 6f)
+                    path.lineTo(slotX[i] + (bx - slotX[i]) * f + dx, nutY + (h - nutY) * f)
                 }
+                c.drawPath(path, pLine)
             } else {
-                // Peg -> body edge -> nut. The top peg's string lands nearest the middle of the nut (as on a real
-                // 3+3 headstock: E A D | G B E), so the strings fan out without crossing.
-                val dir = side[i].toFloat()
-                val edge = cx + dir * w6()
-                val nutX = cx + dir * (width * 0.016f + width * 0.021f * rowOf[i])
-                c.drawLine(kx[i] - dir * kr, ky[i], edge, ky[i], pLine)
-                c.drawLine(edge, ky[i], nutX, hsBottom, pLine)
+                c.drawLine(slotX[i], nutY, bx, h, pLine)
             }
         }
 
-        // pegs
+        // tuning keys: a note button per string, with a metal rim
         for (i in 0 until sn) {
             val hot = i == active
             val done = i < tuned.size && tuned[i]
             val sc = if (pressed == i) 0.93f else 1f
             val r = kr * sc
+            pFill.color = 0x4D000000
+            c.drawCircle(kx[i], ky[i] + 2.5f * d, r, pFill)
             pFill.color = when {
                 hot && goodNow -> Palette.good
                 hot -> Palette.accent
-                done -> Palette.withAlpha(Palette.good, 38)
+                done -> Palette.mix(Palette.surface, Palette.good, 0.22f)
                 else -> Palette.surface
             }
             c.drawCircle(kx[i], ky[i], r, pFill)
-            pLine.strokeWidth = (if (hot) 0f else 2f) * d
-            if (!hot) {
-                pLine.color = if (done) Palette.good else Palette.outline
-                c.drawCircle(kx[i], ky[i], r - d, pLine)
+            pLine.strokeWidth = 2.2f * d
+            pLine.color = when {
+                hot && goodNow -> 0xCCFFFFFF.toInt()
+                hot -> Palette.accentHi
+                done -> Palette.good
+                else -> Palette.withAlpha(Palette.metal, 200)
             }
+            c.drawCircle(kx[i], ky[i], r - d, pLine)
+            pLine.strokeWidth = 1f * d
+            pLine.color = Palette.withAlpha(Palette.metal, if (hot) 40 else 36)
+            c.drawCircle(kx[i], ky[i], r * 0.80f, pLine)
             val onFill = hot
             pText.textAlign = Paint.Align.CENTER
             pText.typeface = tfMed
@@ -749,7 +857,25 @@ class TunerView(ctx: Context) : View(ctx) {
         }
     }
 
-    private fun w6() = width * 0.165f
+    /** Idle display: a few bars that dance with the sound the microphone hears, so you can see it is listening. */
+    private fun drawListening(c: Canvas) {
+        val bars = 9
+        val gap = meterR * 0.125f
+        val bw = meterR * 0.07f
+        val maxH = meterR * 0.62f
+        val mid = cy - meterR * 0.02f
+        val l = lvl.coerceIn(0f, 1f)
+        for (i in 0 until bars) {
+            val k = i - (bars - 1) / 2f
+            val env = 1f - abs(k) / (bars / 2f + 0.6f)
+            val wob = 0.5f + 0.5f * sin(animT * (2.3f + i * 0.41f) + i * 1.9f)
+            val hgt = bw + maxH * env * (0.06f + 0.94f * l) * (0.45f + 0.55f * wob) + bw * 1.4f * env * (1f - l) * (0.3f + 0.7f * wob)
+            val x = cx + k * gap
+            rr.set(x - bw / 2f, mid - hgt / 2f, x + bw / 2f, mid + hgt / 2f)
+            pFill.color = Palette.withAlpha(Palette.mix(Palette.textDim, Palette.accentHi, l), 200)
+            c.drawRoundRect(rr, bw / 2f, bw / 2f, pFill)
+        }
+    }
 
     private fun drawPitchClasses(c: Canvas, s: TunerState) {
         val pc = if (s.hasReading) ((s.midi % 12) + 12) % 12 else -1
@@ -846,6 +972,8 @@ class TunerView(ctx: Context) : View(ctx) {
         private const val DEG = 0.017453292f
         private const val TICKS = 21
         private const val MAXS = 16
+        private const val FRETS = 16
+        private const val NECK_FLARE = 1.14f
         private const val T_NONE = -1
         private const val T_GEAR = 100
         private const val T_HEART = 101
