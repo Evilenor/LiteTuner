@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 # Smoke test run inside a booted emulator by CI (see .github/workflows/emulator-test.yml).
-# Installs the debug APK, launches the tuner, takes screenshots, stress-taps it with monkey and fails on any crash/ANR.
+# Installs the debug APK, launches the tuner, takes screenshots (light + dark), stress-taps it with monkey
+# and fails on any crash/ANR, on a failed install, or when the app is not really in the foreground.
+# Written to work on API 21+ (old adb shell does not propagate exit codes, so nothing here relies on them).
 set -u
 API="${1:?api level}"
 APK="${2:?apk path}"
@@ -11,58 +13,78 @@ mkdir -p "$OUT"
 fail=0
 
 shot() { adb exec-out screencap -p > "$OUT/api${API}-$1.png" || true; }
-crashes() { adb logcat -d 2>/dev/null | grep -E "FATAL EXCEPTION|ANR in $PKG|Process: $PKG, PID" || true; }
+installed() { adb shell pm list packages 2>/dev/null | tr -d '\r' | grep -q "^package:$PKG$"; }
+foreground() { adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -iE "mResumedActivity|ResumedActivity|mFocusedActivity" | grep -q "$PKG"; }
+launch() { adb shell am start -W -n "$PKG/$1" 2>&1 | tr -d '\r'; }
+need_fg() { # $1 = label
+  for _ in 1 2 3 4 5 6; do foreground && return 0; sleep 1; done
+  echo "FAIL: $PKG is not in the foreground ($1)"; fail=1; return 1
+}
 
 adb wait-for-device
 adb shell input keyevent 82 || true   # dismiss keyguard
 adb logcat -c
-adb install -r -g "$APK" || { echo "INSTALL FAILED"; exit 1; }
-adb shell pm grant $PKG android.permission.RECORD_AUDIO || true
+
+echo "== install =="
+if [ "$API" -ge 23 ]; then adb install -r -g "$APK"; else adb install -r "$APK"; fi
+if ! installed; then echo "FAIL: package is not installed after adb install"; exit 1; fi
+[ "$API" -ge 23 ] && adb shell pm grant $PKG android.permission.RECORD_AUDIO
 
 echo "== cold start =="
-adb shell am start -W -n $PKG/.MainActivity | tee "$OUT/api${API}-start.txt"
+launch .MainActivity | tee "$OUT/api${API}-start.txt"
 sleep 4
+need_fg "after cold start"
 shot 1-tuner
-if ! adb shell pidof $PKG >/dev/null; then echo "App process is not running after launch"; fail=1; fi
 
 echo "== settings screen =="
 adb root >/dev/null 2>&1 || true
 sleep 2
 adb wait-for-device
-if adb shell am start -W -n $PKG/.SettingsActivity | grep -qiE "error|exception|denial"; then
+out="$(launch .SettingsActivity)"; echo "$out"
+if echo "$out" | grep -qiE "error|exception|denial"; then
   echo "WARN: could not open SettingsActivity directly"
 else
+  sleep 2; need_fg "settings"; shot 2-settings
+fi
+
+echo "== dark theme (API 29+) =="
+if [ "$API" -ge 29 ]; then
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
   sleep 2
-  shot 2-settings
+  launch .MainActivity >/dev/null; sleep 3; need_fg "dark tuner"; shot 6-dark-tuner
+  launch .SettingsActivity >/dev/null; sleep 2; shot 7-dark-settings
+  adb shell cmd uimode night no >/dev/null 2>&1 || true
+  sleep 2
 fi
 
 echo "== back to tuner, tap around the headstock =="
-adb shell am start -W -n $PKG/.MainActivity >/dev/null
-sleep 2
-SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
+launch .MainActivity >/dev/null; sleep 2
+SIZE="$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)"
 W="${SIZE%x*}"; H="${SIZE#*x}"
-for p in "0.25 0.45" "0.75 0.45" "0.25 0.60" "0.75 0.60" "0.50 0.75" "0.92 0.06" "0.50 0.92"; do
+# pegs, string names, A4 pill, Auto/Manual pill. (The heart and the tuning pill open other screens, so they are skipped here.)
+for p in "0.19 0.64" "0.81 0.64" "0.19 0.75" "0.81 0.75" "0.19 0.85" "0.81 0.85" "0.17 0.51" "0.87 0.51"; do
   set -- $p
   X="$(awk -v w="$W" -v f="$1" 'BEGIN{printf "%d", w*f}')"
   Y="$(awk -v h="$H" -v f="$2" 'BEGIN{printf "%d", h*f}')"
   adb shell input tap "$X" "$Y" 2>/dev/null || true
   sleep 1
 done
-shot 3-after-taps
+need_fg "after taps"; shot 3-after-taps
 
 echo "== monkey stress =="
-adb shell monkey -p $PKG --throttle 120 --ignore-security-exceptions -s 42 600 > "$OUT/api${API}-monkey.txt" 2>&1 || true
-shot 4-after-monkey
+adb shell monkey -p $PKG --throttle 120 --ignore-security-exceptions --pct-syskeys 0 --pct-appswitch 0 -s 42 600 > "$OUT/api${API}-monkey.txt" 2>&1 || true
+launch .MainActivity >/dev/null; sleep 2
+need_fg "after monkey"; shot 4-after-monkey
 
 echo "== background / foreground (releases mic) =="
 adb shell input keyevent KEYCODE_HOME; sleep 2
-adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 2
-shot 5-resumed
+launch .MainActivity >/dev/null; sleep 2
+need_fg "after resume"; shot 5-resumed
 
 adb logcat -d > "$OUT/api${API}-logcat.txt" || true
-c="$(crashes)"
-if [ -n "$c" ]; then
-  echo "CRASH OR ANR DETECTED:"; echo "$c"; fail=1
+if grep -qE "FATAL EXCEPTION|ANR in $PKG|Process: $PKG, PID" "$OUT/api${API}-logcat.txt"; then
+  echo "CRASH OR ANR DETECTED:"
+  grep -E -B2 -A12 "FATAL EXCEPTION|ANR in $PKG" "$OUT/api${API}-logcat.txt" | head -60
+  fail=1
 fi
-if ! adb shell pidof $PKG >/dev/null; then echo "App died during the test"; fail=1; fi
 exit $fail
