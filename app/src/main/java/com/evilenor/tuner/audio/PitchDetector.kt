@@ -164,7 +164,10 @@ class PitchDetector {
             val w2 = min(4096, FULL_N - hi - 8)
             if (w2 >= 1024) {
                 val b2 = FULL_N - w2 - hi - 1
-                lowPass(max(0, b2 - 600), 3.2f * SR / l0)
+                val warm = max(0, b2 - 1600)
+                lowPass(warm, 3.2f * SR / l0)
+                // Mains hum and handling rumble sit below the string's fundamental; a steep high-pass just under it removes them.
+                highPass(warm, 0.8f * SR / l0)
                 val x = lp
                 var best = lo
                 for (l in lo..hi) {
@@ -207,6 +210,32 @@ class PitchDetector {
         var z1 = s; var z2 = s                           // stage 2: input y (history y1/y2 before update), output z
         for (i in from until FULL_N) {
             val x0 = full[i]
+            val y0 = b0 * x0 + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2
+            val z0 = b0 * y0 + b1 * y1 + b0 * y2 - a1 * z1 - a2 * z2
+            x2 = x1; x1 = x0
+            y2 = y1; y1 = y0
+            z2 = z1; z1 = z0
+            lp[i] = z0
+        }
+    }
+
+    /** 4th-order Butterworth high-pass (two identical biquads) applied in place to [lp] from [from] to the end. */
+    private fun highPass(from: Int, cutoff: Float) {
+        val fc = cutoff.coerceIn(15f, 0.2f * SR)
+        val w = (2.0 * Math.PI * fc / SR)
+        val cw = Math.cos(w)
+        val alpha = Math.sin(w) / (2.0 * 0.70710678)
+        val a0 = 1.0 + alpha
+        val b0 = ((1.0 + cw) / 2.0 / a0).toFloat()
+        val b1 = (-(1.0 + cw) / a0).toFloat()
+        val a1 = (-2.0 * cw / a0).toFloat()
+        val a2 = ((1.0 - alpha) / a0).toFloat()
+        // The input is settled at its first value; a high-pass of a constant is zero, so the output states start at zero.
+        val s = lp[from]
+        var x1 = s; var x2 = s; var y1 = 0f; var y2 = 0f
+        var z1 = 0f; var z2 = 0f
+        for (i in from until FULL_N) {
+            val x0 = lp[i]
             val y0 = b0 * x0 + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2
             val z0 = b0 * y0 + b1 * y1 + b0 * y2 - a1 * z1 - a2 * z2
             x2 = x1; x1 = x0
