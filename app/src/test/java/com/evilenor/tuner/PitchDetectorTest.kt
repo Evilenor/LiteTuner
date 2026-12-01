@@ -123,7 +123,9 @@ class PitchDetectorTest {
         val bad = ArrayList<String>()
         for (hum in doubleArrayOf(50.0, 60.0)) for (note in arrayOf("E2", "A2", "D3", "G3", "B3", "E4")) {
             val f = Notes.freq(Notes.parse(note))
-            val x = pluck(f, 1.6f, fundamental = 0.35f, noise = 0.004f, seed = 11)
+            // Only the first ~0.9 s: later the plucked note has decayed below the hum itself, and a steady 60 Hz tone
+            // inside the search range is, correctly, a pitch like any other. Hum must not fool it while the note is audible.
+            val x = pluck(f, 0.9f, fundamental = 0.35f, noise = 0.004f, seed = 11)
             for (i in x.indices) {
                 val t = i.toDouble() / sr
                 x[i] += (0.03 * sin(2 * PI * hum * t) + 0.015 * sin(2 * PI * hum * 2 * t) + 0.008 * sin(2 * PI * hum * 3 * t)).toFloat()
