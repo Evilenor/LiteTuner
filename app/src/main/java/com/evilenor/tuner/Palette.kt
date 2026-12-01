@@ -5,8 +5,9 @@ import android.content.Context
 import android.content.res.Configuration
 
 /**
- * The colours of the app, in code (no resource lookups while drawing). Two moods built from the two sites that inspired
- * LiteTuner: a deep violet night (Sosu-style, seed #8E4DFF) and a warm cream day (The Evilenor, #FBF3EB).
+ * The colours of the app, in code (no resource lookups while drawing). They come from The Evilenor's own site:
+ * warm cream (#FBF3EB), peach (#E3C2B4), a coral-to-orange accent (#FF5E7E / #FF9F43) and chunky ink outlines with
+ * hard offset shadows. Night is the same palette on a warm ink background; green means "in tune" in both.
  */
 object Palette {
     var dark = true
@@ -27,7 +28,13 @@ object Palette {
     var onAccent = 0
     var scrim = 0
 
-    // the instrument: headstock wood, fretboard, frets, nut, strings and the metal of the tuning keys
+    /** Outline colour of the chunky shapes, and the hard offset shadow behind them. */
+    var ink = 0
+    var hardShadow = 0
+    /** Peach glow behind the note. */
+    var glow = 0
+
+    // the instrument: headstock, fretboard, frets, nut, strings and the rim of the tuning keys
     var wood0 = 0
     var wood1 = 0
     var woodEdge = 0
@@ -44,27 +51,29 @@ object Palette {
     fun apply(dark: Boolean) {
         this.dark = dark
         if (dark) {
-            bg0 = 0xFF1B1827.toInt(); bg1 = 0xFF100E19.toInt()
-            surface = 0xFF262235.toInt(); surfaceHi = 0xFF322D47.toInt(); outline = 0xFF433C5E.toInt()
-            text = 0xFFF5F1FF.toInt(); textDim = 0xFF9E97B8.toInt()
-            accent = 0xFF8E4DFF.toInt(); accentHi = 0xFFB890FF.toInt()
+            bg0 = 0xFF1C1519.toInt(); bg1 = 0xFF100B0F.toInt()
+            surface = 0xFF2A2128.toInt(); surfaceHi = 0xFF3A2E37.toInt(); outline = 0xFF4E3F49.toInt()
+            text = 0xFFFBF3EB.toInt(); textDim = 0xFFB5A4AC.toInt()
+            accent = 0xFFFF5E7E.toInt(); accentHi = 0xFFFF9F43.toInt()
             good = 0xFF3FE0A0.toInt(); warm = 0xFFFFB26B.toInt(); bad = 0xFFFF6B7A.toInt()
-            onAccent = 0xFFFFFFFF.toInt(); scrim = 0xB3000000.toInt()
-            wood0 = 0xFF4E3744.toInt(); wood1 = 0xFF2B1E28.toInt(); woodEdge = 0xFF76596A.toInt()
-            board0 = 0xFF18131F.toInt(); board1 = 0xFF0D0A13.toInt(); fret = 0xFF8F89A6.toInt()
-            nut = 0xFFEDE4D6.toInt(); stringWound = 0xFFD1A978.toInt(); stringPlain = 0xFFDAD5E8.toInt()
-            metal = 0xFFC3BCD8.toInt()
+            onAccent = 0xFF24101A.toInt(); scrim = 0xB3000000.toInt()
+            ink = 0xFFF3E6DC.toInt(); hardShadow = 0xFF000000.toInt(); glow = 0xFFE3C2B4.toInt()
+            wood0 = 0xFFEACBB9.toInt(); wood1 = 0xFFD9AE9D.toInt(); woodEdge = 0xFF24101A.toInt()
+            board0 = 0xFF2E2430.toInt(); board1 = 0xFF1A1219.toInt(); fret = 0xFF8B7A87.toInt()
+            nut = 0xFFFBF3EB.toInt(); stringWound = 0xFFFFC38A.toInt(); stringPlain = 0xFFF0E7E1.toInt()
+            metal = 0xFFE3C2B4.toInt()
         } else {
             bg0 = 0xFFFBF3EB.toInt(); bg1 = 0xFFF3E4D5.toInt()
-            surface = 0xFFFFFAF4.toInt(); surfaceHi = 0xFFF0E0D0.toInt(); outline = 0xFFDFCDBB.toInt()
+            surface = 0xFFFFFAF4.toInt(); surfaceHi = 0xFFF5E4D3.toInt(); outline = 0xFFDFCDBB.toInt()
             text = 0xFF2B2233.toInt(); textDim = 0xFF7D6F84.toInt()
-            accent = 0xFF7A35E8.toInt(); accentHi = 0xFF5B1FC2.toInt()
+            accent = 0xFFFF5E7E.toInt(); accentHi = 0xFFE5601A.toInt()
             good = 0xFF0E9E68.toInt(); warm = 0xFFE07A22.toInt(); bad = 0xFFD63F4B.toInt()
-            onAccent = 0xFFFFFFFF.toInt(); scrim = 0x66000000
-            wood0 = 0xFFC98F5F.toInt(); wood1 = 0xFF9E6840.toInt(); woodEdge = 0xFF744526.toInt()
-            board0 = 0xFF4B3126.toInt(); board1 = 0xFF33201A.toInt(); fret = 0xFFDCCBB4.toInt()
+            onAccent = 0xFF2B1620.toInt(); scrim = 0x66000000
+            ink = 0xFF2B2233.toInt(); hardShadow = 0xFF2B2233.toInt(); glow = 0xFFE3C2B4.toInt()
+            wood0 = 0xFFF3CFBB.toInt(); wood1 = 0xFFE8B49C.toInt(); woodEdge = 0xFF2B2233.toInt()
+            board0 = 0xFF3A2C36.toInt(); board1 = 0xFF2B2233.toInt(); fret = 0xFF9A8896.toInt()
             nut = 0xFFFFF6E8.toInt(); stringWound = 0xFFE3BE88.toInt(); stringPlain = 0xFFF3EADA.toInt()
-            metal = 0xFF8A7F95.toInt()
+            metal = 0xFFE3C2B4.toInt()
         }
     }
 

@@ -103,6 +103,15 @@ class TunerView(ctx: Context) : View(ctx) {
     private val tfLight: Typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
     private val tfMed: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     private val tfReg: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+    private val tfBlack: Typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+    private val pBlobA = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pBlobB = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pDots = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private var dots = FloatArray(0)
+    private var dotsN = 0
+    private val gaugeR = RectF()
+    private var gaugeY = 0f
+    private var gaugeHalf = 0f
     private val arc = RectF()
     private val rr = RectF()
     private val path = Path()
@@ -255,28 +264,29 @@ class TunerView(ctx: Context) : View(ctx) {
         // meter
         val avail = h - top - insetBottom - bottomReserve - 78f * d
         val hsMin = max(0.40f * avail, 200f * d)
-        meterR = min(min(w * 0.40f, 160f * d), (avail - hsMin - 144f * d) / 1.34f).coerceAtLeast(84f * d)
+        meterR = min(min(w * 0.42f, 168f * d), (avail - hsMin - 178f * d) / 1.12f).coerceAtLeast(84f * d)
         val gaugeTop = top + 60f * d
-        cy = gaugeTop + meterR + 10f * d
-        noteBase = cy + 0.34f * meterR
-        hzY = noteBase + 34f * d
-        hintY = hzY + 30f * d
+        cy = gaugeTop + meterR * 0.72f
+        noteBase = gaugeTop + meterR * 1.12f
+        hzY = noteBase + 30f * d
+        gaugeY = hzY + 38f * d
+        hintY = gaugeY + 40f * d
         chipTop = hintY + 22f * d
         chipH = 34f * d
         hsTop = chipTop + chipH + 14f * d
         hsBottom = max(h - insetBottom - bottomReserve - 18f * d, hsTop + 120f * d)
 
-        // ticks: every 5 cents
+        // gauge: a fat pill track, with a tick every 5 cents above it
+        gaugeHalf = w / 2f - 40f * d
+        gaugeR.set(cx - gaugeHalf - 16f * d, gaugeY - 9f * d, cx + gaugeHalf + 16f * d, gaugeY + 9f * d)
         tickN = 21
-        val trackR = meterR
         for (k in 0 until tickN) {
             val c = (k - 10) * 5
-            val a = (c / 50f * SWEEP) * DEG
-            val len = if (c == 0) 20f * d else if (c % 10 == 0) 14f * d else 8f * d
-            val ro = trackR - 18f * d
-            val ri = ro - len
-            tx1[k] = cx + ro * sin(a); ty1[k] = cy - ro * cos(a)
-            tx2[k] = cx + ri * sin(a); ty2[k] = cy - ri * cos(a)
+            val len = if (c == 0) 16f * d else if (c % 10 == 0) 11f * d else 6f * d
+            val x = cx + (k - 10) / 10f * gaugeHalf
+            val yb = gaugeY - 17f * d
+            tx1[k] = x; ty1[k] = yb - len
+            tx2[k] = x; ty2[k] = yb
         }
 
         // chips
@@ -293,11 +303,25 @@ class TunerView(ctx: Context) : View(ctx) {
 
         layoutStrings(w)
 
-        // backgrounds
+        // backgrounds: warm gradient, a peach glow behind the note, two soft colour blobs and a faint dot grid
         pBg.shader = LinearGradient(0f, 0f, 0f, h, Palette.bg0, Palette.bg1, Shader.TileMode.CLAMP)
-        val gr = meterR * 2.3f
-        pGlowA.shader = RadialGradient(cx, cy, gr, Palette.withAlpha(Palette.accent, if (Palette.dark) 80 else 50), 0, Shader.TileMode.CLAMP)
-        pGlowG.shader = RadialGradient(cx, cy, gr, Palette.withAlpha(Palette.good, if (Palette.dark) 95 else 70), 0, Shader.TileMode.CLAMP)
+        val gr = meterR * 2.2f
+        pGlowA.shader = RadialGradient(cx, cy, gr, Palette.withAlpha(Palette.glow, if (Palette.dark) 70 else 120), 0, Shader.TileMode.CLAMP)
+        pGlowG.shader = RadialGradient(cx, cy, gr * 1.3f, Palette.withAlpha(Palette.good, if (Palette.dark) 120 else 90), 0, Shader.TileMode.CLAMP)
+        val ba = w * 0.75f
+        pBlobA.shader = RadialGradient(w * 0.95f, top + 30f * d, ba, Palette.withAlpha(Palette.accent, if (Palette.dark) 56 else 52), 0, Shader.TileMode.CLAMP)
+        pBlobB.shader = RadialGradient(0f, hsTop, w * 0.9f, Palette.withAlpha(Palette.accentHi, if (Palette.dark) 40 else 42), 0, Shader.TileMode.CLAMP)
+        val gap = 22f * d
+        val nx = (w / gap).toInt() + 1
+        val ny = (h / gap).toInt() + 1
+        if (dots.size < nx * ny * 2) dots = FloatArray(nx * ny * 2)
+        dotsN = 0
+        for (iy in 0 until ny) for (ix in 0 until nx) {
+            dots[dotsN++] = ix * gap + gap / 2f
+            dots[dotsN++] = iy * gap + gap / 2f
+        }
+        pDots.strokeWidth = 2.2f * d
+        pDots.color = Palette.withAlpha(Palette.text, if (Palette.dark) 15 else 22)
         noteKey = -1
     }
 
@@ -454,19 +478,19 @@ class TunerView(ctx: Context) : View(ctx) {
         if (w <= 0f) return
         val s = engine.s
 
-        // background + soft glows
+        // background: warm gradient, soft colour blobs, a faint dot grid and a peach glow behind the note
         c.drawRect(0f, 0f, w, h, pBg)
-        c.drawCircle(cx, cy, meterR * 2.3f, pGlowA)
+        c.drawRect(0f, 0f, w, h, pBlobA)
+        c.drawRect(0f, 0f, w, h, pBlobB)
+        c.drawPoints(dots, 0, dotsN, pDots)
+        c.drawCircle(cx, cy, meterR * 2.2f, pGlowA)
         if (goodMix > 0.01f) {
+            // in tune: the whole screen flushes green
+            pFill.color = Palette.withAlpha(Palette.good, (goodMix * (if (Palette.dark) 38f else 34f)).toInt())
+            c.drawRect(0f, 0f, w, h, pFill)
             pGlowG.alpha = (goodMix * 255f).toInt()
-            c.drawCircle(cx, cy, meterR * 2.3f, pGlowG)
+            c.drawCircle(cx, cy, meterR * 2.86f, pGlowG)
         }
-        // vinyl grooves
-        pLine.strokeWidth = 1f * d
-        pLine.color = Palette.withAlpha(Palette.text, if (Palette.dark) 14 else 18)
-        c.drawCircle(cx, cy, meterR * 1.14f, pLine)
-        c.drawCircle(cx, cy, meterR * 1.32f, pLine)
-        c.drawCircle(cx, cy, meterR * 1.54f, pLine)
 
         drawTopBar(c)
         drawMeter(c, s)
@@ -476,120 +500,78 @@ class TunerView(ctx: Context) : View(ctx) {
         // in-tune pulse
         if (pulse <= 1f) {
             val e = 1f - (1f - pulse) * (1f - pulse)
-            pLine.strokeWidth = 3f * d
-            pLine.color = Palette.withAlpha(Palette.good, ((1f - pulse) * 150f).toInt())
-            c.drawCircle(cx, cy, meterR * (0.45f + 0.75f * e), pLine)
+            pLine.strokeWidth = 4f * d
+            pLine.color = Palette.withAlpha(Palette.good, ((1f - pulse) * 170f).toInt())
+            c.drawCircle(cx, cy, meterR * (0.55f + 1.1f * e), pLine)
         }
+    }
+
+    /**
+     * A chunky shape in the style of the site: ink outline, hard offset shadow, and it sinks into its shadow when
+     * pressed. Returns how far the face moved (for the icon or text on it).
+     */
+    private fun chunky(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, fill: Int, down: Boolean, shadow: Float): Float {
+        val o = shadow * d
+        val m = if (down) o - d else 0f
+        rr.set(l + o, t + o, r + o, b + o)
+        pFill.color = Palette.hardShadow
+        c.drawRoundRect(rr, rad, rad, pFill)
+        rr.set(l + m, t + m, r + m, b + m)
+        pFill.color = fill
+        c.drawRoundRect(rr, rad, rad, pFill)
+        pLine.strokeWidth = 2f * d
+        pLine.color = Palette.ink
+        c.drawRoundRect(rr, rad, rad, pLine)
+        return m
     }
 
     private fun drawTopBar(c: Canvas) {
         // settings
         val gx = gearR.centerX(); val gy = gearR.centerY()
-        pFill.color = if (pressed == T_GEAR) Palette.surfaceHi else Palette.surface
-        c.drawCircle(gx, gy, 20f * d, pFill)
-        pLine.strokeWidth = 2f * d
+        var m = chunky(c, gx - 20f * d, gy - 20f * d, gx + 20f * d, gy + 20f * d, 20f * d,
+            if (pressed == T_GEAR) Palette.surfaceHi else Palette.surface, pressed == T_GEAR, 3f)
+        pLine.strokeWidth = 2.2f * d
         pLine.color = Palette.text
-        c.drawLine(gx - 8f * d, gy - 4.5f * d, gx + 8f * d, gy - 4.5f * d, pLine)
-        c.drawLine(gx - 8f * d, gy + 4.5f * d, gx + 8f * d, gy + 4.5f * d, pLine)
-        pFill.color = Palette.accentHi
-        c.drawCircle(gx + 2.5f * d, gy - 4.5f * d, 3f * d, pFill)
-        c.drawCircle(gx - 2.5f * d, gy + 4.5f * d, 3f * d, pFill)
+        c.drawLine(gx - 8f * d + m, gy - 4.5f * d + m, gx + 8f * d + m, gy - 4.5f * d + m, pLine)
+        c.drawLine(gx - 8f * d + m, gy + 4.5f * d + m, gx + 8f * d + m, gy + 4.5f * d + m, pLine)
+        pFill.color = Palette.accent
+        c.drawCircle(gx + 2.5f * d + m, gy - 4.5f * d + m, 3.2f * d, pFill)
+        c.drawCircle(gx - 2.5f * d + m, gy + 4.5f * d + m, 3.2f * d, pFill)
 
         // support heart
         val hx = heartR.centerX(); val hy = heartR.centerY()
-        pFill.color = if (pressed == T_HEART) Palette.surfaceHi else Palette.surface
-        c.drawCircle(hx, hy, 20f * d, pFill)
-        pFill.color = if (Palette.dark) 0xFFFF6B8A.toInt() else 0xFFE04570.toInt()
+        m = chunky(c, hx - 20f * d, hy - 20f * d, hx + 20f * d, hy + 20f * d, 20f * d,
+            if (pressed == T_HEART) Palette.surfaceHi else Palette.surface, pressed == T_HEART, 3f)
+        pFill.color = Palette.accent
         c.save()
-        c.translate(hx - 10f * d, hy - 10.5f * d)
+        c.translate(hx - 10f * d + m, hy - 10.5f * d + m)
         c.scale(20f * d, 20f * d)
         c.drawPath(heart, pFill)
         c.restore()
 
         // instrument + tuning pill
-        rr.set(pillR)
-        pFill.color = if (pressed == T_PILL) Palette.surfaceHi else Palette.surface
-        c.drawRoundRect(rr, 20f * d, 20f * d, pFill)
-        pLine.strokeWidth = 1f * d
-        pLine.color = Palette.outline
-        c.drawRoundRect(rr, 20f * d, 20f * d, pLine)
-        pText.typeface = tfMed
-        pText.textSize = 14.5f * sp
+        m = chunky(c, pillR.left, pillR.top, pillR.right, pillR.bottom, 20f * d,
+            if (pressed == T_PILL) Palette.surfaceHi else Palette.surface, pressed == T_PILL, 3f)
+        pText.typeface = tfBlack
+        pText.textSize = 14f * sp
         pText.color = Palette.text
         pText.textAlign = Paint.Align.CENTER
-        centerText(c, pillLabel, pillR.centerX() - 8f * d, pillR.centerY())
-        val chx = pillR.right - 18f * d
-        val chy = pillR.centerY() - 1f * d
-        pLine.strokeWidth = 2f * d
-        pLine.color = Palette.textDim
-        c.drawLine(chx - 4f * d, chy - 1.5f * d, chx, chy + 2.5f * d, pLine)
-        c.drawLine(chx, chy + 2.5f * d, chx + 4f * d, chy - 1.5f * d, pLine)
+        centerText(c, pillLabel, pillR.centerX() - 8f * d + m, pillR.centerY() + m)
+        val chx = pillR.right - 18f * d + m
+        val chy = pillR.centerY() - 1f * d + m
+        pLine.strokeWidth = 2.4f * d
+        pLine.color = Palette.accent
+        c.drawLine(chx - 4.5f * d, chy - 2f * d, chx, chy + 2.5f * d, pLine)
+        c.drawLine(chx, chy + 2.5f * d, chx + 4.5f * d, chy - 2f * d, pLine)
     }
 
     private fun drawMeter(c: Canvas, s: TunerState) {
         val ra = readAlpha
-        val cents = needle / SWEEP * 50f
+        val frac = (needle / SWEEP).coerceIn(-1f, 1f)
+        val cents = frac * 50f
         val a = abs(cents)
         val col = devColor(a)
-
-        // soft disc behind the note, breathes with the loudness
-        pFill.color = Palette.withAlpha(Palette.mix(Palette.accent, Palette.good, goodMix), (18f + 55f * lvl).toInt())
-        c.drawCircle(cx, cy, meterR * (0.60f + 0.05f * lvl), pFill)
-        if (goodMix > 0.02f) {
-            pLine.strokeWidth = 3f * d
-            pLine.color = Palette.withAlpha(Palette.good, (goodMix * 210f).toInt())
-            c.drawCircle(cx, cy, meterR * 0.66f, pLine)
-        }
-
-        // track and active arc
-        arc.set(cx - meterR, cy - meterR, cx + meterR, cy + meterR)
-        pLine.strokeWidth = 5f * d
-        pLine.color = Palette.withAlpha(Palette.outline, 200)
-        c.drawArc(arc, -90f - SWEEP, 2f * SWEEP, false, pLine)
-        if (ra > 0.02f && abs(needle) > 0.2f) {
-            pLine.color = Palette.withAlpha(col, (230f * ra).toInt())
-            c.drawArc(arc, -90f, needle, false, pLine)
-        }
-
-        // ticks (lit when the needle has passed them)
-        pLine.strokeWidth = 2.2f * d
-        for (k in 0 until tickN) {
-            val tc = (k - 10) * 5f
-            val lit = ra > 0.05f && (if (cents >= 0f) tc in 0f..cents else tc in cents..0f)
-            pLine.color = when {
-                tc == 0f -> Palette.good
-                lit -> Palette.withAlpha(col, 255)
-                abs(tc) <= (if (engine.pro) 3f else 5f) -> Palette.withAlpha(Palette.good, 170)
-                else -> Palette.withAlpha(Palette.textDim, 120)
-            }
-            if (tc == 0f) pLine.strokeWidth = 3.2f * d
-            c.drawLine(tx1[k], ty1[k], tx2[k], ty2[k], pLine)
-            if (tc == 0f) pLine.strokeWidth = 2.2f * d
-        }
-
-        // marker
-        val ang = needle * DEG
-        val mx = cx + meterR * sin(ang)
-        val my = cy - meterR * cos(ang)
-        val ma = 0.30f + 0.70f * ra
-        pFill.color = Palette.withAlpha(col, (70f * ma).toInt())
-        c.drawCircle(mx, my, 14f * d, pFill)
-        pFill.color = Palette.withAlpha(if (ra > 0.05f) col else Palette.textDim, (255f * ma).toInt())
-        c.drawCircle(mx, my, 8.5f * d, pFill)
-        pFill.color = Palette.bg0
-        c.drawCircle(mx, my, 3.2f * d, pFill)
-
-        // flat / sharp markers at the ends of the arc
-        val ea = (SWEEP + 12f) * DEG
-        val fl = if (ra > 0.05f) (-cents / 22f).coerceIn(0f, 1f) else 0f
-        val sh = if (ra > 0.05f) (cents / 22f).coerceIn(0f, 1f) else 0f
-        pText.typeface = tfReg
-        pText.textSize = 24f * sp
-        pText.textAlign = Paint.Align.CENTER
-        pText.color = Palette.mix(Palette.textDim, devColor(a), fl)
-        centerText(c, "\u266D", cx - meterR * sin(ea) * 1.0f, cy - meterR * cos(ea))
-        pText.color = Palette.mix(Palette.textDim, devColor(a), sh)
-        centerText(c, "\u266F", cx + meterR * sin(ea) * 1.0f, cy - meterR * cos(ea))
+        val tol = if (engine.pro) 3f else 5f
 
         drawNote(c, s)
 
@@ -607,12 +589,64 @@ class TunerView(ctx: Context) : View(ctx) {
             }
         }
         if (hzStr.isNotEmpty()) {
-            pText.typeface = tfReg
-            pText.textSize = 14f * sp
+            pText.typeface = tfMed
+            pText.textSize = 15f * sp
             pText.color = Palette.withAlpha(Palette.textDim, (255f * ra).toInt())
             pText.textAlign = Paint.Align.CENTER
             centerText(c, hzStr, cx, hzY)
         }
+
+        // gauge: pill track, green zone in the middle, the part between the middle and the knob lit
+        chunky(c, gaugeR.left, gaugeR.top, gaugeR.right, gaugeR.bottom, 9f * d, Palette.surface, false, 3f)
+        val zw = tol / 50f * gaugeHalf
+        rr.set(cx - zw, gaugeR.top + 3.5f * d, cx + zw, gaugeR.bottom - 3.5f * d)
+        pFill.color = Palette.withAlpha(Palette.good, if (goodMix > 0.05f) 255 else 120)
+        c.drawRoundRect(rr, 5f * d, 5f * d, pFill)
+        val kxp = cx + frac * gaugeHalf
+        if (ra > 0.02f && abs(frac) > 0.01f) {
+            rr.set(min(cx, kxp), gaugeR.top + 3.5f * d, max(cx, kxp), gaugeR.bottom - 3.5f * d)
+            pFill.color = Palette.withAlpha(col, (215f * ra).toInt())
+            c.drawRoundRect(rr, 5f * d, 5f * d, pFill)
+        }
+
+        // ticks above the track, lit as the knob passes them
+        pLine.strokeWidth = 2.6f * d
+        for (k in 0 until tickN) {
+            val tc = (k - 10) * 5f
+            val lit = ra > 0.05f && (if (cents >= 0f) tc in 0f..cents else tc in cents..0f)
+            pLine.color = when {
+                tc == 0f -> Palette.good
+                lit -> col
+                abs(tc) <= tol -> Palette.withAlpha(Palette.good, 190)
+                else -> Palette.withAlpha(Palette.textDim, 140)
+            }
+            if (tc == 0f) pLine.strokeWidth = 3.8f * d
+            c.drawLine(tx1[k], ty1[k], tx2[k], ty2[k], pLine)
+            if (tc == 0f) pLine.strokeWidth = 2.6f * d
+        }
+
+        // knob
+        val kk = if (ra > 0.05f) col else Palette.textDim
+        pFill.color = Palette.hardShadow
+        c.drawCircle(kxp + 3f * d, gaugeY + 3f * d, 15f * d, pFill)
+        pFill.color = kk
+        c.drawCircle(kxp, gaugeY, 15f * d, pFill)
+        pLine.strokeWidth = 2.4f * d
+        pLine.color = Palette.ink
+        c.drawCircle(kxp, gaugeY, 15f * d, pLine)
+        pFill.color = Palette.onAccent
+        c.drawCircle(kxp, gaugeY, 3.6f * d, pFill)
+
+        // flat / sharp marks at the ends
+        val fl = if (ra > 0.05f) (-cents / 22f).coerceIn(0f, 1f) else 0f
+        val sh = if (ra > 0.05f) (cents / 22f).coerceIn(0f, 1f) else 0f
+        pText.typeface = tfBlack
+        pText.textSize = 22f * sp
+        pText.textAlign = Paint.Align.CENTER
+        pText.color = Palette.mix(Palette.textDim, devColor(a), fl)
+        centerText(c, "\u266D", cx - gaugeHalf, gaugeY - 42f * d)
+        pText.color = Palette.mix(Palette.textDim, devColor(a), sh)
+        centerText(c, "\u266F", cx + gaugeHalf, gaugeY - 42f * d)
 
         // hint line
         val hint: String
@@ -631,20 +665,33 @@ class TunerView(ctx: Context) : View(ctx) {
         } else {
             hint = sDown; hc = Palette.warm
         }
-        pText.typeface = tfMed
-        pText.textSize = 15f * sp
+        pText.typeface = tfBlack
+        pText.textSize = 17f * sp
         pText.color = hc
         pText.textAlign = Paint.Align.CENTER
         val inTune = micState == 0 && s.hasReading && s.inTune
         val tw = pText.measureText(hint)
-        val off = if (inTune) 11f * d else 0f
+        val off = if (inTune) 13f * d else 0f
         centerText(c, hint, cx + off, hintY)
         if (inTune) {
-            val bx = cx - tw / 2f - 2f * d
-            pLine.strokeWidth = 2.4f * d
+            val bx = cx - tw / 2f - 4f * d
+            pLine.strokeWidth = 3f * d
             pLine.color = Palette.good
-            c.drawLine(bx - 8f * d, hintY + 0.5f * d, bx - 4f * d, hintY + 5f * d, pLine)
-            c.drawLine(bx - 4f * d, hintY + 5f * d, bx + 4f * d, hintY - 5f * d, pLine)
+            c.drawLine(bx - 9f * d, hintY + 0.5f * d, bx - 4f * d, hintY + 6f * d, pLine)
+            c.drawLine(bx - 4f * d, hintY + 6f * d, bx + 6f * d, hintY - 6f * d, pLine)
+        } else if (micState == 0 && s.hasReading) {
+            // an arrow pointing the way the string has to go
+            val up = s.cents < 0f
+            val ax = cx - tw / 2f - 18f * d
+            pFill.color = hc
+            path.rewind()
+            if (up) {
+                path.moveTo(ax, hintY - 8f * d); path.lineTo(ax - 8f * d, hintY + 5f * d); path.lineTo(ax + 8f * d, hintY + 5f * d)
+            } else {
+                path.moveTo(ax, hintY + 8f * d); path.lineTo(ax - 8f * d, hintY - 5f * d); path.lineTo(ax + 8f * d, hintY - 5f * d)
+            }
+            path.close()
+            c.drawPath(path, pFill)
         }
     }
 
@@ -666,67 +713,59 @@ class TunerView(ctx: Context) : View(ctx) {
         val key = midi * 4 + (if (flats) 1 else 0) + (if (solfege) 2 else 0)
         if (key != noteKey) { noteKey = key; note = Notes.name(midi, flats, solfege) }
         val nn = note ?: return
-        var size = meterR * 0.95f
+        var size = meterR * 1.22f
         val oct = nn.octave.toString()
         pText.textAlign = Paint.Align.LEFT
-        pText.typeface = tfLight
+        pText.typeface = tfBlack
         pText.textSize = size
         val wl0 = pText.measureText(nn.letter)
         val side0 = max(size * 0.42f * 0.62f * nn.accidental.length, size * 0.30f * 0.58f * oct.length)
-        val maxW = meterR * 1.18f
+        val maxW = width * 0.60f
         if (wl0 + side0 > maxW) size *= maxW / (wl0 + side0)
         pText.textSize = size
         val wl = pText.measureText(nn.letter)
-        pText.typeface = tfReg
         pText.textSize = size * 0.42f
         val wa = if (nn.accidental.isEmpty()) 0f else pText.measureText(nn.accidental)
         pText.textSize = size * 0.30f
         val wo = pText.measureText(oct)
         val total = wl + max(wa, wo) + 4f * d
         val x0 = cx - total / 2f
+        val sd = max(3f * d, size * 0.035f)
 
-        pText.color = color
-        pText.typeface = tfLight
-        pText.textSize = size
-        c.drawText(nn.letter, x0, noteBase, pText)
-        pText.typeface = tfReg
-        if (wa > 0f) {
-            pText.textSize = size * 0.42f
-            c.drawText(nn.accidental, x0 + wl + 3f * d, noteBase - size * 0.46f, pText)
+        // the letter sits on a hard coral shadow (green once it is in tune), like the headings on the site
+        val shadow = Palette.withAlpha(Palette.mix(Palette.accent, Palette.good, goodMix), (255f * (0.35f + 0.65f * ra)).toInt())
+        for (pass in 0..1) {
+            val ox = if (pass == 0) sd else 0f
+            pText.color = if (pass == 0) shadow else color
+            pText.typeface = tfBlack
+            pText.textSize = size
+            c.drawText(nn.letter, x0 + ox, noteBase + ox, pText)
+            if (wa > 0f) {
+                pText.textSize = size * 0.42f
+                c.drawText(nn.accidental, x0 + wl + 3f * d + ox, noteBase - size * 0.46f + ox, pText)
+            }
+            pText.textSize = size * 0.30f
+            if (pass == 1) pText.color = Palette.withAlpha(color, (210f * (0.3f + 0.7f * ra)).toInt())
+            c.drawText(oct, x0 + wl + 3f * d + ox, noteBase + ox, pText)
         }
-        pText.textSize = size * 0.30f
-        pText.color = Palette.withAlpha(color, (200f * (0.3f + 0.7f * ra)).toInt())
-        c.drawText(oct, x0 + wl + 3f * d, noteBase, pText)
     }
 
     private fun drawChips(c: Canvas) {
-        pText.typeface = tfMed
+        pText.typeface = tfBlack
         pText.textSize = 13f * sp
         pText.textAlign = Paint.Align.CENTER
         // reference pitch
-        rr.set(a4R)
-        pFill.color = if (pressed == T_A4) Palette.surfaceHi else Palette.surface
-        c.drawRoundRect(rr, chipH / 2f, chipH / 2f, pFill)
-        pLine.strokeWidth = 1f * d
-        pLine.color = Palette.outline
-        c.drawRoundRect(rr, chipH / 2f, chipH / 2f, pLine)
+        var m = chunky(c, a4R.left, a4R.top, a4R.right, a4R.bottom, chipH / 2f,
+            if (pressed == T_A4) Palette.surfaceHi else Palette.surface, pressed == T_A4, 3f)
         pText.color = Palette.text
-        centerText(c, a4Text, a4R.centerX(), a4R.centerY())
+        centerText(c, a4Text, a4R.centerX() + m, a4R.centerY() + m)
         // auto / manual
         if (!autoR.isEmpty) {
-            rr.set(autoR)
-            if (auto) {
-                pFill.color = if (pressed == T_AUTO) Palette.accentHi else Palette.accent
-                c.drawRoundRect(rr, chipH / 2f, chipH / 2f, pFill)
-                pText.color = Palette.onAccent
-            } else {
-                pFill.color = if (pressed == T_AUTO) Palette.surfaceHi else Palette.surface
-                c.drawRoundRect(rr, chipH / 2f, chipH / 2f, pFill)
-                pLine.color = Palette.accentHi
-                c.drawRoundRect(rr, chipH / 2f, chipH / 2f, pLine)
-                pText.color = Palette.text
-            }
-            centerText(c, if (auto) sAuto else sManual, autoR.centerX(), autoR.centerY())
+            val fill = if (auto) (if (pressed == T_AUTO) Palette.accentHi else Palette.accent)
+            else (if (pressed == T_AUTO) Palette.surfaceHi else Palette.surface)
+            m = chunky(c, autoR.left, autoR.top, autoR.right, autoR.bottom, chipH / 2f, fill, pressed == T_AUTO, 3f)
+            pText.color = if (auto) Palette.onAccent else Palette.text
+            centerText(c, if (auto) sAuto else sManual, autoR.centerX() + m, autoR.centerY() + m)
         }
     }
 
@@ -751,24 +790,24 @@ class TunerView(ctx: Context) : View(ctx) {
         if (fretN >= 3) c.drawCircle(cx, (fretY[1] + fretY[2]) / 2f, 4.5f * d, pFill)
         if (fretN >= 5) c.drawCircle(cx, (fretY[3] + fretY[4]) / 2f, 4.5f * d, pFill)
 
-        // headstock: soft shadow, wood, edge, engraved name
+        // headstock: hard shadow, flat peach body with a dark outline, engraved name
         c.save()
-        c.translate(0f, 3.5f * d)
-        pFill.color = 0x59000000
+        c.translate(4f * d, 4f * d)
+        pFill.color = Palette.hardShadow
         c.drawPath(hsPath, pFill)
         c.restore()
         c.drawPath(hsPath, pWood)
-        pLine.strokeWidth = 1.6f * d
-        pLine.color = Palette.withAlpha(Palette.woodEdge, 235)
+        pLine.strokeWidth = 2.6f * d
+        pLine.color = Palette.woodEdge
         c.drawPath(hsPath, pLine)
         rr.set(cx - hwNut - d, nutY - 3.5f * d, cx + hwNut + d, nutY + 3.5f * d)
         pFill.color = Palette.nut
         c.drawRoundRect(rr, 3f * d, 3f * d, pFill)
-        pText.typeface = tfLight
+        pText.typeface = tfBlack
         pText.textSize = 10f * sp
-        pText.letterSpacing = 0.28f
+        pText.letterSpacing = 0.30f
         pText.textAlign = Paint.Align.CENTER
-        pText.color = Palette.withAlpha(Palette.nut, 78)
+        pText.color = Palette.withAlpha(Palette.woodEdge, 120)
         centerText(c, "LITETUNER", cx, woodTop + 15f * d)
         pText.letterSpacing = 0f
 
@@ -778,7 +817,7 @@ class TunerView(ctx: Context) : View(ctx) {
             val hot = i == active
             val tw = (2.7f - 1.5f * i / max(1, sn - 1)) * d + (if (hot) 0.9f * d else 0f)
             val col = when {
-                hot -> Palette.mix(Palette.accentHi, Palette.good, if (goodNow) 1f else 0f)
+                hot -> Palette.mix(Palette.accent, Palette.good, if (goodNow) 1f else 0f)
                 wound[i] -> Palette.stringWound
                 else -> Palette.stringPlain
             }
@@ -790,8 +829,9 @@ class TunerView(ctx: Context) : View(ctx) {
                 c.drawLine(slotX[i], nutY, bx, h, pLine)
             }
             pLine.strokeWidth = tw
-            pLine.color = if (hot) col else Palette.withAlpha(col, 215)
+            pLine.color = if (hot) col else Palette.withAlpha(Palette.woodEdge, 175)
             c.drawLine(kx[i], ky[i], slotX[i], nutY, pLine)
+            pLine.color = if (hot) col else Palette.withAlpha(col, 215)
             if (hot && amp > 0.2f) {
                 path.rewind()
                 path.moveTo(slotX[i], nutY)
@@ -810,31 +850,27 @@ class TunerView(ctx: Context) : View(ctx) {
         for (i in 0 until sn) {
             val hot = i == active
             val done = i < tuned.size && tuned[i]
-            val sc = if (pressed == i) 0.93f else 1f
+            val sc = if (pressed == i) 0.95f else 1f
             val r = kr * sc
-            pFill.color = 0x4D000000
-            c.drawCircle(kx[i], ky[i] + 2.5f * d, r, pFill)
+            val shOff = if (pressed == i) 1.5f * d else 3.5f * d
+            pFill.color = Palette.hardShadow
+            c.drawCircle(kx[i] + shOff, ky[i] + shOff, r, pFill)
             pFill.color = when {
                 hot && goodNow -> Palette.good
                 hot -> Palette.accent
-                done -> Palette.mix(Palette.surface, Palette.good, 0.22f)
+                done -> Palette.mix(Palette.surface, Palette.good, 0.30f)
                 else -> Palette.surface
             }
             c.drawCircle(kx[i], ky[i], r, pFill)
-            pLine.strokeWidth = 2.2f * d
-            pLine.color = when {
-                hot && goodNow -> 0xCCFFFFFF.toInt()
-                hot -> Palette.accentHi
-                done -> Palette.good
-                else -> Palette.withAlpha(Palette.metal, 200)
-            }
+            pLine.strokeWidth = 2.6f * d
+            pLine.color = Palette.ink
             c.drawCircle(kx[i], ky[i], r - d, pLine)
-            pLine.strokeWidth = 1f * d
-            pLine.color = Palette.withAlpha(Palette.metal, if (hot) 40 else 36)
+            pLine.strokeWidth = 1.2f * d
+            pLine.color = Palette.withAlpha(if (hot) Palette.onAccent else Palette.metal, if (hot) 70 else 110)
             c.drawCircle(kx[i], ky[i], r * 0.80f, pLine)
             val onFill = hot
             pText.textAlign = Paint.Align.CENTER
-            pText.typeface = tfMed
+            pText.typeface = tfBlack
             pText.textSize = kr * 0.74f
             pText.color = if (onFill) (if (goodNow) 0xFF08281C.toInt() else Palette.onAccent) else Palette.text
             val lb = kLabel[i] ?: ""
@@ -860,10 +896,10 @@ class TunerView(ctx: Context) : View(ctx) {
     /** Idle display: a few bars that dance with the sound the microphone hears, so you can see it is listening. */
     private fun drawListening(c: Canvas) {
         val bars = 9
-        val gap = meterR * 0.125f
-        val bw = meterR * 0.07f
-        val maxH = meterR * 0.62f
-        val mid = cy - meterR * 0.02f
+        val gap = meterR * 0.135f
+        val bw = meterR * 0.085f
+        val maxH = meterR * 0.74f
+        val mid = noteBase - meterR * 0.50f
         val l = lvl.coerceIn(0f, 1f)
         for (i in 0 until bars) {
             val k = i - (bars - 1) / 2f
@@ -872,7 +908,7 @@ class TunerView(ctx: Context) : View(ctx) {
             val hgt = bw + maxH * env * (0.06f + 0.94f * l) * (0.45f + 0.55f * wob) + bw * 1.4f * env * (1f - l) * (0.3f + 0.7f * wob)
             val x = cx + k * gap
             rr.set(x - bw / 2f, mid - hgt / 2f, x + bw / 2f, mid + hgt / 2f)
-            pFill.color = Palette.withAlpha(Palette.mix(Palette.textDim, Palette.accentHi, l), 200)
+            pFill.color = Palette.withAlpha(Palette.mix(Palette.textDim, Palette.accent, 0.35f + 0.65f * l), 235)
             c.drawRoundRect(rr, bw / 2f, bw / 2f, pFill)
         }
     }
@@ -881,15 +917,15 @@ class TunerView(ctx: Context) : View(ctx) {
         val pc = if (s.hasReading) ((s.midi % 12) + 12) % 12 else -1
         for (i in 0 until 12) {
             val on = i == pc
+            pFill.color = Palette.hardShadow
+            c.drawCircle(pcX[i] + 3.5f * d, pcY[i] + 3.5f * d, pcR, pFill)
             pFill.color = if (on) (if (s.inTune) Palette.good else Palette.accent) else Palette.surface
             c.drawCircle(pcX[i], pcY[i], pcR, pFill)
-            if (!on) {
-                pLine.strokeWidth = 1.6f * d
-                pLine.color = Palette.outline
-                c.drawCircle(pcX[i], pcY[i], pcR - d, pLine)
-            }
+            pLine.strokeWidth = 2.4f * d
+            pLine.color = Palette.ink
+            c.drawCircle(pcX[i], pcY[i], pcR - d, pLine)
             pText.textAlign = Paint.Align.CENTER
-            pText.typeface = tfMed
+            pText.typeface = tfBlack
             pText.textSize = pcR * 0.72f
             pText.color = if (on) (if (s.inTune) 0xFF08281C.toInt() else Palette.onAccent) else Palette.text
             centerText(c, pcLabel[i] ?: "", pcX[i], pcY[i])
