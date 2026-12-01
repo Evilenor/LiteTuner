@@ -8,11 +8,20 @@ Opens listening. Under 100 KB. Private.
 [![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=flat-square&color=4F8EF7)](https://github.com/Evilenor/LiteTuner/releases/latest)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#requirements)
 [![APK size](https://img.shields.io/badge/APK-~75%20KB-informational?style=flat-square)](#why-litetuner)
-[![Build](https://img.shields.io/github/actions/workflow/status/Evilenor/LiteTuner/build-apk.yml?style=flat-square&label=build)](https://github.com/Evilenor/LiteTuner/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/Evilenor/LiteTuner/build-apk.yml?style=flat-square&label=build)](https://github.com/Evilenor/LiteTuner/actions/workflows/build-apk.yml)
+[![Emulator tests](https://img.shields.io/github/actions/workflow/status/Evilenor/LiteTuner/emulator-test.yml?style=flat-square&label=android%205%E2%80%9315)](https://github.com/Evilenor/LiteTuner/actions/workflows/emulator-test.yml)
 [![License](https://img.shields.io/badge/license-proprietary-lightgrey?style=flat-square)](LICENSE)
 
 [**Download the latest APK**](https://github.com/Evilenor/LiteTuner/releases/latest) · [Changelog](CHANGELOG.md) · [Security](docs/SECURITY.md)
 
+</div>
+
+<div align="center">
+<img src="docs/screenshots/flat.png" width="23%" alt="Tuning a flat low E">
+<img src="docs/screenshots/in-tune.png" width="23%" alt="Low E in tune">
+<img src="docs/screenshots/chromatic.png" width="23%" alt="Chromatic mode">
+<img src="docs/screenshots/settings.png" width="23%" alt="Settings">
+<br><sub>Screens captured on an Android emulator by CI (a generated test tone stands in for the microphone).</sub>
 </div>
 
 ---
@@ -22,7 +31,7 @@ Opens listening. Under 100 KB. Private.
 - **Opens already listening.** No splash, no account, no menus in the way: launch, play, tune.
 - **Auto, Manual and Chromatic.** Auto finds the string you play; Manual locks one string; Chromatic shows the nearest note.
 - **Headstock screen.** Pegs laid out like the real instrument (3 + 3 or in line). Tap a peg to hear its reference note; each string you tune gets a green check.
-- **Precise.** Two-stage YIN pitch detection (coarse on a decimated signal, refined at 44.1 kHz) reads to a fraction of a cent. Low strings whose fundamental a phone microphone barely hears, such as a low E or a 5-string bass B, are not read an octave up. Unit-tested on every string of every tuning.
+- **Precise.** Two-stage YIN pitch detection (coarse on a decimated signal, refined at 44.1 kHz) reads to a fraction of a cent. Low strings whose fundamental a phone microphone barely hears, such as a low E or a 5-string bass B, are not read an octave up (a sub-octave spectral check plus a string-aware fallback), and mains hum from a charger does not shift the reading. Unit-tested on every string of every tuning, including weak fundamentals, noisy rooms and hum.
 - **Instruments.** Guitar (standard, half and full step down, Drop D / C, double drop D, DADGAD, open D / G / E / A / C, Nashville, 7-string, 12-string), bass (4, 5 and 6 string, drop D, down tunings), ukulele (standard, low G, baritone), violin, viola, cello, banjo, mandolin, oud and chromatic.
 - **Settings.** Reference pitch A4 400-480 Hz, sharps or flats, letters or solfege, Pro (±3 cents) or Relaxed (±5 cents) in-tune window, chime and vibration when in tune, night / day / system theme, keep screen on.
 - **Quick access.** Quick Settings tile (Android 7+) and launcher shortcut.
