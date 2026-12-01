@@ -600,11 +600,11 @@ class TunerView(ctx: Context) : View(ctx) {
         }
 
         // gauge: pill track, green zone in the middle, the part between the middle and the knob lit
-        val tw = 18f * d
+        val trackW = 18f * d
         val ang = frac * ARC
         // track: hard shadow, ink outline, face
         for (pass in 0..2) {
-            pLine.strokeWidth = if (pass == 2) tw else tw + 5f * d
+            pLine.strokeWidth = if (pass == 2) trackW else trackW + 5f * d
             pLine.color = when (pass) { 0 -> Palette.hardShadow; 1 -> Palette.ink; else -> Palette.surface }
             c.save()
             if (pass == 0) c.translate(3f * d, 3f * d)
@@ -612,7 +612,7 @@ class TunerView(ctx: Context) : View(ctx) {
             c.restore()
         }
         // green zone in the middle and the part between the middle and the knob lit
-        pLine.strokeWidth = tw - 6f * d
+        pLine.strokeWidth = trackW - 6f * d
         pLine.color = Palette.withAlpha(Palette.good, if (goodMix > 0.05f) 255 else 120)
         c.drawArc(arc, 270f - tol / 50f * ARC, 2f * tol / 50f * ARC, false, pLine)
         if (ra > 0.02f && abs(ang) > 0.5f) {
