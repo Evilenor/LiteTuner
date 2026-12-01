@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -16,8 +16,8 @@ android {
         applicationId = "com.evilenor.tuner"
         minSdk = 21
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.1.1"
     }
 
     signingConfigs {
@@ -91,3 +91,4 @@ dependencies {
     // JVM unit tests only (pitch detection, note maths, tunings, version compare). Not packaged into the APK.
     testImplementation("junit:junit:4.13.2")
 }
+

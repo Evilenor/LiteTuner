@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.evilenor.tuner.audio
 
 import kotlin.math.abs
@@ -142,8 +142,8 @@ class PitchDetector {
             tau = mt
         }
 
-        // 3. Octave-error guard: if half / third / quarter of this period is also strongly periodic, the real period is the shorter one.
-        for (k in 2..4) {
+        // 3. Octave-error guard: if a 2nd..6th of this period is also strongly periodic, the real period is the shorter one.
+        for (k in 2..6) {
             val c = (tau + k / 2) / k
             if (c < tauMin) break
             var m = c
@@ -296,3 +296,4 @@ class PitchDetector {
         return (0.5f * (a - c) / den).coerceIn(-1f, 1f)
     }
 }
+

@@ -1,4 +1,10 @@
-# LiteTuner Changelog
+﻿# LiteTuner Changelog
+
+## 1.1.1 - 2026-12-01
+- Pitch engine: while a note sustains, jumps to a simple ratio of the current pitch (octave, fifth, ...) are treated as detector glitches and ignored, so the needle never flashes a wrong octave or a false in-tune.
+- Pitch engine: nothing is committed during the first 120 ms after a pluck (wood thump / pick noise), which removes the brief wrong-string flash.
+- Detector: octave guard now covers the 2nd to 6th sub-multiple (was 2nd to 4th).
+- Tests: new end-to-end regression with simulated guitars in 13 tunings (median error 0.34 cents, P95 1.6 cents).
 
 ## 1.1.0 - 2026-12-01
 - New dial: an arc meter like a real tuner (GuitarTuna style) in The Evilenor's chunky ink-outline look. The knob rides the arc, the ticks sit inside it, the note letter sits inside the dial.
@@ -14,3 +20,4 @@
 
 ## 1.0.0 - 2026-12-01
 - First release: two-stage YIN tuner (sub-cent accuracy), auto / manual / chromatic modes, 10 instruments and 30+ tunings, headstock UI with reference tones, adjustable A4 (400-480 Hz), Pro / Relaxed in-tune window, chime and haptics, night / day theme, Quick Settings tile, GitHub self-updater and Support button. 20 unit tests, release APK under 100 KB.
+

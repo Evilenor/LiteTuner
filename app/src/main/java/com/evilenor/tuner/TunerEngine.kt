@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.evilenor.tuner
 
 import com.evilenor.tuner.audio.PitchResult
@@ -37,7 +37,10 @@ class TunerEngine {
 
     companion object {
         const val HOLD_MS = 1300L
+        /** After a pluck the first moments are wood-thump and pick noise, not the note: nothing is committed during them. */
+        const val SETTLE_MS = 120L
         private const val JUMP_CENTS = 220f
+        private val LEAP_CENTS = FloatArray(36) { (1200.0 * Math.log((it / 6 + 1).toDouble() / (it % 6 + 1)) / Math.log(2.0)).toFloat() }
     }
 
     val s = TunerState()
@@ -66,6 +69,7 @@ class TunerEngine {
     private val dbRing = FloatArray(6) { -120f }
     private var dbPos = 0
     private var lastOnset = -1_000_000L
+    private var onsetAt = -1_000_000L
     private var unlocked = true
     private var unlockCand = -1
     private var unlockCnt = 0
@@ -105,7 +109,7 @@ class TunerEngine {
             var low = db
             for (v in dbRing) if (v < low) low = v
             if (db - low >= 9f && db > -52f && now - lastOnset > 250) {
-                lastOnset = now; unlocked = true; unlockCand = -1; unlockCnt = 0
+                lastOnset = now; onsetAt = now; unlocked = true; unlockCand = -1; unlockCnt = 0
             }
             dbRing[dbPos] = db
             dbPos = (dbPos + 1) % dbRing.size
@@ -113,21 +117,18 @@ class TunerEngine {
             s.level *= 0.9f
         }
         val voiced = p != null && p.freq > 0f && p.clarity >= 0.72f
-        if (!voiced) {
-            s.live = false
-            if (s.hasReading && now - lastVoiced > HOLD_MS) {
-                s.hasReading = false; s.inTune = false
-                medN = 0; medPos = 0; candidate = -1; candidateFrames = 0; jumpFrames = 0
-                lastHz = 0f; okFrames = 0; badFrames = 0; armed = true
-            }
-            return
-        }
+        if (!voiced) { quiet(now); return }
         val f = fold(p!!.freq)
 
         // Sound after a pause is a new note: unlock the string choice.
-        if (now - lastVoiced > 150) { unlocked = true; unlockCand = -1; unlockCnt = 0 }
+        if (now - lastVoiced > 150) { unlocked = true; unlockCand = -1; unlockCnt = 0; if (now - onsetAt > SETTLE_MS) onsetAt = now }
+        if (now - onsetAt < SETTLE_MS) { s.live = false; lastVoiced = now; return }
 
-        // A sudden jump of more than ~2 semitones is usually an octave / harmonic glitch: accept it only when it persists.
+        // While one note sustains (no fresh pluck) the pitch cannot suddenly leap by an octave, a fifth or any other simple
+        // ratio of itself: that is the detector latching onto a sub-multiple or overtone as the note decays or the room
+        // gets noisy. Such frames are dropped (as if silent), so the needle never flashes a wrong octave.
+        if (!unlocked && s.hasReading && lastHz > 0f && isHarmonicLeap(f, lastHz)) { quiet(now); return }
+        // Any other jump of more than ~2 semitones is accepted only when it persists.
         // (Not right after a fresh pluck: that is a real string change, handled below.)
         if (!unlocked && s.hasReading && lastHz > 0f && abs(Notes.cents(f, lastHz)) > JUMP_CENTS) {
             if (++jumpFrames < 4) return
@@ -209,6 +210,26 @@ class TunerEngine {
         }
     }
 
+    /** A frame without a usable pitch: not live, and after [HOLD_MS] without one the reading is cleared. */
+    private fun quiet(now: Long) {
+        s.live = false
+        if (s.hasReading && now - lastVoiced > HOLD_MS) {
+            s.hasReading = false; s.inTune = false
+            medN = 0; medPos = 0; candidate = -1; candidateFrames = 0; jumpFrames = 0
+            lastHz = 0f; okFrames = 0; badFrames = 0; armed = true
+        }
+    }
+
+    /** True when [f] is [ref] times a simple ratio p/q (p, q up to 6) within 35 cents, and more than [JUMP_CENTS] away. */
+    private fun isHarmonicLeap(f: Float, ref: Float): Boolean {
+        val c = Notes.cents(f, ref)
+        if (abs(c) <= JUMP_CENTS) return false
+        for (q in 1..6) for (p in 1..6) {
+            if (p == q) continue
+            if (abs(c - LEAP_CENTS[(p - 1) * 6 + (q - 1)]) < 35f) return true
+        }
+        return false
+    }
     /**
      * Safety net for a microphone that cannot hear a low string's fundamental: the detector then reports an overtone
      * (2x, 3x or 4x). When the reading is far from every string (> 120 cents) but dividing it lands on a low string
@@ -240,3 +261,6 @@ class TunerEngine {
         return tmp[n / 2]
     }
 }
+
+
+

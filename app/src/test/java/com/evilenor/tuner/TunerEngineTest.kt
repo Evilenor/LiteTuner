@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.evilenor.tuner
 
 import com.evilenor.tuner.audio.PitchResult
@@ -135,8 +135,8 @@ class TunerEngineTest {
         var t = feed(e, hz("E2"), 20)
         assertEquals(0, e.s.target)
         // A2 is plucked louder while E2 still rings: a fresh onset.
-        e.update(pl(hz("A2", 5f), 0.2f), t); t += 23
-        e.update(pl(hz("A2", 5f), 0.2f), t); t += 23
+        // (Nothing is committed for the first SETTLE_MS: that is wood thump and pick noise, not the note.)
+        repeat(8) { e.update(pl(hz("A2", 5f), 0.2f), t); t += 23 }
         assertEquals(1, e.s.target)
         assertEquals(5f, e.s.cents, 6f)
         assertFalse(e.s.inTune)
@@ -148,7 +148,8 @@ class TunerEngineTest {
         var t = feed(e, hz("E2"), 10)
         repeat(14) { e.update(null, t); t += 23 }
         assertTrue(e.s.hasReading) // still held on screen
-        t = feed(e, hz("D3", -8f), 2, t)
+        // The first ~120 ms after a pluck are thump and pick noise (SETTLE_MS); after that the new string is picked within two readings.
+        t = feed(e, hz("D3", -8f), 8, t)
         assertEquals(2, e.s.target)
         assertEquals(-8f, e.s.cents, 6f)
     }
@@ -182,3 +183,5 @@ class TunerEngineTest {
         assertTrue(Updater.compare("0.9", "1.0.0") < 0)
     }
 }
+
+
