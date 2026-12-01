@@ -14,6 +14,10 @@ import android.os.Process
  * Microphone capture + pitch detection on one background thread. The UI polls [latest] (a few
  * hundred bytes, no allocation per frame beyond the tiny result object), so there is no message
  * passing and nothing runs while the app is in the background: [stop] releases the microphone.
+ *
+ * Phones differ a lot: some deliver digital silence from the raw (UNPROCESSED) source, some only
+ * work with VOICE_RECOGNITION or MIC. The capture therefore walks down a list of sources and, if the
+ * chosen one produces nothing but zeros for about two seconds, quietly switches to the next.
  */
 class TunerAudio(private val ctx: Context) {
 
@@ -27,65 +31,97 @@ class TunerAudio(private val ctx: Context) {
     @Volatile private var running = false
     private var rec: AudioRecord? = null
     private var thread: Thread? = null
+    private var srcList = IntArray(0)
 
     val isRunning: Boolean get() = running
 
+    /** Opens and starts the first working source at index [from] or later. Returns the record and its source index. */
     @SuppressLint("MissingPermission")
+    private fun open(from: Int): Pair<AudioRecord, Int>? {
+        val minBuf = AudioRecord.getMinBufferSize(
+            PitchDetector.SR, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
+        )
+        if (minBuf <= 0) return null
+        val size = maxOf(minBuf, 16384)
+        for (i in from until srcList.size) {
+            var x: AudioRecord? = null
+            try {
+                x = AudioRecord(
+                    srcList[i], PitchDetector.SR, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size
+                )
+                if (x.state != AudioRecord.STATE_INITIALIZED) { x.release(); continue }
+                x.startRecording()
+                if (x.recordingState != AudioRecord.RECORDSTATE_RECORDING) { x.release(); continue }
+                return Pair(x, i)
+            } catch (_: Throwable) {
+                try { x?.release() } catch (_: Throwable) { }
+            }
+        }
+        return null
+    }
+
     @Synchronized
     fun start(): Boolean {
         if (running) return true
         failed = false
-        val minBuf = AudioRecord.getMinBufferSize(
-            PitchDetector.SR, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
-        )
-        if (minBuf <= 0) { failed = true; return false }
-        val size = maxOf(minBuf, 16384)
+        srcList = sources()
+        val opened = open(0)
+        if (opened == null) { failed = true; return false }
 
-        var r: AudioRecord? = null
-        for (src in sources()) {
-            try {
-                val x = AudioRecord(
-                    src, PitchDetector.SR, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size
-                )
-                if (x.state == AudioRecord.STATE_INITIALIZED) { r = x; break } else x.release()
-            } catch (_: Throwable) {
-            }
-        }
-        if (r == null) { failed = true; return false }
-        try {
-            r.startRecording()
-        } catch (_: Throwable) {
-            r.release(); failed = true; return false
-        }
-        if (r.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-            r.release(); failed = true; return false
-        }
-
-        rec = r
+        rec = opened.first
         detector.reset()
         latest = null
         running = true
-        val t = Thread({ loop(r) }, "tuner-audio")
+        val t = Thread({ loop(opened.first, opened.second) }, "tuner-audio")
         thread = t
         t.start()
         return true
     }
 
-    private fun loop(r: AudioRecord) {
+    private fun loop(first: AudioRecord, firstIdx: Int) {
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         } catch (_: Throwable) {
         }
+        var r = first
+        var idx = firstIdx
         val buf = ShortArray(1024)
+        var silent = 0
         while (running) {
             val n = try { r.read(buf, 0, buf.size) } catch (_: Throwable) { -1 }
             if (n < 0) { failed = true; break }
             if (n == 0) continue
+
+            // Digital silence (all zeros) for ~2 s: this source is dead on this phone, try the next one.
+            var peak = 0
+            for (i in 0 until n) { val v = buf[i].toInt(); val a = if (v < 0) -v else v; if (a > peak) peak = a }
+            if (peak == 0) {
+                if (++silent >= 90 && idx + 1 < srcList.size) {
+                    val next = swap(r, idx + 1)
+                    silent = 0
+                    if (next != null) { r = next.first; idx = next.second; detector.reset() }
+                    continue
+                }
+            } else {
+                silent = 0
+            }
+
             detector.push(buf, n)
             latest = detector.detect(minHz, maxHz)
             seq++
         }
         running = false
+    }
+
+    /** Replaces the dead record [old] by the next working source. Null (and [old] kept) when stopping or none works. */
+    @Synchronized
+    private fun swap(old: AudioRecord, from: Int): Pair<AudioRecord, Int>? {
+        if (!running || rec !== old) return null
+        val next = open(from) ?: return null
+        try { old.stop() } catch (_: Throwable) { }
+        try { old.release() } catch (_: Throwable) { }
+        rec = next.first
+        return next
     }
 
     @Synchronized
@@ -105,7 +141,7 @@ class TunerAudio(private val ctx: Context) {
 
     /** Raw microphone first (no AGC / noise suppression, which smear a tuner's reading), then the least processed fallbacks. */
     private fun sources(): IntArray {
-        val list = ArrayList<Int>(3)
+        val list = ArrayList<Int>(4)
         if (Build.VERSION.SDK_INT >= 24) {
             try {
                 val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager

@@ -267,7 +267,10 @@ class PitchDetector {
         if (cm[m] > 0.25f) return tau
         val aHalf = goertzel(half)
         val aFull = goertzel(f)
-        return if (aFull > 0f && aHalf > 0.10f * aFull) m else tau
+        if (aFull <= 0f || aHalf <= 0.10f * aFull) return tau
+        // Hum and rumble can put a bin of energy at f/2 too. A genuine note an octave lower also owns the harmonic
+        // half-way between f and 2f (its 3rd), which a stray hum line never accompanies.
+        return if (goertzel(f * 1.5f) > 0.25f * aFull) m else tau
     }
 
     /** Hann-windowed Goertzel amplitude (arbitrary scale) of [freq] over the newest [GN] full-rate samples. */
