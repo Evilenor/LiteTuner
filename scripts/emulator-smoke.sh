@@ -51,14 +51,16 @@ echo "== dark theme (API 29+) =="
 if [ "$API" -ge 29 ]; then
   adb shell cmd uimode night yes >/dev/null 2>&1 || true
   sleep 2
-  launch .MainActivity >/dev/null; sleep 3; need_fg "dark tuner"; shot 6-dark-tuner
+  adb shell am force-stop $PKG; sleep 1   # otherwise the already-open Settings screen stays on top
+  launch .MainActivity >/dev/null; sleep 4; need_fg "dark tuner"; shot 6-dark-tuner
   launch .SettingsActivity >/dev/null; sleep 2; shot 7-dark-settings
   adb shell cmd uimode night no >/dev/null 2>&1 || true
   sleep 2
 fi
 
 echo "== back to tuner, tap around the headstock =="
-launch .MainActivity >/dev/null; sleep 2
+adb shell am force-stop $PKG; sleep 1
+launch .MainActivity >/dev/null; sleep 3
 SIZE="$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)"
 W="${SIZE%x*}"; H="${SIZE#*x}"
 # pegs, string names, A4 pill, Auto/Manual pill. (The heart and the tuning pill open other screens, so they are skipped here.)
