@@ -261,32 +261,35 @@ class TunerView(ctx: Context) : View(ctx) {
         pText.textSize = 14.5f * sp
         pillLabel = TextUtils.ellipsize(tuningLabel, android.text.TextPaint(pText), pw - 52f * d, TextUtils.TruncateAt.END).toString()
 
-        // meter
+        // meter: an arc dial (like a real tuner) with the note inside it
         val avail = h - top - insetBottom - bottomReserve - 78f * d
         val hsMin = max(0.40f * avail, 200f * d)
-        meterR = min(min(w * 0.42f, 168f * d), (avail - hsMin - 178f * d) / 1.12f).coerceAtLeast(84f * d)
-        val gaugeTop = top + 60f * d
-        cy = gaugeTop + meterR * 0.72f
-        noteBase = gaugeTop + meterR * 1.12f
-        hzY = noteBase + 30f * d
-        gaugeY = hzY + 38f * d
-        hintY = gaugeY + 40f * d
-        chipTop = hintY + 22f * d
+        meterR = min(min(w * 0.40f, 158f * d), (avail - hsMin - 150f * d) / 1.38f).coerceAtLeast(84f * d)
+        val gaugeTop = top + 66f * d
+        cy = gaugeTop + meterR
+        noteBase = cy + meterR * 0.40f
+        hzY = noteBase + 28f * d
+        gaugeY = cy
+        hintY = hzY + 34f * d
+        chipTop = hintY + 20f * d
         chipH = 34f * d
         hsTop = chipTop + chipH + 14f * d
         hsBottom = max(h - insetBottom - bottomReserve - 18f * d, hsTop + 120f * d)
 
-        // gauge: a fat pill track, with a tick every 5 cents above it
-        gaugeHalf = w / 2f - 40f * d
-        gaugeR.set(cx - gaugeHalf - 16f * d, gaugeY - 9f * d, cx + gaugeHalf + 16f * d, gaugeY + 9f * d)
+        // arc: a fat track on a circle around (cx, cy), with a tick every 5 cents just inside it
+        gaugeHalf = meterR
+        arc.set(cx - meterR, cy - meterR, cx + meterR, cy + meterR)
         tickN = 21
         for (k in 0 until tickN) {
             val c = (k - 10) * 5
-            val len = if (c == 0) 16f * d else if (c % 10 == 0) 11f * d else 6f * d
-            val x = cx + (k - 10) / 10f * gaugeHalf
-            val yb = gaugeY - 17f * d
-            tx1[k] = x; ty1[k] = yb - len
-            tx2[k] = x; ty2[k] = yb
+            val len = if (c == 0) 17f * d else if (c % 10 == 0) 12f * d else 7f * d
+            val a = (k - 10) / 10f * ARC * DEG
+            val sa = sin(a)
+            val ca = cos(a)
+            val ro = meterR - 17f * d
+            val ri = ro - len
+            tx1[k] = cx + sa * ri; ty1[k] = cy - ca * ri
+            tx2[k] = cx + sa * ro; ty2[k] = cy - ca * ro
         }
 
         // chips
@@ -597,17 +600,27 @@ class TunerView(ctx: Context) : View(ctx) {
         }
 
         // gauge: pill track, green zone in the middle, the part between the middle and the knob lit
-        chunky(c, gaugeR.left, gaugeR.top, gaugeR.right, gaugeR.bottom, 9f * d, Palette.surface, false, 3f)
-        val zw = tol / 50f * gaugeHalf
-        rr.set(cx - zw, gaugeR.top + 3.5f * d, cx + zw, gaugeR.bottom - 3.5f * d)
-        pFill.color = Palette.withAlpha(Palette.good, if (goodMix > 0.05f) 255 else 120)
-        c.drawRoundRect(rr, 5f * d, 5f * d, pFill)
-        val kxp = cx + frac * gaugeHalf
-        if (ra > 0.02f && abs(frac) > 0.01f) {
-            rr.set(min(cx, kxp), gaugeR.top + 3.5f * d, max(cx, kxp), gaugeR.bottom - 3.5f * d)
-            pFill.color = Palette.withAlpha(col, (215f * ra).toInt())
-            c.drawRoundRect(rr, 5f * d, 5f * d, pFill)
+        val tw = 18f * d
+        val ang = frac * ARC
+        // track: hard shadow, ink outline, face
+        for (pass in 0..2) {
+            pLine.strokeWidth = if (pass == 2) tw else tw + 5f * d
+            pLine.color = when (pass) { 0 -> Palette.hardShadow; 1 -> Palette.ink; else -> Palette.surface }
+            c.save()
+            if (pass == 0) c.translate(3f * d, 3f * d)
+            c.drawArc(arc, 270f - ARC, 2f * ARC, false, pLine)
+            c.restore()
         }
+        // green zone in the middle and the part between the middle and the knob lit
+        pLine.strokeWidth = tw - 6f * d
+        pLine.color = Palette.withAlpha(Palette.good, if (goodMix > 0.05f) 255 else 120)
+        c.drawArc(arc, 270f - tol / 50f * ARC, 2f * tol / 50f * ARC, false, pLine)
+        if (ra > 0.02f && abs(ang) > 0.5f) {
+            pLine.color = Palette.withAlpha(col, (215f * ra).toInt())
+            c.drawArc(arc, 270f + min(0f, ang), abs(ang), false, pLine)
+        }
+        val kxp = cx + sin(ang * DEG) * meterR
+        val kyp = cy - cos(ang * DEG) * meterR
 
         // ticks above the track, lit as the knob passes them
         pLine.strokeWidth = 2.6f * d
@@ -628,14 +641,14 @@ class TunerView(ctx: Context) : View(ctx) {
         // knob
         val kk = if (ra > 0.05f) col else Palette.textDim
         pFill.color = Palette.hardShadow
-        c.drawCircle(kxp + 3f * d, gaugeY + 3f * d, 15f * d, pFill)
+        c.drawCircle(kxp + 3f * d, kyp + 3f * d, 15f * d, pFill)
         pFill.color = kk
-        c.drawCircle(kxp, gaugeY, 15f * d, pFill)
+        c.drawCircle(kxp, kyp, 15f * d, pFill)
         pLine.strokeWidth = 2.4f * d
         pLine.color = Palette.ink
-        c.drawCircle(kxp, gaugeY, 15f * d, pLine)
+        c.drawCircle(kxp, kyp, 15f * d, pLine)
         pFill.color = Palette.onAccent
-        c.drawCircle(kxp, gaugeY, 3.6f * d, pFill)
+        c.drawCircle(kxp, kyp, 3.6f * d, pFill)
 
         // flat / sharp marks at the ends
         val fl = if (ra > 0.05f) (-cents / 22f).coerceIn(0f, 1f) else 0f
@@ -644,9 +657,11 @@ class TunerView(ctx: Context) : View(ctx) {
         pText.textSize = 22f * sp
         pText.textAlign = Paint.Align.CENTER
         pText.color = Palette.mix(Palette.textDim, devColor(a), fl)
-        centerText(c, "\u266D", cx - gaugeHalf, gaugeY - 42f * d)
+        val ey = cy - cos(ARC * DEG) * meterR + 40f * d
+        val ex = sin(ARC * DEG) * meterR
+        centerText(c, "\u266D", cx - ex, ey)
         pText.color = Palette.mix(Palette.textDim, devColor(a), sh)
-        centerText(c, "\u266F", cx + gaugeHalf, gaugeY - 42f * d)
+        centerText(c, "\u266F", cx + ex, ey)
 
         // hint line
         val hint: String
@@ -713,7 +728,7 @@ class TunerView(ctx: Context) : View(ctx) {
         val key = midi * 4 + (if (flats) 1 else 0) + (if (solfege) 2 else 0)
         if (key != noteKey) { noteKey = key; note = Notes.name(midi, flats, solfege) }
         val nn = note ?: return
-        var size = meterR * 1.22f
+        var size = meterR * 1.04f
         val oct = nn.octave.toString()
         pText.textAlign = Paint.Align.LEFT
         pText.typeface = tfBlack
@@ -728,9 +743,9 @@ class TunerView(ctx: Context) : View(ctx) {
         val wa = if (nn.accidental.isEmpty()) 0f else pText.measureText(nn.accidental)
         pText.textSize = size * 0.30f
         val wo = pText.measureText(oct)
-        val total = wl + max(wa, wo) + 4f * d
-        val x0 = cx - total / 2f
         val sd = max(3f * d, size * 0.035f)
+        val total = wl + max(wa, wo) + 8f * d + sd
+        val x0 = cx - total / 2f
 
         // the letter sits on a hard coral shadow (green once it is in tune), like the headings on the site
         val shadow = Palette.withAlpha(Palette.mix(Palette.accent, Palette.good, goodMix), (255f * (0.35f + 0.65f * ra)).toInt())
@@ -742,11 +757,11 @@ class TunerView(ctx: Context) : View(ctx) {
             c.drawText(nn.letter, x0 + ox, noteBase + ox, pText)
             if (wa > 0f) {
                 pText.textSize = size * 0.42f
-                c.drawText(nn.accidental, x0 + wl + 3f * d + ox, noteBase - size * 0.46f + ox, pText)
+                c.drawText(nn.accidental, x0 + wl + sd + 5f * d + ox * 0.5f, noteBase - size * 0.46f + ox * 0.5f, pText)
             }
             pText.textSize = size * 0.30f
-            if (pass == 1) pText.color = Palette.withAlpha(color, (210f * (0.3f + 0.7f * ra)).toInt())
-            c.drawText(oct, x0 + wl + 3f * d + ox, noteBase + ox, pText)
+            if (pass == 1) pText.color = Palette.mix(Palette.textDim, color, 0.55f)
+            c.drawText(oct, x0 + wl + sd + 5f * d + ox * 0.5f, noteBase + ox * 0.5f, pText)
         }
     }
 
@@ -1005,6 +1020,7 @@ class TunerView(ctx: Context) : View(ctx) {
 
     companion object {
         private const val SWEEP = 62f
+        private const val ARC = 68f
         private const val DEG = 0.017453292f
         private const val TICKS = 21
         private const val MAXS = 16
