@@ -29,7 +29,7 @@ class TunerAudio(private val ctx: Context) {
 
     private val detector = PitchDetector()
     @Volatile private var running = false
-    private var rec: AudioRecord? = null
+    @Volatile private var rec: AudioRecord? = null
     private var thread: Thread? = null
     private var srcList = IntArray(0)
 
@@ -114,13 +114,21 @@ class TunerAudio(private val ctx: Context) {
     }
 
     /** Replaces the dead record [old] by the next working source. Null (and [old] kept) when stopping or none works. */
-    @Synchronized
     private fun swap(old: AudioRecord, from: Int): Pair<AudioRecord, Int>? {
         if (!running || rec !== old) return null
+        // Opening a microphone can block for a while on some phones: never do it while holding the lock that the UI
+        // thread needs in stop() (that was an ANR on slow devices). Only the quick hand-over below is locked.
         val next = open(from) ?: return null
-        try { old.stop() } catch (_: Throwable) { }
-        try { old.release() } catch (_: Throwable) { }
-        rec = next.first
+        synchronized(this) {
+            if (!running || rec !== old) {
+                try { next.first.stop() } catch (_: Throwable) { }
+                try { next.first.release() } catch (_: Throwable) { }
+                return null
+            }
+            try { old.stop() } catch (_: Throwable) { }
+            try { old.release() } catch (_: Throwable) { }
+            rec = next.first
+        }
         return next
     }
 
