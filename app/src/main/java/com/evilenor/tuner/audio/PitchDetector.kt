@@ -166,8 +166,9 @@ class PitchDetector {
                 val b2 = FULL_N - w2 - hi - 1
                 val warm = max(0, b2 - 1600)
                 lowPass(warm, 3.2f * SR / l0)
-                // Mains hum and handling rumble sit below the string's fundamental; a steep high-pass just under it removes them.
-                highPass(warm, 0.8f * SR / l0)
+                // Mains hum (50/60 Hz) and handling rumble sit just below the lowest guitar strings; a steep high-pass
+                // under the fundamental removes them. Not used for bass strings, which are themselves that low.
+                if (SR.toFloat() / l0 >= 65f) highPass(warm, 0.85f * SR / l0)
                 val x = lp
                 var best = lo
                 for (l in lo..hi) {
