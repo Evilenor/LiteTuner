@@ -127,6 +127,53 @@ class TunerEngineTest {
         assertEquals(5, h.s.target)
     }
 
+    private fun pl(f: Float, level: Float) = PitchResult(f, 0.95f, level)
+
+    @Test
+    fun nextStringIsPickedWithinTwoReadingsWhileTheOldOneStillRings() {
+        val e = guitar()
+        var t = feed(e, hz("E2"), 20)
+        assertEquals(0, e.s.target)
+        // A2 is plucked louder while E2 still rings: a fresh onset.
+        e.update(pl(hz("A2", 5f), 0.2f), t); t += 23
+        e.update(pl(hz("A2", 5f), 0.2f), t); t += 23
+        assertEquals(1, e.s.target)
+        assertEquals(5f, e.s.cents, 6f)
+        assertFalse(e.s.inTune)
+    }
+
+    @Test
+    fun nextStringAfterAPauseIsPickedAtOnce() {
+        val e = guitar()
+        var t = feed(e, hz("E2"), 10)
+        repeat(14) { e.update(null, t); t += 23 }
+        assertTrue(e.s.hasReading) // still held on screen
+        t = feed(e, hz("D3", -8f), 2, t)
+        assertEquals(2, e.s.target)
+        assertEquals(-8f, e.s.cents, 6f)
+    }
+
+    @Test
+    fun replayingTheSameStringKeepsItSelectedAndDoesNotFlash() {
+        val e = guitar()
+        var t = feed(e, hz("G3", -12f), 20)
+        repeat(8) { e.update(null, t); t += 23 }
+        e.update(pl(hz("G3", -12f), 0.25f), t); t += 23
+        e.update(pl(hz("G3", -12f), 0.25f), t)
+        assertEquals(3, e.s.target)
+        assertEquals(-12f, e.s.cents, 3f)
+    }
+
+    @Test
+    fun aSustainedNoteDoesNotFlapBetweenTwoStrings() {
+        val e = guitar()
+        var t = feed(e, hz("D3", 40f), 12)
+        assertEquals(2, e.s.target)
+        // Wobbles around 40-60 cents sharp of D3 stay on D3: not clearly closer to G3 (which is 500 cents away).
+        for (c in floatArrayOf(55f, 38f, 62f, 45f, 58f, 41f)) { e.update(p(hz("D3", c)), t); t += 23 }
+        assertEquals(2, e.s.target)
+    }
+
     @Test
     fun versionCompare() {
         assertTrue(Updater.compare("1.10.0", "1.9.3") > 0)

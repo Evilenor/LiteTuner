@@ -60,7 +60,15 @@ class TunerEngine {
     private var medN = 0
     private var medPos = 0
     private var shown = 0f
-    private var lastVoiced = 0L
+    private var lastVoiced = -1_000_000L
+    // A fresh pluck (loudness jump, or sound after a pause) unlocks the string choice, so the next string you play is
+    // picked within two readings instead of fighting the string that was shown before.
+    private val dbRing = FloatArray(6) { -120f }
+    private var dbPos = 0
+    private var lastOnset = -1_000_000L
+    private var unlocked = true
+    private var unlockCand = -1
+    private var unlockCnt = 0
     private var candidate = -1
     private var candidateFrames = 0
     private var jumpFrames = 0
@@ -81,6 +89,7 @@ class TunerEngine {
         s.hasReading = false; s.live = false; s.inTune = false; s.justTuned = false
         s.target = -1; s.cents = 0f; s.hz = 0f
         medN = 0; medPos = 0; shown = 0f; candidate = -1; candidateFrames = 0
+        unlocked = true; unlockCand = -1; unlockCnt = 0
         jumpFrames = 0; lastHz = 0f; okFrames = 0; badFrames = 0; armed = true
     }
 
@@ -93,6 +102,13 @@ class TunerEngine {
         if (p != null) {
             val db = 20f * log10(p.level.coerceAtLeast(1e-5f))
             s.level = ((db + 62f) / 40f).coerceIn(0f, 1f)
+            var low = db
+            for (v in dbRing) if (v < low) low = v
+            if (db - low >= 9f && db > -52f && now - lastOnset > 250) {
+                lastOnset = now; unlocked = true; unlockCand = -1; unlockCnt = 0
+            }
+            dbRing[dbPos] = db
+            dbPos = (dbPos + 1) % dbRing.size
         } else {
             s.level *= 0.9f
         }
@@ -108,8 +124,12 @@ class TunerEngine {
         }
         val f = fold(p!!.freq)
 
+        // Sound after a pause is a new note: unlock the string choice.
+        if (now - lastVoiced > 150) { unlocked = true; unlockCand = -1; unlockCnt = 0 }
+
         // A sudden jump of more than ~2 semitones is usually an octave / harmonic glitch: accept it only when it persists.
-        if (s.hasReading && lastHz > 0f && abs(Notes.cents(f, lastHz)) > JUMP_CENTS) {
+        // (Not right after a fresh pluck: that is a real string change, handled below.)
+        if (!unlocked && s.hasReading && lastHz > 0f && abs(Notes.cents(f, lastHz)) > JUMP_CENTS) {
             if (++jumpFrames < 4) return
             medN = 0; medPos = 0; okFrames = 0; badFrames = 0
         }
@@ -125,6 +145,7 @@ class TunerEngine {
                 abs(Notes.cents(f, Notes.freq(s.midi, a4))) < 56f
             ) m = s.midi
             if (!s.hasReading || m != s.midi) { medN = 0; medPos = 0; okFrames = 0; badFrames = 0; armed = true }
+            unlocked = false
             s.target = -1
             s.midi = m
             s.targetHz = Notes.freq(m, a4)
@@ -132,16 +153,27 @@ class TunerEngine {
             val t = tuning!!
             val idx: Int
             if (!auto) {
+                unlocked = false
                 idx = manualIndex.coerceIn(0, t.notes.size - 1)
             } else {
                 val near = Notes.nearestTarget(f, targetHz)
-                if (!s.hasReading || s.target < 0) {
-                    idx = near; candidate = -1; candidateFrames = 0
-                } else if (near == s.target) {
-                    idx = s.target; candidate = -1; candidateFrames = 0
+                val cur = s.target
+                if (unlocked || !s.hasReading || cur < 0) {
+                    // A fresh pluck (or the first sound): wait for two agreeing readings, so the transient of the
+                    // attack cannot pick the wrong string, then switch at once without fighting the previous one.
+                    if (near == unlockCand) unlockCnt++ else { unlockCand = near; unlockCnt = 1 }
+                    if (unlockCnt < 2) return
+                    idx = near; unlocked = false; unlockCand = -1; unlockCnt = 0
+                    candidate = -1; candidateFrames = 0
+                } else if (near == cur) {
+                    idx = cur; candidate = -1; candidateFrames = 0
                 } else {
-                    if (near == candidate) candidateFrames++ else { candidate = near; candidateFrames = 1 }
-                    if (candidateFrames >= 3) { idx = near; candidate = -1; candidateFrames = 0 } else idx = s.target
+                    // While a note sustains, only leave the string when the pitch is clearly closer to another one.
+                    val clearlyCloser = abs(Notes.cents(f, targetHz[near])) + 25f < abs(Notes.cents(f, targetHz[cur]))
+                    if (clearlyCloser) {
+                        if (near == candidate) candidateFrames++ else { candidate = near; candidateFrames = 1 }
+                    } else { candidate = -1; candidateFrames = 0 }
+                    if (candidateFrames >= 4) { idx = near; candidate = -1; candidateFrames = 0 } else idx = cur
                 }
             }
             if (idx != s.target) { medN = 0; medPos = 0; okFrames = 0; badFrames = 0; armed = true }
