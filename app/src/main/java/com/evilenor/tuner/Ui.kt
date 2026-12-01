@@ -30,6 +30,9 @@ object Ui {
     @Suppress("DEPRECATION")
     fun window(activity: Activity) {
         val w = activity.window
+        // Touching decorView installs the decor. insetsController / setDecorFitsSystemWindows crash (NPE on API 35)
+        // when they are used before setContentView has created it.
+        w.decorView
         w.setBackgroundDrawable(ColorDrawable(Palette.bg0))
         if (Build.VERSION.SDK_INT >= 30) {
             w.setDecorFitsSystemWindows(false)
