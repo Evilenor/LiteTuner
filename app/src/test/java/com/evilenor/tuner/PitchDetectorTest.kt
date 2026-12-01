@@ -120,6 +120,7 @@ class PitchDetectorTest {
     @Test
     fun mainsHumAndPhoneMicRolloffDoNotFoolIt() {
         // A phone on a charger picks up 50/60 Hz hum, and its microphone rolls off everything below ~100 Hz.
+        val bad = ArrayList<String>()
         for (hum in doubleArrayOf(50.0, 60.0)) for (note in arrayOf("E2", "A2", "D3", "G3", "B3", "E4")) {
             val f = Notes.freq(Notes.parse(note))
             val x = pluck(f, 1.6f, fundamental = 0.35f, noise = 0.004f, seed = 11)
@@ -127,10 +128,12 @@ class PitchDetectorTest {
                 val t = i.toDouble() / sr
                 x[i] += (0.03 * sin(2 * PI * hum * t) + 0.015 * sin(2 * PI * hum * 2 * t) + 0.008 * sin(2 * PI * hum * 3 * t)).toFloat()
             }
-            val (err, share) = score(run(x, 60f, 1400f, skip = 0.4f), f)
-            assertTrue("$note with ${hum}Hz hum: error $err cents", err < 2f)
-            assertTrue("$note with ${hum}Hz hum: voiced ${share * 100}%", share > 0.6f)
+            val res = run(x, 60f, 1400f, skip = 0.4f)
+            val (err, share) = score(res, f)
+            val med = res.filter { it.freq > 0f }.map { it.freq }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
+            if (err >= 2f || share <= 0.6f) bad.add("$note/${hum}Hz err=$err share=${share * 100}% medianHz=$med (true $f)")
         }
+        assertTrue("hum failures: $bad", bad.isEmpty())
     }
 
     @Test
