@@ -144,7 +144,7 @@ class TunerEngine {
             if (s.hasReading && s.target == -1 && s.midi != 0 &&
                 abs(Notes.cents(f, Notes.freq(s.midi, a4))) < 56f
             ) m = s.midi
-            if (!s.hasReading || m != s.midi) { medN = 0; medPos = 0; okFrames = 0; badFrames = 0; armed = true }
+            if (!s.hasReading || m != s.midi) { medN = 0; medPos = 0; okFrames = 0; badFrames = 0; armed = true; s.inTune = false }
             unlocked = false
             s.target = -1
             s.midi = m
@@ -176,7 +176,7 @@ class TunerEngine {
                     if (candidateFrames >= 4) { idx = near; candidate = -1; candidateFrames = 0 } else idx = cur
                 }
             }
-            if (idx != s.target) { medN = 0; medPos = 0; okFrames = 0; badFrames = 0; armed = true }
+            if (idx != s.target) { medN = 0; medPos = 0; okFrames = 0; badFrames = 0; armed = true; s.inTune = false }
             s.target = idx
             s.midi = t.notes[idx]
             s.targetHz = targetHz[idx]
