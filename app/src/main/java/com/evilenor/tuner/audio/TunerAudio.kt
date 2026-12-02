@@ -27,6 +27,13 @@ class TunerAudio(private val ctx: Context) {
     @Volatile var seq = 0
     @Volatile var failed = false
 
+    // Read-only diagnostics for the Microphone check screen.
+    @Volatile var sourceName = ""
+    @Volatile var rawRmsDb = -120f
+    @Volatile var rawPeak = 0f
+    @Volatile var detectMs = 0f
+    @Volatile var chunks = 0L
+
     private val detector = PitchDetector()
     @Volatile private var running = false
     @Volatile private var rec: AudioRecord? = null
@@ -69,6 +76,7 @@ class TunerAudio(private val ctx: Context) {
         if (opened == null) { failed = true; return false }
 
         rec = opened.first
+        sourceName = nameOf(srcList[opened.second])
         detector.reset()
         latest = null
         running = true
@@ -94,12 +102,15 @@ class TunerAudio(private val ctx: Context) {
 
             // Digital silence (all zeros) for ~2 s: this source is dead on this phone, try the next one.
             var peak = 0
-            for (i in 0 until n) { val v = buf[i].toInt(); val a = if (v < 0) -v else v; if (a > peak) peak = a }
+            var sumSq = 0.0
+            for (i in 0 until n) { val v = buf[i].toInt(); val a = if (v < 0) -v else v; if (a > peak) peak = a; sumSq += (v * v).toDouble() }
+            rawPeak = peak / 32768f
+            rawRmsDb = (20.0 * Math.log10(Math.sqrt(sumSq / n) / 32768.0 + 1e-9)).toFloat()
             if (peak == 0) {
                 if (++silent >= 90 && idx + 1 < srcList.size) {
                     val next = swap(r, idx + 1)
                     silent = 0
-                    if (next != null) { r = next.first; idx = next.second; detector.reset() }
+                    if (next != null) { r = next.first; idx = next.second; sourceName = nameOf(srcList[idx]); detector.reset() }
                     continue
                 }
             } else {
@@ -107,7 +118,10 @@ class TunerAudio(private val ctx: Context) {
             }
 
             detector.push(buf, n)
+            val t0 = System.nanoTime()
             latest = detector.detect(minHz, maxHz)
+            detectMs += ((System.nanoTime() - t0) / 1e6f - detectMs) * 0.1f
+            chunks++
             seq++
         }
         running = false
@@ -145,6 +159,12 @@ class TunerAudio(private val ctx: Context) {
             try { r.release() } catch (_: Throwable) { }
         }
         latest = null
+    }
+
+    private fun nameOf(src: Int) = when (src) {
+        MediaRecorder.AudioSource.VOICE_RECOGNITION -> "VOICE_RECOGNITION"
+        MediaRecorder.AudioSource.MIC -> "MIC"
+        else -> if (src == 9) "UNPROCESSED" else "source $src"
     }
 
     /** Raw microphone first (no AGC / noise suppression, which smear a tuner's reading), then the least processed fallbacks. */

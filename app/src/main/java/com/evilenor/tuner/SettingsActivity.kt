@@ -226,7 +226,10 @@ class SettingsActivity : Activity() {
         add(c, donate)
         val src = actionRow(getString(R.string.set_source), "github.com/Evilenor/LiteTuner", Palette.accentHi)
         src.setOnClickListener { open("https://github.com/Evilenor/LiteTuner") }
-        add(c, src, last = true)
+        add(c, src)
+        val diag = actionRow(getString(R.string.set_diag), getString(R.string.set_diag_sub), Palette.accentHi)
+        diag.setOnClickListener { startActivity(Intent(this, DiagActivity::class.java)) }
+        add(c, diag, last = true)
 
         // ---- about ----
         section(getString(R.string.sec_about))

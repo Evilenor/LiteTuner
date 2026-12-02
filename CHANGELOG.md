@@ -1,4 +1,7 @@
-﻿# LiteTuner Changelog
+# LiteTuner Changelog
+
+## 1.2.0 - 2026-12-02
+- New: Settings > Microphone check. Shows live what your phone's microphone delivers while you play (source in use, level in dB, detected pitch, clarity, speed) and copies a report, so tuning problems can be diagnosed on the real phone instead of guessed.
 
 ## 1.1.1 - 2026-12-01
 - Pitch engine: while a note sustains, jumps to a simple ratio of the current pitch (octave, fifth, ...) are treated as detector glitches and ignored, so the needle never flashes a wrong octave or a false in-tune.
