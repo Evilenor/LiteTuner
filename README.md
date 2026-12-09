@@ -7,7 +7,7 @@ Opens listening. Under 100 KB. Private.
 
 [![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=flat-square&color=4F8EF7)](https://github.com/Evilenor/LiteTuner/releases/latest)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#requirements)
-[![APK size](https://img.shields.io/badge/APK-~80%20KB-informational?style=flat-square)](#why-litetuner)
+[![APK size](https://img.shields.io/badge/APK-~91%20KB-informational?style=flat-square)](#why-litetuner)
 [![Build](https://img.shields.io/github/actions/workflow/status/Evilenor/LiteTuner/build-apk.yml?style=flat-square&label=build)](https://github.com/Evilenor/LiteTuner/actions/workflows/build-apk.yml)
 [![Emulator tests](https://img.shields.io/github/actions/workflow/status/Evilenor/LiteTuner/emulator-test.yml?style=flat-square&label=android%205%E2%80%9315)](https://github.com/Evilenor/LiteTuner/actions/workflows/emulator-test.yml)
 [![License](https://img.shields.io/badge/license-proprietary-lightgrey?style=flat-square)](LICENSE)
@@ -42,7 +42,7 @@ Opens listening. Under 100 KB. Private.
 
 | | |
 |---|---|
-| **Tiny** | About 80 KB release APK. Zero dependencies: platform APIs only, R8-shrunk. |
+| **Tiny** | About 91 KB release APK. Zero dependencies: platform APIs only, R8-shrunk. |
 | **Fast** | Pitch detection runs on one background thread with preallocated buffers, and the microphone is released when the app leaves the screen. Reference tones are synthesised on the fly, no audio files in the APK. |
 | **Private** | The microphone is used only while the tuner is on screen. Nothing is recorded, stored or sent. No analytics, no ads. |
 | **Honest readings** | Raw (unprocessed) microphone source when the phone offers it, so AGC and noise suppression do not smear the pitch. Median filter and held reading keep the needle calm. |
