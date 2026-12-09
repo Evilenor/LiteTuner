@@ -172,7 +172,7 @@ class TunerEngine {
                     // The string being tuned keeps the stage: measure it alone, whatever else rings.
                     if (hintOk) { f = pick(yinF, p.hintHz); spotIdx = cur }
                     else if (yinF > 0f && abs(Notes.cents(yinF, targetHz[cur])) < 80f) { f = yinF; spotIdx = cur }
-                    else { held(now); return }   // it is no longer heard (something else rings): hold, do not jump
+                    else { quiet(now); return }   // no longer heard: let lastVoiced age so the pause rule can unlock and a new pluck can take over (held() here trapped the engine on the old string)
                 } else if (spotOk) {
                     val sIdx = p.spot
                     val yinNear = if (yinF > 0f) Notes.nearestTarget(yinF, targetHz) else -1
@@ -193,7 +193,10 @@ class TunerEngine {
         if (now - onsetAt < SETTLE_MS) { s.live = false; lastVoiced = now; return }
 
         // The spotter hears a different string, but it is not a new pluck: the string being tuned keeps the stage.
-        if (spotIdx >= 0 && !unlocked && s.hasReading && s.target >= 0 && spotIdx != s.target && !fresh) { held(now); return }
+        // quiet(), not held(): held() refreshed lastVoiced on every such frame, so the pause rule (now - lastVoiced > 150)
+        // could never fire and the engine could never switch to the ringing string (SessionTest: 21 neverSwitched).
+        // The display still keeps the old string (quiet holds the reading); only the unlock clock is allowed to age.
+        if (spotIdx >= 0 && !unlocked && s.hasReading && s.target >= 0 && spotIdx != s.target && !fresh) { quiet(now); return }
 
         if (spotIdx < 0) {
             // While one note sustains (no fresh pluck) the pitch cannot suddenly leap by an octave, a fifth or any other

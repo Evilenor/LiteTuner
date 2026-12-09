@@ -44,6 +44,7 @@ class StringSpotter {
         private const val HIST = 10
         private const val MAX_STRINGS = 16
         private const val PRESENCE = 7f          // strongest partial must stand this many times above the median spectrum level
+        private val HUM_HZ = floatArrayOf(50f, 60f, 100f, 120f, 150f, 180f)   // mains lines, same as PitchDetector.HUM_HZ
     }
 
     private val win = FloatArray(N) { (0.5 - 0.5 * Math.cos(2.0 * Math.PI * it / (N - 1))).toFloat() }
@@ -138,12 +139,19 @@ class StringSpotter {
             bestPartMax = mx
             // A string is only "heard" when at least two of its partials stand clear of the noise (or one very strongly).
             if (bestPartMax < PRESENCE * floor || !(cnt >= 2 || strongest >= 12f * floor)) sBest[i] = 0f
-            // A real partial is a local spectral peak AT THE STRING frequency. The check must use the nominal partial
-            // frequency (partBest * f0), not the detune-shifted posHz: the detune search snaps onto a hum line (D3 at
-            // 146.8 Hz pulled +37 cents onto the 150 Hz line), and isPeak at that shifted spot is trivially true, since
-            // it IS the hum line. At the nominal frequency the hum line is a slope, not a peak, and a 1/f slope is not
-            // a peak either. (A string detuned past about one bin, ~30 cents at 147 Hz, is left to YIN alone.)
-            if (sBest[i] > 0f && !isPeak(partBest[i] * f0)) sBest[i] = 0f
+            // A real partial is a local spectral peak at the partial's TRUE frequency, the detune-shifted posHz, not
+            // the nominal (partBest * f0): a string detuned +12 cents has its strongest partial ~0.65 bins off nominal,
+            // so isPeak at nominal rejects a real string and a ghost whose partial sits on the real fundamental survives
+            // (CI: 5 earlyWrongString failures). The shifted check is only unsafe when the detune search has snapped onto
+            // a mains-hum line (D3 at 146.8 Hz pulled +37 cents onto the 150 Hz line, where isPeak is trivially true
+            // because it IS the hum line): when the shifted peak sits within one FFT bin of a hum line (50/60/100/120/
+            // 150/180 Hz, the lines the detector notches), fall back to the nominal check, where the hum line is a slope,
+            // not a peak. A 1/f slope is not a peak either, so a hum-only signal still claims no string.
+            if (sBest[i] > 0f) {
+                val peakHz = posHz[i][partBest[i] - 1]
+                val nearHum = HUM_HZ.any { abs(peakHz - it) < BIN_HZ }
+                if (!isPeak(if (nearHum) partBest[i] * f0 else peakHz)) sBest[i] = 0f
+            }
         }
 
         // Ghosts: a string whose audible partials are all explained by a louder string's partials (E2's 3rd and 4th partial
