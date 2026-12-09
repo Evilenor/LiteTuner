@@ -11,7 +11,15 @@ import kotlin.math.sqrt
  * One pitch reading. [freq] is 0 when there is no usable pitch (silence / noise / unclear tone),
  * but [level] (RMS 0..1) is always valid so the UI can show that it is listening.
  */
-class PitchResult(val freq: Float, val clarity: Float, val level: Float)
+class PitchResult(
+    val freq: Float, val clarity: Float, val level: Float,
+    /** Tuner-aware extras (only when the detector knows the tuning): string heard, its fundamental, plucked just now. */
+    val spot: Int = -1, val spotHz: Float = 0f, val spotFresh: Boolean = false,
+    /** Fundamental of the string currently being tuned (the detector's hint), measured on its own; 0 = not heard. */
+    val hintHz: Float = 0f,
+    /** Bit mask of the strings the spotter really hears (bit i = string i). */
+    val heard: Int = 0
+)
 
 /**
  * Two-stage YIN pitch detector, written for tiny CPU cost and sub-cent accuracy. Pure Kotlin (no Android classes).
@@ -37,6 +45,14 @@ class PitchDetector {
         private val hann = FloatArray(GN) { (0.5 - 0.5 * Math.cos(2.0 * Math.PI * it / (GN - 1))).toFloat() }
         private val FIR = floatArrayOf(1f / 20, 2f / 20, 3f / 20, 4f / 20, 4f / 20, 3f / 20, 2f / 20, 1f / 20)
     }
+
+    /** Frequencies of the strings being tuned (Hz), or null for chromatic mode. Enables the polyphony-proof string spotter. */
+    @Volatile var targets: FloatArray? = null
+    /** String index to analyse alone (manual mode), or -1 to consider every string (auto mode). */
+    @Volatile var focus = -1
+    /** String the user is tuning right now (-1 none): its pitch is measured on its own, whatever else still rings. */
+    @Volatile var hint = -1
+    private val spotter = StringSpotter()
 
     /** RMS (of the low-passed signal) below which nothing is analysed. */
     @Volatile var gate = 0.0008f
@@ -93,6 +109,7 @@ class PitchDetector {
     }
 
     fun reset() {
+        spotter.reset()
         full.fill(0f)
         coarse.fill(0f)
         total = 0
@@ -100,6 +117,15 @@ class PitchDetector {
 
     /** Analyses the newest audio. [minHz]/[maxHz] bound the search (smaller range = faster and fewer octave errors). */
     fun detect(minHz: Float, maxHz: Float): PitchResult {
+        val y = yin(minHz, maxHz)
+        val tg = targets
+        if (tg == null || tg.isEmpty()) return y
+        if (y.level < gate) { spotter.reset(); return y }
+        val sp = spotter.analyze(coarse, full, tg, focus, hint)
+        return if (sp.idx < 0) y else PitchResult(y.freq, y.clarity, y.level, sp.idx, sp.hz, sp.fresh, sp.hintHz, sp.heard)
+    }
+
+    private fun yin(minHz: Float, maxHz: Float): PitchResult {
         var e = 0.0
         for (i in COARSE_N - W until COARSE_N) e += (coarse[i] * coarse[i]).toDouble()
         val rms = sqrt(e / W).toFloat()
@@ -296,4 +322,7 @@ class PitchDetector {
         return (0.5f * (a - c) / den).coerceIn(-1f, 1f)
     }
 }
+
+
+
 

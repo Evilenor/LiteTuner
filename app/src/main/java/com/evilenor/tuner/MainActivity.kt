@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.evilenor.tuner
 
 import android.Manifest
@@ -172,6 +172,7 @@ class MainActivity : Activity(), TunerView.Host {
         val r = Notes.searchRange(tun.notes, a4.toFloat())
         audio.minHz = r[0]
         audio.maxHz = r[1]
+        syncSpot()
         tv.tuning = tun
         tv.tuningLabel = if (tun.isChromatic) getString(inst.nameRes) else getString(inst.nameRes) + " \u00B7 " + getString(tun.nameRes)
         tv.a4 = a4
@@ -187,7 +188,16 @@ class MainActivity : Activity(), TunerView.Host {
         val r = Notes.searchRange(engine.tuning?.notes ?: IntArray(0), a4.toFloat())
         audio.minHz = r[0]
         audio.maxHz = r[1]
+        syncSpot()
         tv.a4 = a4
+    }
+
+    /** Tells the audio thread which strings are being tuned (and which one alone in manual mode). */
+    private fun syncSpot() {
+        val t = engine.tuning
+        val a4 = engine.a4
+        audio.targets = if (t == null || t.isChromatic || t.notes.isEmpty()) null else FloatArray(t.notes.size) { Notes.freq(t.notes[it], a4) }
+        audio.focus = if (engine.auto) -1 else engine.manualIndex
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -208,6 +218,7 @@ class MainActivity : Activity(), TunerView.Host {
                     lastSeq = seq
                     lastResultAt = now
                     engine.update(audio.latest, now)
+                    audio.hint = if (s.hasReading) s.target else -1
                 } else if (now - lastResultAt > 150L) {
                     engine.update(null, now)
                 }
@@ -321,6 +332,7 @@ class MainActivity : Activity(), TunerView.Host {
         if (!a && s.hasReading && s.target >= 0) engine.manualIndex = s.target
         engine.auto = a
         tv.auto = a
+        syncSpot()
     }
 
     override fun onString(index: Int) {
@@ -332,6 +344,7 @@ class MainActivity : Activity(), TunerView.Host {
             tv.auto = false
         }
         engine.manualIndex = index
+        syncSpot()
         if (prefs.tapSound) playReference(Notes.freq(t.notes[index], prefs.a4.toFloat()))
     }
 
@@ -410,3 +423,5 @@ class MainActivity : Activity(), TunerView.Host {
         const val DONATE_URL = "https://the-evilenor.vercel.app/support"
     }
 }
+
+

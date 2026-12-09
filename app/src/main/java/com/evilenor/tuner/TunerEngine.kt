@@ -70,6 +70,7 @@ class TunerEngine {
     private var dbPos = 0
     private var lastOnset = -1_000_000L
     private var onsetAt = -1_000_000L
+    private var lastFreshSwitch = -1_000_000L
     private var unlocked = true
     private var unlockCand = -1
     private var unlockCnt = 0
@@ -94,7 +95,7 @@ class TunerEngine {
         s.target = -1; s.cents = 0f; s.hz = 0f
         medN = 0; medPos = 0; shown = 0f; candidate = -1; candidateFrames = 0
         unlocked = true; unlockCand = -1; unlockCnt = 0
-        jumpFrames = 0; lastHz = 0f; okFrames = 0; badFrames = 0; armed = true
+        jumpFrames = 0; lastHz = 0f; okFrames = 0; badFrames = 0; armed = true; lastFreshSwitch = -1_000_000L
     }
 
     private val tolIn get() = if (pro) 3f else 5f
@@ -116,29 +117,74 @@ class TunerEngine {
         } else {
             s.level *= 0.9f
         }
-        val voiced = p != null && p.freq > 0f && p.clarity >= 0.72f
-        if (!voiced) { quiet(now); return }
-        val f = fold(p!!.freq)
+        val t0 = tuning
+        val stringMode = t0 != null && !t0.isChromatic && targetHz.isNotEmpty()
+        val yinOk = p != null && p.freq > 0f && p.clarity >= 0.72f
+        val spotOk = stringMode && p != null && p.spot >= 0 && p.spot < targetHz.size && p.spotHz > 0f
+        val hintOk = stringMode && p != null && p.hintHz > 0f
+        if (!yinOk && !spotOk && !hintOk) { quiet(now); return }
+        val yinF = if (yinOk) fold(p!!.freq) else 0f
+
+        // Which pitch, and (with the string spotter) which string, is this frame about? The spotter is polyphony-proof:
+        // strings still ringing from before do not hide the one just plucked, and do not disturb the one being tuned.
+        // YIN is finer for a single clean note, so it is used whenever it agrees with the spotter.
+        var f = yinF
+        var spotIdx = -1
+        var fresh = false
+        if (stringMode && p != null && (spotOk || hintOk)) {
+            if (!auto) {
+                // Manual: only the chosen string counts, whatever else rings.
+                val m = manualIndex.coerceIn(0, targetHz.size - 1)
+                val ref = if (spotOk && p.spot == m) p.spotHz else if (hintOk) p.hintHz else 0f
+                if (ref > 0f) f = pick(yinF, ref)
+                // else: a far-off reading (a slack string) falls back to YIN as before
+            } else {
+                val cur = s.target
+                val sustaining = !unlocked && s.hasReading && cur >= 0 && now - lastVoiced <= 150
+                val newPluck = spotOk && p.spotFresh && p.spot != cur
+                if (sustaining && !newPluck) {
+                    // The string being tuned keeps the stage: measure it alone, whatever else rings.
+                    if (hintOk) { f = pick(yinF, p.hintHz); spotIdx = cur }
+                    else if (yinF > 0f && abs(Notes.cents(yinF, targetHz[cur])) < 80f) { f = yinF; spotIdx = cur }
+                    else { quiet(now); return }   // it is no longer heard (something else rings): hold, do not jump
+                } else if (spotOk) {
+                    val sIdx = p.spot
+                    val yinNear = if (yinF > 0f) Notes.nearestTarget(yinF, targetHz) else -1
+                    val yinDist = if (yinNear >= 0) abs(Notes.cents(yinF, targetHz[yinNear])) else 9999f
+                    if (yinNear == sIdx && yinDist < 80f) { f = pick(yinF, p.spotHz); spotIdx = sIdx; fresh = p.spotFresh }
+                                        else if (yinF <= 0f || yinDist > 80f || p.spotFresh || ((p.heard shr yinNear) and 1) == 0) { f = p.spotHz; spotIdx = sIdx; fresh = p.spotFresh }
+                    // otherwise YIN names a string the spotter also hears and no other string was just plucked: trust YIN
+                } else if (!yinOk) { quiet(now); return }
+            }
+        } else if (!yinOk) { quiet(now); return }
+        // A string that just started to ring louder is a new pluck even when the loudness jump was too small to notice.
+        if (spotIdx >= 0 && fresh && s.hasReading && spotIdx != s.target && now - lastFreshSwitch > 400) {
+            lastFreshSwitch = now; lastOnset = now; onsetAt = now; unlocked = true; unlockCand = -1; unlockCnt = 0
+        }
 
         // Sound after a pause is a new note: unlock the string choice.
         if (now - lastVoiced > 150) { unlocked = true; unlockCand = -1; unlockCnt = 0; if (now - onsetAt > SETTLE_MS) onsetAt = now }
         if (now - onsetAt < SETTLE_MS) { s.live = false; lastVoiced = now; return }
 
-        // While one note sustains (no fresh pluck) the pitch cannot suddenly leap by an octave, a fifth or any other simple
-        // ratio of itself: that is the detector latching onto a sub-multiple or overtone as the note decays or the room
-        // gets noisy. Such frames are dropped (as if silent), so the needle never flashes a wrong octave.
-        if (!unlocked && s.hasReading && lastHz > 0f && isHarmonicLeap(f, lastHz)) { quiet(now); return }
-        // Any other jump of more than ~2 semitones is accepted only when it persists.
-        // (Not right after a fresh pluck: that is a real string change, handled below.)
-        if (!unlocked && s.hasReading && lastHz > 0f && abs(Notes.cents(f, lastHz)) > JUMP_CENTS) {
-            if (++jumpFrames < 4) return
-            medN = 0; medPos = 0; okFrames = 0; badFrames = 0
+        // The spotter hears a different string, but it is not a new pluck: the string being tuned keeps the stage.
+        if (spotIdx >= 0 && !unlocked && s.hasReading && s.target >= 0 && spotIdx != s.target && !fresh) { quiet(now); return }
+
+        if (spotIdx < 0) {
+            // While one note sustains (no fresh pluck) the pitch cannot suddenly leap by an octave, a fifth or any other
+            // simple ratio of itself: that is the detector latching onto a sub-multiple or overtone as the note decays
+            // or the room gets noisy. Such frames are dropped (as if silent), so the needle never flashes a wrong octave.
+            // A reading that lands on a string of the tuning is a real string change and is never dropped.
+            if (!unlocked && s.hasReading && lastHz > 0f && isHarmonicLeap(f, lastHz) && !(stringMode && onTarget(f))) { quiet(now); return }
+            // Any other jump of more than ~2 semitones is accepted only when it persists.
+            if (!unlocked && s.hasReading && lastHz > 0f && abs(Notes.cents(f, lastHz)) > JUMP_CENTS) {
+                if (++jumpFrames < 4) return
+                medN = 0; medPos = 0; okFrames = 0; badFrames = 0
+            }
         }
         jumpFrames = 0
         lastHz = f
         lastVoiced = now
         s.live = true
-
         val chromatic = tuning?.isChromatic != false
         if (chromatic) {
             var m = Notes.nearestMidi(f, a4)
@@ -157,7 +203,7 @@ class TunerEngine {
                 unlocked = false
                 idx = manualIndex.coerceIn(0, t.notes.size - 1)
             } else {
-                val near = Notes.nearestTarget(f, targetHz)
+                val near = if (spotIdx >= 0) spotIdx else Notes.nearestTarget(f, targetHz)
                 val cur = s.target
                 if (unlocked || !s.hasReading || cur < 0) {
                     // A fresh pluck (or the first sound): wait for two agreeing readings, so the transient of the
@@ -220,6 +266,19 @@ class TunerEngine {
         }
     }
 
+    /**
+     * The finer YIN reading when it agrees with the spotter's (within 8 cents), otherwise the spotter's: with several
+     * strings ringing, YIN sees one mixed waveform and can sit ten cents off, the spotter measures the string alone.
+     */
+    private fun pick(yinF: Float, ref: Float): Float =
+        if (yinF > 0f && abs(Notes.cents(yinF, ref)) <= 8f) yinF else ref
+
+    /** True when [f] is within 60 cents of one of the strings. */
+    private fun onTarget(f: Float): Boolean {
+        if (targetHz.isEmpty()) return false
+        return abs(Notes.cents(f, targetHz[Notes.nearestTarget(f, targetHz)])) <= 60f
+    }
+
     /** True when [f] is [ref] times a simple ratio p/q (p, q up to 6) within 35 cents, and more than [JUMP_CENTS] away. */
     private fun isHarmonicLeap(f: Float, ref: Float): Boolean {
         val c = Notes.cents(f, ref)
@@ -261,6 +320,13 @@ class TunerEngine {
         return tmp[n / 2]
     }
 }
+
+
+
+
+
+
+
 
 
 

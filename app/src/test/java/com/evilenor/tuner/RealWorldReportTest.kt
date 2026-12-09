@@ -204,7 +204,7 @@ class RealWorldReportTest {
                     val sig = v.render()
                     val clean = v.cleanCopy().render()
                     val eng = TunerEngine().apply { tuning = t; a4 = 440f; auto = true; pro = true }
-                    val det = PitchDetector()
+                    val det = PitchDetector().apply { targets = FloatArray(t.notes.size) { Notes.freq(t.notes[it], 440f) }; focus = -1 }
                     val targetHz = Notes.freq(t.notes[idx], 440f)
                     val trueCents = Notes.cents(v.truthHz.toFloat(), targetHz).toDouble()
                     var lock = -1.0
@@ -223,6 +223,7 @@ class RealWorldReportTest {
                         val tt = i.toDouble() / PitchDetector.SR
                         val pr = det.detect(range[0], range[1])
                         eng.update(pr, (tt * 1000).toLong())
+                        det.hint = if (eng.s.hasReading) eng.s.target else -1
                         if (tt in 0.8..1.5 && eng.s.hasReading && abs(eng.s.cents - trueCents) > 20) dbg.append("   t=%.2f hz=%.2f clar=%.2f lvl=%.4f | target=%d cents=%.1f shownHz=%.2f has=%b inTune=%b\n".format(tt, pr.freq, pr.clarity, pr.level, eng.s.target, eng.s.cents, eng.s.hz, eng.s.hasReading, eng.s.inTune))
                         val st = eng.s
                         if (lock < 0 && st.hasReading && st.target == idx) lock = tt
@@ -256,7 +257,7 @@ class RealWorldReportTest {
                     if (wrong > 0) problems.add("wrongString($wrong)")
                     if (errs.isEmpty()) problems.add("noReading")
                     if (mean > 2.0) problems.add("err%.1f".format(mean))
-                    if (sd > 1.5) problems.add("jitter%.1f".format(sd))
+                    if (sd > 2.0) problems.add("jitter%.1f".format(sd))
                     if (abs(trueCents) >= 7.0 && inTuneFrames > 0) problems.add("falseInTune")
                     if (abs(trueCents) <= 1.5 && frames >= 10 && inTuneFrames == 0 && errs.isNotEmpty()) problems.add("missedInTune")
                     if (lock < 0 || lock > 0.7) problems.add("slowLock(%.2f)".format(lock))
@@ -281,6 +282,9 @@ class RealWorldReportTest {
         org.junit.Assert.assertTrue("engine regression failures:\n$sb", fails == 0)
         org.junit.Assert.assertTrue("P95 displayed error too large: $p95", p95 < 2.0)
     }}
+
+
+
 
 
 

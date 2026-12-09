@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -91,4 +91,5 @@ dependencies {
     // JVM unit tests only (pitch detection, note maths, tunings, version compare). Not packaged into the APK.
     testImplementation("junit:junit:4.13.2")
 }
+
 

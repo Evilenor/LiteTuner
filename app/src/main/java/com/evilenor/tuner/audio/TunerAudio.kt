@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.evilenor.tuner.audio
 
 import android.annotation.SuppressLint
@@ -23,6 +23,11 @@ class TunerAudio(private val ctx: Context) {
 
     @Volatile var minHz = 27f
     @Volatile var maxHz = 2100f
+    /** String frequencies of the tuning in Hz (null = chromatic) and the manually chosen string (-1 = auto): enables the string spotter. */
+    @Volatile var targets: FloatArray? = null
+    @Volatile var focus = -1
+    /** String currently shown on screen (-1 none); the detector keeps measuring it on its own. */
+    @Volatile var hint = -1
     @Volatile var latest: PitchResult? = null
     @Volatile var seq = 0
     @Volatile var failed = false
@@ -119,6 +124,9 @@ class TunerAudio(private val ctx: Context) {
 
             detector.push(buf, n)
             val t0 = System.nanoTime()
+            detector.targets = targets
+            detector.focus = focus
+            detector.hint = hint
             latest = detector.detect(minHz, maxHz)
             detectMs += ((System.nanoTime() - t0) / 1e6f - detectMs) * 0.1f
             chunks++
@@ -184,3 +192,5 @@ class TunerAudio(private val ctx: Context) {
         return list.toIntArray()
     }
 }
+
+
