@@ -27,6 +27,8 @@ object Instruments {
                 t("dropd", R.string.t_dropd, "D2 A2 D3 G3 B3 E4"),
                 t("dropc", R.string.t_dropc, "C2 G2 C3 F3 A3 D4"),
                 t("doubledropd", R.string.t_doubledropd, "D2 A2 D3 G3 B3 D4"),
+                t("dropb", R.string.t_dropb, "B1 F#2 B2 E3 G#3 C#4"),
+                t("baritone", R.string.t_baritone, "B1 E2 A2 D3 F#3 B3"),
                 t("dadgad", R.string.t_dadgad, "D2 A2 D3 G3 A3 D4"),
                 t("opend", R.string.t_opend, "D2 A2 D3 F#3 A3 D4"),
                 t("openg", R.string.t_openg, "D2 G2 D3 G3 B3 D4"),

@@ -107,6 +107,7 @@ class NotesTest {
         val expected = mapOf(
             "guitar/standard" to 6, "guitar/halfdown" to 6, "guitar/fulldown" to 6,
             "guitar/dropd" to 6, "guitar/dropc" to 6, "guitar/doubledropd" to 6,
+            "guitar/dropb" to 6, "guitar/baritone" to 6,
             "guitar/dadgad" to 6, "guitar/opend" to 6, "guitar/openg" to 6,
             "guitar/opene" to 6, "guitar/opena" to 6, "guitar/openc" to 6,
             "guitar/nashville" to 6, "guitar/g7" to 7, "guitar/g7drop" to 7, "guitar/g12" to 12,

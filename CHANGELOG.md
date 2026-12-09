@@ -1,5 +1,19 @@
 # LiteTuner Changelog
 
+## 1.3.0 - 2026-12-10
+A deep review of the whole tuner. Pitch detection, string recognition, the tuner logic and the updater were reworked for accuracy and safety.
+
+- Pitch detection: the anti-alias filter before the coarse stage is now a 64-tap windowed-sinc low-pass (-54 dB at the decimated Nyquist, was -10 dB), so overtones above 5.5 kHz can no longer fold back onto the note.
+- Pitch detection: the sample rate the microphone reports is now verified when it opens instead of being assumed. A mismatch (48 kHz instead of 44.1 kHz would shift every reading by +147 cents) makes the app skip that source and try the next one.
+- Pitch detection: mains hum (50/60 Hz and harmonics) is removed by notch filters for weak guitar strings and bass, and the sub-octave guard no longer has a blind spot at 76-144 Hz, where bass E1 and A1 were exposed to an octave-up reading. The octave guard can no longer walk a correct reading up.
+- String recognition: a new spotter (FFT comb plus fine periodogram) finds which string you played even while other strings still ring. A string that is a few cents off is now recognised, and the engine switches to a newly plucked string reliably.
+- Tuner: the 12-string tuning now has 12 strings (it had 10). The cents readout is no longer capped at ±50 for a very slack string. Changing A4 or the precision mode clears a stale in-tune state. Strings lose their green check when they drift out of tune. The 3 + 3 peg order matches a real headstock. A tuner no longer goes deaf for 650 ms after the chime.
+- New tunings: guitar Drop B and Baritone (B E A D F♯ B).
+- Updater: an update is installed only when its size and SHA-256 are published and both match, the package is LiteTuner, the version is newer and it is signed with the same key. Downloads and redirects are limited to GitHub hosts, with a size cap and a time limit.
+- Audio: stopping the microphone is safe against a late audio thread; a microphone that dies mid-session no longer leaves the last reading frozen on screen.
+- Tests: 59 unit tests, including every string of every tuning (error under 0.6 cent), simulated guitars played through the real engine in 13 tunings, polyphony and hum cases, and the updater rules.
+- Known limits: the second string of a unison course in the 12-string tuning (B and high E) can only be selected in Manual mode. Accuracy with real instruments and real microphones has been tested on simulations and emulators, not on a bench of guitars.
+
 ## 1.2.0 - 2026-12-02
 - New: Settings > Microphone check. Shows live what your phone's microphone delivers while you play (source in use, level in dB, detected pitch, clarity, speed) and copies a report, so tuning problems can be diagnosed on the real phone instead of guessed.
 

@@ -29,10 +29,10 @@ Opens listening. Under 100 KB. Private.
 ## Features
 
 - **Opens already listening.** No splash, no account, no menus in the way: launch, play, tune.
-- **Auto, Manual and Chromatic.** Auto finds the string you play; Manual locks one string; Chromatic shows the nearest note.
+- **Auto, Manual and Chromatic.** Auto finds the string you play, even while other strings still ring (a spectral string spotter measures each string on its own); Manual locks one string; Chromatic shows the nearest note. In the 12-string tuning, pick the second string of the B and high E pairs in Manual.
 - **Headstock screen.** Pegs laid out like the real instrument (3 + 3 or in line). Tap a peg to hear its reference note; each string you tune gets a green check.
 - **Precise.** Two-stage YIN pitch detection (coarse on a decimated signal, refined at 44.1 kHz) reads to a fraction of a cent. Low strings whose fundamental a phone microphone barely hears, such as a low E or a 5-string bass B, are not read an octave up (a sub-octave spectral check plus a string-aware fallback), and mains hum from a charger does not shift the reading. Unit-tested on every string of every tuning, including weak fundamentals, noisy rooms and hum.
-- **Instruments.** Guitar (standard, half and full step down, Drop D / C, double drop D, DADGAD, open D / G / E / A / C, Nashville, 7-string, 12-string), bass (4, 5 and 6 string, drop D, down tunings), ukulele (standard, low G, baritone), violin, viola, cello, banjo, mandolin, oud and chromatic.
+- **Instruments.** Guitar (standard, half and full step down, Drop D / C / B, double drop D, baritone, DADGAD, open D / G / E / A / C, Nashville, 7-string, 12-string), bass (4, 5 and 6 string, drop D, down tunings), ukulele (standard, low G, baritone), violin, viola, cello, banjo, mandolin, oud and chromatic.
 - **Settings.** Reference pitch A4 400-480 Hz, sharps or flats, letters or solfege, Pro (±3 cents) or Relaxed (±5 cents) in-tune window, chime and vibration when in tune, night / day / system theme, keep screen on.
 - **Quick access.** Quick Settings tile (Android 7+) and launcher shortcut.
 - **Built-in updater.** Checks GitHub Releases when the app opens (a tiny request), downloads in the background and only offers **Install** for an update whose size and SHA-256 both verify and whose package is this app, newer, and signed with the same key — an update that cannot be verified is refused, never installed.

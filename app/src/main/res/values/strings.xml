@@ -35,6 +35,8 @@
     <string name="t_dropd">Drop D</string>
     <string name="t_dropc">Drop C</string>
     <string name="t_doubledropd">Double drop D</string>
+    <string name="t_dropb">Drop B</string>
+    <string name="t_baritone">Baritone (B E A D F♯ B)</string>
     <string name="t_dadgad">DADGAD</string>
     <string name="t_opend">Open D</string>
     <string name="t_openg">Open G</string>
