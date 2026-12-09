@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.evilenor.tuner.audio
 
 import kotlin.math.abs
