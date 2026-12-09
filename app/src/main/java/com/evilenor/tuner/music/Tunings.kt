@@ -36,7 +36,13 @@ object Instruments {
                 t("nashville", R.string.t_nashville, "E3 A3 D4 G4 B3 E4"),
                 t("g7", R.string.t_g7, "B1 E2 A2 D3 G3 B3 E4"),
                 t("g7drop", R.string.t_g7drop, "A1 E2 A2 D3 G3 B3 E4"),
-                t("g12", R.string.t_g12, "E2 E3 A2 A3 D3 D4 G3 G4 B3 E4")
+                // 12-string: 6 courses x 2. The octave courses (E, A, D, G) pair a low string with its octave;
+                // the B and high-E courses are unisons, so both strings share one frequency. Auto can never
+                // tell the two strings of a unison course apart (nearestTarget is first-of-ties), so the
+                // second string of a unison course (B3, E4) is Manual-only: pick it on the headstock.
+                // Octave courses are the same in Auto when the lower string rings louder: the ghost test
+                // may suppress the octave string, so tune it in Manual if Auto will not pick it.
+                t("g12", R.string.t_g12, "E2 E3 A2 A3 D3 D4 G3 G4 B3 B3 E4 E4")
             )
         ),
         Instrument(

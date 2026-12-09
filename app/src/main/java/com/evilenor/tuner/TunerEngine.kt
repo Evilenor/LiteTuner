@@ -46,13 +46,25 @@ class TunerEngine {
     val s = TunerState()
 
     var a4 = Notes.A4_DEFAULT
-        set(v) { field = v; recompute() }
+        set(v) {
+            if (v == field) return
+            field = v
+            recompute()
+            clearTuned()
+            resetReading()
+        }
     var tuning: Tuning? = null
         set(v) { field = v; recompute(); resetReading() }
     var auto = true
     var manualIndex = 0
         set(v) { field = v; resetReading() }
     var pro = true
+        set(v) {
+            if (v == field) return
+            field = v
+            clearTuned()
+            resetReading()
+        }
 
     /** Strings found in tune during this session (shown with a green check). */
     var tuned = BooleanArray(0)
@@ -123,6 +135,9 @@ class TunerEngine {
         val spotOk = stringMode && p != null && p.spot >= 0 && p.spot < targetHz.size && p.spotHz > 0f
         val hintOk = stringMode && p != null && p.hintHz > 0f
         if (!yinOk && !spotOk && !hintOk) { quiet(now); return }
+        // A spotter-only frame (YIN below the clarity gate) is trusted only when the spotter claim is backed up
+        // (see spotTrusted): anything else is treated as no pitch, so its lastVoiced ages like silence.
+        if (!yinOk && (spotOk || hintOk) && !spotTrusted(p!!)) { quiet(now); return }
         val yinF = if (yinOk) fold(p!!.freq) else 0f
 
         // Which pitch, and (with the string spotter) which string, is this frame about? The spotter is polyphony-proof:
@@ -135,9 +150,20 @@ class TunerEngine {
             if (!auto) {
                 // Manual: only the chosen string counts, whatever else rings.
                 val m = manualIndex.coerceIn(0, targetHz.size - 1)
-                val ref = if (spotOk && p.spot == m) p.spotHz else if (hintOk) p.hintHz else 0f
-                if (ref > 0f) f = pick(yinF, ref)
-                // else: a far-off reading (a slack string) falls back to YIN as before
+                if (spotOk && p.spot != m && !hintOk) {
+                    // Another string rings and the chosen one is not heard at all: do not show the other
+                    // string pitch against the chosen string. Plain quiet (not held): the manual string is
+                    // genuinely not heard, so its stale reading ages toward clearing. YIN fallback survives
+                    // only when YIN names no heard string at all - a genuinely slack chosen string, far from
+                    // every target. (In production the detector focus already limits the spotter to the
+                    // manual string; this is defence-in-depth for the focus-lag race window.)
+                    if (yinF <= 0f || yinHeard(p, yinF)) { quiet(now); return }
+                    // else: fall through with f = yinF (the slack string)
+                } else {
+                    val ref = if (spotOk && p.spot == m) p.spotHz else if (hintOk) p.hintHz else 0f
+                    if (ref > 0f) f = pick(yinF, ref)
+                    // else: a far-off reading (a slack string) falls back to YIN as before
+                }
             } else {
                 val cur = s.target
                 val sustaining = !unlocked && s.hasReading && cur >= 0 && now - lastVoiced <= 150
@@ -146,7 +172,7 @@ class TunerEngine {
                     // The string being tuned keeps the stage: measure it alone, whatever else rings.
                     if (hintOk) { f = pick(yinF, p.hintHz); spotIdx = cur }
                     else if (yinF > 0f && abs(Notes.cents(yinF, targetHz[cur])) < 80f) { f = yinF; spotIdx = cur }
-                    else { quiet(now); return }   // it is no longer heard (something else rings): hold, do not jump
+                    else { held(now); return }   // it is no longer heard (something else rings): hold, do not jump
                 } else if (spotOk) {
                     val sIdx = p.spot
                     val yinNear = if (yinF > 0f) Notes.nearestTarget(yinF, targetHz) else -1
@@ -154,7 +180,7 @@ class TunerEngine {
                     if (yinNear == sIdx && yinDist < 80f) { f = pick(yinF, p.spotHz); spotIdx = sIdx; fresh = p.spotFresh }
                                         else if (yinF <= 0f || yinDist > 80f || p.spotFresh || ((p.heard shr yinNear) and 1) == 0) { f = p.spotHz; spotIdx = sIdx; fresh = p.spotFresh }
                     // otherwise YIN names a string the spotter also hears and no other string was just plucked: trust YIN
-                } else if (!yinOk) { quiet(now); return }
+                } else if (!yinOk) { held(now); return }
             }
         } else if (!yinOk) { quiet(now); return }
         // A string that just started to ring louder is a new pluck even when the loudness jump was too small to notice.
@@ -167,17 +193,17 @@ class TunerEngine {
         if (now - onsetAt < SETTLE_MS) { s.live = false; lastVoiced = now; return }
 
         // The spotter hears a different string, but it is not a new pluck: the string being tuned keeps the stage.
-        if (spotIdx >= 0 && !unlocked && s.hasReading && s.target >= 0 && spotIdx != s.target && !fresh) { quiet(now); return }
+        if (spotIdx >= 0 && !unlocked && s.hasReading && s.target >= 0 && spotIdx != s.target && !fresh) { held(now); return }
 
         if (spotIdx < 0) {
             // While one note sustains (no fresh pluck) the pitch cannot suddenly leap by an octave, a fifth or any other
             // simple ratio of itself: that is the detector latching onto a sub-multiple or overtone as the note decays
             // or the room gets noisy. Such frames are dropped (as if silent), so the needle never flashes a wrong octave.
             // A reading that lands on a string of the tuning is a real string change and is never dropped.
-            if (!unlocked && s.hasReading && lastHz > 0f && isHarmonicLeap(f, lastHz) && !(stringMode && onTarget(f))) { quiet(now); return }
+            if (!unlocked && s.hasReading && lastHz > 0f && isHarmonicLeap(f, lastHz) && !(stringMode && onTarget(f))) { held(now); return }
             // Any other jump of more than ~2 semitones is accepted only when it persists.
             if (!unlocked && s.hasReading && lastHz > 0f && abs(Notes.cents(f, lastHz)) > JUMP_CENTS) {
-                if (++jumpFrames < 4) return
+                if (++jumpFrames < 4) { lastVoiced = now; return }
                 medN = 0; medPos = 0; okFrames = 0; badFrames = 0
             }
         }
@@ -209,7 +235,7 @@ class TunerEngine {
                     // A fresh pluck (or the first sound): wait for two agreeing readings, so the transient of the
                     // attack cannot pick the wrong string, then switch at once without fighting the previous one.
                     if (near == unlockCand) unlockCnt++ else { unlockCand = near; unlockCnt = 1 }
-                    if (unlockCnt < 2) return
+                    if (unlockCnt < 2) { lastVoiced = now; return }
                     idx = near; unlocked = false; unlockCand = -1; unlockCnt = 0
                     candidate = -1; candidateFrames = 0
                 } else if (near == cur) {
@@ -249,11 +275,55 @@ class TunerEngine {
             if (s.target >= 0 && s.target < tuned.size) tuned[s.target] = true
         } else if (s.inTune && badFrames >= 3) {
             s.inTune = false
+            if (s.target >= 0 && s.target < tuned.size) tuned[s.target] = false
         }
         if (a > 14f) {
             armed = true
             if (s.target >= 0 && s.target < tuned.size && a > 25f) tuned[s.target] = false
         }
+    }
+
+    /**
+     * A voiced frame that is rejected for display (another string rings, an octave glitch): the string
+     * is still sounding, so the pause and hold clocks must not age - but nothing new is shown.
+     */
+    private fun held(now: Long) {
+        lastVoiced = now
+        quiet(now)
+    }
+
+    /**
+     * The chime mute just ended and the string is still ringing: exempt the mute interval from the pause
+     * rule, so the next frame resumes without re-settle / re-lock. Called once from the activity when its
+     * chime mute ends; a reference tone never calls it (its lock stays reset).
+     */
+    fun muteEnded(now: Long) {
+        lastVoiced = now
+    }
+
+    /**
+     * A spotter-only frame (YIN clarity below the gate) is trusted only when the spotter claim is backed
+     * up: (a) a real fresh pluck, (b) YIN still reporting (if unclearly) a frequency within 80 cents of
+     * the spotter pitch, or (c) the string already on screen continuing - the spotter names it and the
+     * hint agrees, or the hint sits within 80 cents of the on-screen target. Anything else is treated as
+     * no pitch. SpotResult.score is not wired through PitchResult, so no minimum-margin gate is possible here yet.
+     */
+    private fun spotTrusted(p: PitchResult): Boolean {
+        if (p.spotFresh) return true
+        if (p.spotHz > 0f && p.freq > 0f && abs(Notes.cents(p.freq, p.spotHz)) < 80f) return true
+        val cur = s.target
+        if (s.hasReading && cur >= 0 && cur < targetHz.size) {
+            if (p.spot == cur && p.spotHz > 0f && p.hintHz > 0f && abs(Notes.cents(p.hintHz, p.spotHz)) < 80f) return true
+            if (p.hintHz > 0f && abs(Notes.cents(p.hintHz, targetHz[cur])) < 80f) return true
+        }
+        return false
+    }
+
+    /** True when YIN names a string the spotter really hears: nearest target within 80 cents, bit set in [p.heard]. */
+    private fun yinHeard(p: PitchResult, f: Float): Boolean {
+        if (f <= 0f) return false
+        val near = Notes.nearestTarget(f, targetHz)
+        return near >= 0 && abs(Notes.cents(f, targetHz[near])) < 80f && ((p.heard shr near) and 1) == 1
     }
 
     /** A frame without a usable pitch: not live, and after [HOLD_MS] without one the reading is cleared. */

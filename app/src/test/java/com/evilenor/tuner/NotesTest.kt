@@ -89,4 +89,55 @@ class NotesTest {
         assertEquals("guitar", Instruments.find("nope").id)
         assertArrayEquals(Notes.parseAll("D2 A2 D3 G3 B3 E4"), Instruments.find("guitar").tuning("dropd").notes)
     }
+
+    @Test
+    fun twelveStringHasTwelveStrings() {
+        val t = Instruments.find("guitar").tuning("g12")
+        assertArrayEquals(Notes.parseAll("E2 E3 A2 A3 D3 D4 G3 G4 B3 B3 E4 E4"), t.notes)
+        assertEquals(12, t.notes.size)
+        // octave courses: the second string sits one octave above the first
+        for (c in 0 until 4) assertEquals(12, t.notes[2 * c + 1] - t.notes[2 * c])
+        // unison courses: B and high E are doubled at the same pitch
+        assertEquals(t.notes[8], t.notes[9])   // B3 / B3
+        assertEquals(t.notes[10], t.notes[11]) // E4 / E4
+    }
+
+    @Test
+    fun tuningStringCountsMatchInstrument() {
+        val expected = mapOf(
+            "guitar/standard" to 6, "guitar/halfdown" to 6, "guitar/fulldown" to 6,
+            "guitar/dropd" to 6, "guitar/dropc" to 6, "guitar/doubledropd" to 6,
+            "guitar/dadgad" to 6, "guitar/opend" to 6, "guitar/openg" to 6,
+            "guitar/opene" to 6, "guitar/opena" to 6, "guitar/openc" to 6,
+            "guitar/nashville" to 6, "guitar/g7" to 7, "guitar/g7drop" to 7, "guitar/g12" to 12,
+            "bass/b4" to 4, "bass/b4dropd" to 4, "bass/b4half" to 4, "bass/b4full" to 4,
+            "bass/b5" to 5, "bass/b6" to 6,
+            "ukulele/uke" to 4, "ukulele/ukelowg" to 4, "ukulele/ukebari" to 4,
+            "violin/standard" to 4, "viola/standard" to 4, "cello/standard" to 4,
+            "banjo/standard" to 5, "mandolin/standard" to 4, "oud/standard" to 6,
+            "chromatic/chromatic" to 0
+        )
+        for (inst in Instruments.all) for (t in inst.tunings) {
+            val key = "${inst.id}/${t.id}"
+            val want = expected[key] ?: error("missing expected count for $key")
+            assertEquals(want, t.notes.size)
+        }
+        assertEquals(expected.size, Instruments.all.sumOf { it.tunings.size })
+    }
+
+    @Test
+    fun nearestTargetUnisonIsFirstOfPair() {
+        val t = Instruments.find("guitar").tuning("g12")
+        val hz = FloatArray(t.notes.size) { Notes.freq(t.notes[it]) }
+        // exact unison pitch: nearestTarget uses strict <, so the first of the pair wins
+        assertEquals(8, Notes.nearestTarget(Notes.freq(Notes.parse("B3")), hz))
+        assertEquals(10, Notes.nearestTarget(Notes.freq(Notes.parse("E4")), hz))
+        // a few cents either side still lands on the first of the pair
+        val b3 = Notes.freq(Notes.parse("B3"))
+        assertEquals(8, Notes.nearestTarget(b3 * 1.006f, hz)) // ~+10c
+        assertEquals(8, Notes.nearestTarget(b3 * 0.994f, hz)) // ~-10c
+        // nearestMidi is pitch-based, so a unison pair maps to one deterministic MIDI note
+        assertEquals(59, Notes.nearestMidi(b3))
+        assertEquals(64, Notes.nearestMidi(Notes.freq(Notes.parse("E4"))))
+    }
 }

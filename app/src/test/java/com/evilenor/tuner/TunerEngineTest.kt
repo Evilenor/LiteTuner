@@ -14,7 +14,8 @@ import kotlin.math.pow
 
 class TunerEngineTest {
 
-    private fun hz(note: String, cents: Float = 0f) = (Notes.freq(Notes.parse(note)) * 2.0.pow(cents / 1200.0)).toFloat()
+    private fun hz(note: String, cents: Float = 0f, a4: Float = Notes.A4_DEFAULT) =
+        (Notes.freq(Notes.parse(note), a4) * 2.0.pow(cents / 1200.0)).toFloat()
     private fun p(f: Float) = PitchResult(f, 0.95f, 0.05f)
 
     private fun guitar(): TunerEngine {
@@ -129,6 +130,12 @@ class TunerEngineTest {
 
     private fun pl(f: Float, level: Float) = PitchResult(f, 0.95f, level)
 
+    /** A detector frame with spotter fields: [f] is the YIN frequency (0 = YIN found nothing), [clarity] its clarity. */
+    private fun spotted(
+        f: Float, spot: Int, spotHz: Float, clarity: Float = 0.95f, fresh: Boolean = false,
+        hintHz: Float = 0f, heard: Int = 0
+    ) = PitchResult(f, clarity, 0.05f, spot, spotHz, fresh, hintHz, heard)
+
     @Test
     fun nextStringIsPickedWithinTwoReadingsWhileTheOldOneStillRings() {
         val e = guitar()
@@ -181,6 +188,217 @@ class TunerEngineTest {
         assertTrue(Updater.compare("1.0", "1.0.0") == 0)
         assertTrue(Updater.compare("1.0.1", "1.0") > 0)
         assertTrue(Updater.compare("0.9", "1.0.0") < 0)
+    }
+
+    @Test
+    fun a4ChangeClearsGreenChecksAndInTune() {
+        val e = guitar()
+        val t = feed(e, hz("D3", 1f), 30)
+        assertTrue(e.s.inTune)
+        assertTrue(e.tuned[2])
+        e.a4 = 432f
+        assertFalse(e.s.inTune)
+        assertFalse(e.tuned[2])
+        assertFalse(e.s.hasReading)
+        // Retune at 432 Hz re-locks on the same string.
+        feed(e, hz("D3", 1f, 432f), 30, t)
+        assertTrue(e.s.inTune)
+        assertTrue(e.tuned[2])
+    }
+
+    @Test
+    fun a4UnchangedKeepsTheReading() {
+        val e = guitar()
+        feed(e, hz("G3", -10f), 12)
+        assertTrue(e.s.hasReading)
+        assertEquals(3, e.s.target)
+        e.a4 = 440f
+        assertTrue(e.s.hasReading)
+        assertEquals(3, e.s.target)
+        assertEquals(-10f, e.s.cents, 1f)
+    }
+
+    @Test
+    fun strictnessChangeClearsGreenChecks() {
+        val e = guitar()
+        feed(e, hz("A2", 1f), 30)
+        assertTrue(e.s.inTune)
+        assertTrue(e.tuned[1])
+        e.pro = false
+        assertFalse(e.s.inTune)
+        assertFalse(e.tuned[1])
+        assertFalse(e.s.hasReading)
+    }
+
+    @Test
+    fun tunedClearsWhenInTuneIsLost() {
+        val e = guitar()
+        var t = feed(e, hz("E2", 0f), 30)
+        assertTrue(e.s.inTune)
+        assertTrue(e.tuned[0])
+        // Drift 15 cents sharp: past tolOut (6c Pro) for 3 frames, but under the old 25c backstop.
+        repeat(8) { e.update(p(hz("E2", 15f)), t); t += 23 }
+        assertFalse(e.s.inTune)
+        assertFalse(e.tuned[0])
+    }
+
+    @Test
+    fun sustainedHarmonicLeapDoesNotSwitchStrings() {
+        val e = guitar()
+        var t = feed(e, hz("G3", -8f), 12)
+        assertEquals(3, e.s.target)
+        // The detector latches onto the octave (2x) as the note decays: 25 frames over 575 ms.
+        // G3 is the discriminating case: fold() folds a low-E octave back, so only the leap guard can catch this one.
+        repeat(25) { e.update(p(hz("G3", -8f) * 2f), t); t += 23 }
+        assertTrue(e.s.hasReading)
+        assertEquals(3, e.s.target)
+        assertEquals(-8f, e.s.cents, 1f)
+        // And the next real frame is live at once, not swallowed by a re-settle.
+        e.update(p(hz("G3", -8f)), t)
+        assertTrue(e.s.live)
+        assertEquals(3, e.s.target)
+    }
+
+    @Test
+    fun manualModeIgnoresADifferentRingingString() {
+        val e = guitar()
+        e.auto = false
+        e.manualIndex = 0
+        var t = feed(e, hz("E2", -5f), 12)
+        assertEquals(0, e.s.target)
+        assertEquals(-5f, e.s.cents, 1f)
+        // Another string (A2) rings while the low E is chosen: YIN agrees with the spotter, the hint is silent.
+        repeat(12) { e.update(spotted(hz("A2"), 1, hz("A2"), heard = 1 shl 1), t); t += 23 }
+        assertTrue(e.s.hasReading)
+        assertFalse(e.s.live)
+        assertEquals(0, e.s.target)
+        assertEquals(-5f, e.s.cents, 1f)
+    }
+
+    @Test
+    fun manualModeStillFallsBackToYinForASlackString() {
+        val e = guitar()
+        e.auto = false
+        e.manualIndex = 0
+        // The chosen string is slack, 300 cents flat: YIN hears it, the spotter hears only another string ringing.
+        var t = 0L
+        repeat(12) { e.update(spotted(hz("E2", -300f), 1, hz("A2"), heard = 1 shl 1), t); t += 23 }
+        assertTrue(e.s.hasReading)
+        assertEquals(0, e.s.target)
+        assertEquals(-300f, e.s.cents, 3f)
+    }
+
+    @Test
+    fun micFailureClearsTheReadingAfterHold() {
+        val e = guitar()
+        var t = feed(e, hz("B3"), 10)
+        assertTrue(e.s.hasReading)
+        // The microphone failed: pump() keeps feeding null, as if the room went silent.
+        repeat(60) { e.update(null, t); t += 23 }
+        assertFalse(e.s.hasReading)
+    }
+
+    @Test
+    fun muteEndResumesWithoutReSettle() {
+        val e = guitar()
+        var t = feed(e, hz("E2", -6f), 12)
+        assertEquals(0, e.s.target)
+        // A 650 ms chime mute: no frames at all, then the mute ends and the string is still ringing.
+        t += 700
+        e.muteEnded(t)
+        e.update(p(hz("E2", -6f)), t)
+        assertTrue(e.s.live)
+        assertEquals(0, e.s.target)
+        assertEquals(-6f, e.s.cents, 1f)
+    }
+
+    @Test
+    fun jumpFramesDoNotStarveTheLock() {
+        val e = guitar()
+        var t = feed(e, hz("E2", -8f), 12)
+        assertEquals(0, e.s.target)
+        // Three wild readings 130 ms apart: each is dropped, but the lock must not starve.
+        repeat(3) { e.update(p(hz("E2", 250f)), t); t += 130 }
+        assertTrue(e.s.hasReading)
+        assertEquals(0, e.s.target)
+        e.update(p(hz("E2", -8f)), t)
+        assertTrue(e.s.live)
+        assertEquals(0, e.s.target)
+    }
+
+    @Test
+    fun slowFramesStillLockAfterSettle() {
+        val e = guitar()
+        // Frames 130 ms apart still lock: the pause rule only bites past 150 ms.
+        // Honest limit: frames arriving more than 150 ms apart still reset the lock via the pause
+        // branch by design, so on a very slow device the engine can keep re-settling instead of locking.
+        e.update(p(hz("A2", -10f)), 0L)
+        e.update(p(hz("A2", -10f)), 130L)
+        e.update(p(hz("A2", -10f)), 250L)
+        assertTrue(e.s.hasReading)
+        assertTrue(e.s.live)
+        assertEquals(1, e.s.target)
+        assertEquals(-10f, e.s.cents, 1f)
+    }
+
+    @Test
+    fun resetReadingClearsTheLockForModeSwitch() {
+        val e = guitar()
+        val t = feed(e, hz("E2", -4f), 12)
+        assertTrue(e.s.hasReading)
+        assertEquals(0, e.s.target)
+        e.resetReading()
+        assertFalse(e.s.hasReading)
+        assertFalse(e.s.inTune)
+        assertEquals(-1, e.s.target)
+        // And the next string locks fresh afterwards.
+        feed(e, hz("A2", 3f), 12, t)
+        assertTrue(e.s.hasReading)
+        assertEquals(1, e.s.target)
+    }
+
+    @Test
+    fun spotterNoiseWithoutYinDoesNotDisplay() {
+        val e = guitar()
+        var t = 0L
+        // The spotter claims D3 but YIN hears nothing and it is no fresh pluck: noise, not a note.
+        repeat(10) { e.update(spotted(0f, 2, hz("D3", 20f), clarity = 0.5f), t); t += 23 }
+        assertFalse(e.s.hasReading)
+    }
+
+    @Test
+    fun spotterFreshPluckDisplaysWithoutClearYin() {
+        val e = guitar()
+        var t = 0L
+        // A real fresh pluck: the spotter claim is trusted even though YIN clarity is only 0.4.
+        repeat(10) { e.update(spotted(0f, 3, hz("G3", -12f), clarity = 0.4f, fresh = true), t); t += 23 }
+        assertTrue(e.s.hasReading)
+        assertEquals(3, e.s.target)
+        assertEquals(-12f, e.s.cents, 2f)
+    }
+
+    @Test
+    fun spotterAgreesWithYinDisplaysWithoutClearYin() {
+        val e = guitar()
+        var t = 0L
+        // YIN is unclear (clarity 0.4) but its frequency agrees with the spotter to a few cents.
+        repeat(10) { e.update(spotted(hz("B3", 5f), 4, hz("B3", 5f), clarity = 0.4f), t); t += 23 }
+        assertTrue(e.s.hasReading)
+        assertEquals(4, e.s.target)
+        assertEquals(5f, e.s.cents, 1f)
+    }
+
+    @Test
+    fun sustainingStringKeepsDisplayingWhenYinFades() {
+        val e = guitar()
+        var t = feed(e, hz("D3", -7f), 12)
+        assertEquals(2, e.s.target)
+        // YIN fades (clarity 0.5) but the spotter still hears D3 and the hint agrees: the display continues.
+        repeat(10) { e.update(spotted(0f, 2, hz("D3", -7f), clarity = 0.5f, hintHz = hz("D3", -7f), heard = 1 shl 2), t); t += 23 }
+        assertTrue(e.s.hasReading)
+        assertTrue(e.s.live)
+        assertEquals(2, e.s.target)
+        assertEquals(-7f, e.s.cents, 2f)
     }
 }
 

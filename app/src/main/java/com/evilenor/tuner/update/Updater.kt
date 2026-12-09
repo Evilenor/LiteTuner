@@ -3,6 +3,9 @@ package com.evilenor.tuner.update
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -26,6 +29,32 @@ object Updater {
     private const val APK_NAME = "LiteTuner.apk"
     private const val UA = "LiteTuner-Updater"
     private const val MAX_APK_BYTES = 20L * 1024 * 1024
+    /** Slowest acceptable download: readTimeout is per read, so without this a slow drip could run forever. */
+    private const val MAX_DOWNLOAD_MS = 10 * 60 * 1000L
+    /** At most this many redirects are followed, each re-validated against the allowlist. */
+    private const val MAX_REDIRECTS = 5
+
+    /** A SHA-256 digest is exactly 64 hex chars; anything else means "no checksum", never "skip the check". */
+    fun isValidSha256(s: String?): Boolean =
+        s != null && s.length == 64 && s.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+
+    /** Hosts an update may ever come from. Anything else — including a redirect target — is rejected. */
+    fun isAllowedUpdateHost(host: String?): Boolean {
+        if (host.isNullOrBlank()) return false
+        val h = host.lowercase().removeSuffix(".")
+        if (h == "github.com" || h == "api.github.com" ||
+            h == "objects.githubusercontent.com" || h == "release-assets.githubusercontent.com"
+        ) return true
+        return h == "githubusercontent.com" || h.endsWith(".githubusercontent.com")
+    }
+
+    /** True for an https URL on an allowlisted update host. */
+    fun isAllowedUpdateUrl(url: String): Boolean = try {
+        val u = URL(url)
+        u.protocol.equals("https", ignoreCase = true) && isAllowedUpdateHost(u.host)
+    } catch (_: Exception) {
+        false
+    }
 
     class Info(
         val version: String,
@@ -73,11 +102,16 @@ object Updater {
     fun readyFile(ctx: Context, info: Info): File? {
         val f = File(updateDir(ctx), "LiteTuner-${info.version}.apk")
         if (!f.isFile) return null
-        if (info.size > 0 && f.length() != info.size) { f.delete(); return null }
+        // Fail closed: a download whose size or checksum is unknown (e.g. saved by an older
+        // version) is never trusted — it is deleted and downloaded again, verified, instead.
+        val sha = info.sha256
+        if (sha == null || !isValidSha256(sha) || info.size <= 0) { f.delete(); return null }
+        if (f.length() != info.size || fileSha256(f) != sha.lowercase()) { f.delete(); return null }
         @Suppress("DEPRECATION")
-        val pi = ctx.packageManager.getPackageArchiveInfo(f.path, 0)
+        val pi = ctx.packageManager.getPackageArchiveInfo(f.path, signingFlags())
         if (pi == null || pi.packageName != ctx.packageName ||
-            compare(pi.versionName ?: "0", installedVersion(ctx)) <= 0
+            compare(pi.versionName ?: "0", installedVersion(ctx)) <= 0 ||
+            !sameSigner(ctx, pi)
         ) { f.delete(); return null }
         return f
     }
@@ -117,12 +151,19 @@ object Updater {
         if (version.isEmpty() || compare(version, installed) <= 0) return null
         val viaApi = try { checkViaApi("$API_BASE/tags/$tag", installed) } catch (_: IOException) { null }
         if (viaApi != null) return viaApi
+        // Last resort: the standard asset address and its .sha256 file. The size comes from a
+        // HEAD request on the APK itself. A newer release with no checksum or no size is not
+        // an update: offering it would hand an unverified APK to the installer, so fail loudly
+        // instead — the check reports an error (and retries) rather than pretending nothing is new.
+        val sha = fetchSha256("$DL_BASE/$tag/$APK_NAME.sha256")
+        val size = fetchSize("$DL_BASE/$tag/$APK_NAME")
+        if (!isValidSha256(sha) || size <= 0) throw IOException("Cannot verify update $version")
         return Info(
             version = version,
             notes = "",
             apkUrl = "$DL_BASE/$tag/$APK_NAME",
-            size = -1,
-            sha256 = fetchSha256("$DL_BASE/$tag/$APK_NAME.sha256"),
+            size = size,
+            sha256 = sha,
             pageUrl = "https://github.com/$REPO/releases/tag/$tag"
         )
     }
@@ -145,9 +186,8 @@ object Updater {
     }
 
     private fun checkViaApi(url: String, installed: String): Info? {
-        val c = open(url)
+        val c = openConnected(url) { it.setRequestProperty("Accept", "application/vnd.github+json") }
         try {
-            c.setRequestProperty("Accept", "application/vnd.github+json")
             if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
             val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
             if (j.optBoolean("draft") || j.optBoolean("prerelease")) return null
@@ -161,13 +201,19 @@ object Updater {
                 if (!name.endsWith(".apk", ignoreCase = true)) continue
                 val digest = a.optString("digest", "")
                 val apk = a.getString("browser_download_url")
+                // A newer release with no checksum or no size is not an update: offering it
+                // would hand an unverified APK to the installer. Fail loudly so the check
+                // reports an error (and retries) instead of silently pretending nothing is new.
+                val sha = if (digest.startsWith("sha256:")) digest.substring(7).lowercase()
+                else fetchSha256("$apk.sha256")
+                val size = a.optLong("size", -1)
+                if (!isValidSha256(sha) || size <= 0) throw IOException("Cannot verify update $tag")
                 return Info(
                     version = tag,
                     notes = j.optString("body", "").trim(),
                     apkUrl = apk,
-                    size = a.optLong("size", -1),
-                    sha256 = if (digest.startsWith("sha256:")) digest.substring(7).lowercase()
-                    else fetchSha256("$apk.sha256"),
+                    size = size,
+                    sha256 = sha,
                     pageUrl = j.optString("html_url")
                 )
             }
@@ -179,7 +225,7 @@ object Updater {
 
     /** Reads a "<hex>  name" checksum file. Null when it is missing or not a SHA-256. */
     private fun fetchSha256(url: String): String? = try {
-        val c = open(url)
+        val c = openConnected(url)
         try {
             if (c.responseCode != 200) null
             else {
@@ -193,13 +239,23 @@ object Updater {
         null
     }
 
-    /** Downloads the APK. Verifies size, SHA-256 (when GitHub provides it) and package identity. */
+    /**
+     * Downloads the APK. The file is only kept when everything verifies: the size and the
+     * SHA-256 from the release metadata must both be known and must both match the downloaded
+     * bytes, and the APK must be this app, newer than the installed one, and signed with the
+     * same key. Anything else deletes the partial file and throws — an unverified update is
+     * never handed to the installer.
+     */
     fun download(
         ctx: Context,
         info: Info,
         progress: (done: Long, total: Long) -> Unit,
         cancelled: () -> Boolean
     ): File {
+        // Fail closed before any network use: without a checksum and a size there is nothing
+        // to verify the download against.
+        val sha = info.sha256?.lowercase()
+        if (sha == null || !isValidSha256(sha) || info.size <= 0) throw IOException("Update cannot be verified")
         val dir = updateDir(ctx)
         dir.listFiles()?.forEach {
             if (it.name.endsWith(".part") || (it.name.endsWith(".apk") && it.name != "LiteTuner-${info.version}.apk")) it.delete()
@@ -208,7 +264,7 @@ object Updater {
         val out = File(dir, "LiteTuner-${info.version}.apk")
         out.delete()
         val md = MessageDigest.getInstance("SHA-256")
-        val c = open(info.apkUrl)
+        val c = openConnected(info.apkUrl)
         try {
             if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
             // URLConnection.contentLengthLong is only available on API 24+, while the
@@ -219,23 +275,30 @@ object Updater {
             if (total > MAX_APK_BYTES) throw IOException("Unexpectedly large update")
             var done = 0L
             var last = 0L
+            val startedAt = System.currentTimeMillis()
             c.inputStream.use { input ->
                 FileOutputStream(part).use { os ->
                     val buf = ByteArray(32 * 1024)
                     while (true) {
                         if (cancelled()) throw Cancelled()
+                        // readTimeout is per read: a slow drip of one byte at a time would
+                        // otherwise keep this download alive forever.
+                        if (System.currentTimeMillis() - startedAt > MAX_DOWNLOAD_MS) throw IOException("Download timed out")
                         val n = input.read(buf)
                         if (n < 0) break
                         os.write(buf, 0, n)
                         md.update(buf, 0, n)
                         done += n
+                        // Enforced on every chunk, not only when the size is known up front:
+                        // with a chunked response both Content-Length and info.size can be -1.
+                        if (done > MAX_APK_BYTES) throw IOException("Unexpectedly large update")
                         val now = System.currentTimeMillis()
                         if (now - last > 120) { last = now; progress(done, total) }
                     }
                 }
             }
             progress(done, total)
-            if (info.size > 0 && part.length() != info.size) throw IOException("Incomplete download")
+            if (part.length() != info.size) throw IOException("Incomplete download")
         } catch (t: Throwable) {
             part.delete()
             throw t
@@ -244,18 +307,26 @@ object Updater {
         }
 
         val hex = md.digest().joinToString("") { "%02x".format(it) }
-        if (info.sha256 != null && info.sha256 != hex) {
+        if (hex != sha) {
             part.delete()
             throw IOException("Checksum mismatch")
         }
         if (!part.renameTo(out)) throw IOException("Cannot store update")
 
-        // Sanity check: must be this app.
+        // Sanity checks: must be this app, newer than the installed one, and signed with the same key.
         @Suppress("DEPRECATION")
-        val pi = ctx.packageManager.getPackageArchiveInfo(out.path, 0)
+        val pi = ctx.packageManager.getPackageArchiveInfo(out.path, signingFlags())
         if (pi == null || pi.packageName != ctx.packageName) {
             out.delete()
             throw IOException("Not a LiteTuner package")
+        }
+        if (compare(pi.versionName ?: "0", installedVersion(ctx)) <= 0) {
+            out.delete()
+            throw IOException("Not a newer version")
+        }
+        if (!sameSigner(ctx, pi)) {
+            out.delete()
+            throw IOException("Update is not signed by the same key")
         }
         return out
     }
@@ -290,8 +361,94 @@ object Updater {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 12_000
         c.readTimeout = 20_000
-        c.instanceFollowRedirects = true
+        // Redirects are followed by hand in openConnected() so every hop can be checked
+        // against the allowlist; an automatic redirect could otherwise land on any host.
+        c.instanceFollowRedirects = false
         c.setRequestProperty("User-Agent", UA)
         return c
+    }
+
+    /**
+     * Opens [url] and follows redirects by hand, validating the https scheme and the host of
+     * the original URL and of every redirect target. Returns a connected connection (or throws).
+     * [configure] runs on every hop, before it connects.
+     */
+    private fun openConnected(url: String, configure: (HttpURLConnection) -> Unit = {}): HttpURLConnection {
+        var current = url
+        repeat(MAX_REDIRECTS) {
+            if (!isAllowedUpdateUrl(current)) throw IOException("Blocked update URL")
+            val c = open(current)
+            configure(c)
+            val code = c.responseCode
+            if (code !in 300..399) return c
+            val loc = c.getHeaderField("Location")
+            c.disconnect()
+            if (loc.isNullOrBlank()) throw IOException("Redirect without Location")
+            current = URL(URL(current), loc).toString()
+        }
+        throw IOException("Too many redirects")
+    }
+
+    /** Content-Length of [url] (HEAD request), or -1 when the server does not say. */
+    private fun fetchSize(url: String): Long = try {
+        val c = openConnected(url) { it.requestMethod = "HEAD" }
+        try {
+            if (c.responseCode != 200) -1 else c.contentLength.toLong().takeIf { it > 0 } ?: -1
+        } finally {
+            c.disconnect()
+        }
+    } catch (_: IOException) {
+        -1
+    }
+
+    /** SHA-256 of a file, lowercase hex. */
+    private fun fileSha256(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { input ->
+            val buf = ByteArray(32 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Flags that ask for an APK's signing certificates: the modern flag on API 28+, the old one before that. */
+    @Suppress("DEPRECATION")
+    private fun signingFlags(): Int =
+        if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
+        else PackageManager.GET_SIGNATURES
+
+    /** SHA-256 digests of the certificates that signed [pi], or empty when they cannot be read. */
+    @Suppress("DEPRECATION")
+    private fun signerDigests(pi: PackageInfo): Set<String> {
+        val sigs: Array<Signature>? = if (Build.VERSION.SDK_INT >= 28) {
+            pi.signingInfo?.apkContentsSigners
+        } else {
+            pi.signatures
+        }
+        if (sigs.isNullOrEmpty()) return emptySet()
+        return sigs.map { sig ->
+            MessageDigest.getInstance("SHA-256").digest(sig.toByteArray())
+                .joinToString("") { "%02x".format(it) }
+        }.toSet()
+    }
+
+    /**
+     * True when [apk] is signed by at least one certificate that also signed the installed app.
+     * Fail-closed: false when either side cannot be read.
+     */
+    private fun sameSigner(ctx: Context, apk: PackageInfo): Boolean {
+        val installed = try {
+            ctx.packageManager.getPackageInfo(ctx.packageName, signingFlags())
+        } catch (_: Exception) {
+            null
+        } ?: return false
+        val installedDigests = signerDigests(installed)
+        val apkDigests = signerDigests(apk)
+        if (installedDigests.isEmpty() || apkDigests.isEmpty()) return false
+        return installedDigests.intersect(apkDigests).isNotEmpty()
     }
 }

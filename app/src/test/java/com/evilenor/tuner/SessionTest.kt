@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.evilenor.tuner
 
 import com.evilenor.tuner.audio.PitchDetector

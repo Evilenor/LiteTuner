@@ -109,9 +109,6 @@ class TunerView(ctx: Context) : View(ctx) {
     private val pDots = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private var dots = FloatArray(0)
     private var dotsN = 0
-    private val gaugeR = RectF()
-    private var gaugeY = 0f
-    private var gaugeHalf = 0f
     private val arc = RectF()
     private val rr = RectF()
     private val path = Path()
@@ -168,7 +165,6 @@ class TunerView(ctx: Context) : View(ctx) {
     private var kr = 0f
     private var rows = 0
     private var inline = false
-    private var neck = false
 
     // the instrument (headstock, nut, neck, frets)
     private var woodTop = 0f
@@ -269,7 +265,6 @@ class TunerView(ctx: Context) : View(ctx) {
         cy = gaugeTop + meterR
         noteBase = cy + meterR * 0.40f
         hzY = noteBase + 28f * d
-        gaugeY = cy
         hintY = hzY + 34f * d
         chipTop = hintY + 20f * d
         chipH = 34f * d
@@ -277,7 +272,6 @@ class TunerView(ctx: Context) : View(ctx) {
         hsBottom = max(h - insetBottom - bottomReserve - 18f * d, hsTop + 120f * d)
 
         // arc: a fat track on a circle around (cx, cy), with a tick every 5 cents just inside it
-        gaugeHalf = meterR
         arc.set(cx - meterR, cy - meterR, cx + meterR, cy + meterR)
         tickN = 21
         for (k in 0 until tickN) {
@@ -331,7 +325,6 @@ class TunerView(ctx: Context) : View(ctx) {
     private fun layoutStrings(w: Float) {
         val t = tuning
         sn = 0
-        neck = false
         inline = false
         hsPath.rewind()
         neckPath.rewind()
@@ -376,12 +369,14 @@ class TunerView(ctx: Context) : View(ctx) {
             val pitch = if (rows > 1) min((headH - 2f * kr - 16f * d) / (rows - 1), 92f * d) else 0f
             val groupH = 2f * kr + pitch * (rows - 1)
             val y0 = woodTop + (headH - groupH) / 2f + kr + 4f * d
+            // Pegs run farthest-from-nut at the top, like a real 3+3 / 2+2 / 4+3 headstock (the nut is
+            // at the bottom of this view): low E top-left, high e top-right, D/G nearest the nut.
             for (i in 0 until nl) {
-                val idx = nl - 1 - i
+                val idx = i
                 ky[idx] = y0 + i * pitch; side[idx] = -1; rowOf[idx] = i
             }
             for (i in 0 until nr) {
-                val idx = nl + i
+                val idx = n - 1 - i
                 ky[idx] = y0 + i * pitch; side[idx] = 1; rowOf[idx] = i
             }
             for (i in 0 until n) kx[i] = cx + side[i] * (hwAt(ky[i]) + kr * 0.34f)
@@ -578,10 +573,11 @@ class TunerView(ctx: Context) : View(ctx) {
 
         drawNote(c, s)
 
-        // frequency and cents
+        // frequency and cents: the number shows the true engine value, not the needle. The needle (and
+        // `cents` above) is clamped to +-50c for the gauge; a string 500c off must read "-500c", not "-50c".
         val hz = if (s.hasReading) s.hz else 0f
-        val key = (hz * 10f).toInt()
-        val ck = if (s.hasReading) Math.round(cents) else 0
+        val key = Math.round(hz * 10f)
+        val ck = if (s.hasReading) Math.round(s.cents) else 0
         val k2 = key * 131 + ck + (if (s.hasReading) 1 else 0)
         if (k2 != hzKey) {
             hzKey = k2
@@ -650,9 +646,10 @@ class TunerView(ctx: Context) : View(ctx) {
         pFill.color = Palette.onAccent
         c.drawCircle(kxp, kyp, 3.6f * d, pFill)
 
-        // flat / sharp marks at the ends
-        val fl = if (ra > 0.05f) (-cents / 22f).coerceIn(0f, 1f) else 0f
-        val sh = if (ra > 0.05f) (cents / 22f).coerceIn(0f, 1f) else 0f
+        // flat / sharp marks at the ends: they follow the true deviation too (they saturate past +-22c
+        // either way, so the needle clamp must not decide them)
+        val fl = if (ra > 0.05f) (-s.cents / 22f).coerceIn(0f, 1f) else 0f
+        val sh = if (ra > 0.05f) (s.cents / 22f).coerceIn(0f, 1f) else 0f
         pText.typeface = tfBlack
         pText.textSize = 22f * sp
         pText.textAlign = Paint.Align.CENTER

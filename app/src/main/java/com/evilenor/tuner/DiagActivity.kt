@@ -178,7 +178,8 @@ class DiagActivity : Activity() {
             .append(", Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n")
         sb.append("App       ").append(com.evilenor.tuner.update.Updater.installedVersion(this)).append('\n')
         sb.append("Raw mic   ").append(if (raw) "supported" else "not supported").append('\n')
-        sb.append("Source    ").append(audio.sourceName.ifEmpty { "-" }).append("  (44100 Hz, mono)\n")
+        val rateText = if (audio.sampleRate > 0) "${audio.sampleRate} Hz" else "44100 Hz (requested)"
+        sb.append("Source    ").append(audio.sourceName.ifEmpty { "-" }).append("  (").append(rateText).append(", mono)\n")
         sb.append("Level     %.1f dB now, %.1f dB loudest so far\n".format(db, maxDb))
         sb.append("          ").append(level).append('\n')
         sb.append("Heard     ").append(heard).append('\n')

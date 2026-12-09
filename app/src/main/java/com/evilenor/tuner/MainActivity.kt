@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
+// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.evilenor.tuner
 
 import android.Manifest
@@ -51,6 +51,8 @@ class MainActivity : Activity(), TunerView.Host {
     private var lastResultAt = 0L
     private var lastFrame = 0L
     private var muteUntil = 0L
+    /** A chime mute (not a reference tone) is in force: when it ends the string is still ringing. */
+    private var chimeMuted = false
     private var insetBottom = 0
     private var micBlocked = false
     private var demoMidi = -1
@@ -184,7 +186,12 @@ class MainActivity : Activity(), TunerView.Host {
 
     private fun applyA4() {
         val a4 = prefs.a4
+        val changed = a4.toFloat() != engine.a4
         engine.a4 = a4.toFloat()
+        if (changed) {
+            engine.clearTuned()
+            engine.resetReading()
+        }
         val r = Notes.searchRange(engine.tuning?.notes ?: IntArray(0), a4.toFloat())
         audio.minHz = r[0]
         audio.maxHz = r[1]
@@ -213,6 +220,12 @@ class MainActivity : Activity(), TunerView.Host {
             if (now < muteUntil) {
                 s.level *= 0.92f
             } else {
+                if (chimeMuted) {
+                    // The chime mute just ended and the string is still ringing: exempt the mute
+                    // interval from the pause rule so it resumes without re-settle / re-lock.
+                    engine.muteEnded(now)
+                    chimeMuted = false
+                }
                 val seq = audio.seq
                 if (seq != lastSeq) {
                     lastSeq = seq
@@ -223,6 +236,11 @@ class MainActivity : Activity(), TunerView.Host {
                     engine.update(null, now)
                 }
             }
+        } else {
+            // The microphone stopped or failed mid-session: keep feeding the engine silence so the
+            // reading holds for HOLD_MS and then clears instead of freezing behind the error banner.
+            chimeMuted = false
+            engine.update(null, now)
         }
         if (s.justTuned) onTuned(now)
         if (audioReady && !audio.isRunning && audio.failed && tv.micState == 0) tv.micState = 3
@@ -238,12 +256,15 @@ class MainActivity : Activity(), TunerView.Host {
         if (prefs.ding) {
             // The chime must not be mistaken for the string: stay deaf for a moment.
             muteUntil = now + 650L
+            chimeMuted = true
             ToneSynth.ding()
         }
     }
 
     private fun playReference(freq: Float) {
         muteUntil = SystemClock.uptimeMillis() + 2950L
+        // A reference tone is not a chime: the lock stays reset, so the pause is not exempted.
+        chimeMuted = false
         engine.resetReading()
         Thread { ToneSynth.pluck(freq) }.start()
     }
@@ -331,6 +352,7 @@ class MainActivity : Activity(), TunerView.Host {
         val s = engine.s
         if (!a && s.hasReading && s.target >= 0) engine.manualIndex = s.target
         engine.auto = a
+        engine.resetReading()
         tv.auto = a
         syncSpot()
     }

@@ -138,6 +138,12 @@ class StringSpotter {
             bestPartMax = mx
             // A string is only "heard" when at least two of its partials stand clear of the noise (or one very strongly).
             if (bestPartMax < PRESENCE * floor || !(cnt >= 2 || strongest >= 12f * floor)) sBest[i] = 0f
+            // A real partial is a local spectral peak AT THE STRING frequency. The check must use the nominal partial
+            // frequency (partBest * f0), not the detune-shifted posHz: the detune search snaps onto a hum line (D3 at
+            // 146.8 Hz pulled +37 cents onto the 150 Hz line), and isPeak at that shifted spot is trivially true, since
+            // it IS the hum line. At the nominal frequency the hum line is a slope, not a peak, and a 1/f slope is not
+            // a peak either. (A string detuned past about one bin, ~30 cents at 147 Hz, is left to YIN alone.)
+            if (sBest[i] > 0f && !isPeak(partBest[i] * f0)) sBest[i] = 0f
         }
 
         // Ghosts: a string whose audible partials are all explained by a louder string's partials (E2's 3rd and 4th partial
@@ -261,6 +267,11 @@ class StringSpotter {
         if (i0 < 1 || i0 >= N / 2) return 0f
         val fr = pos - i0
         return mag[i0] * (1f - fr) + mag[i0 + 1] * fr
+    }
+
+    /** True when the spectrum has a local peak at [f] (magnitude there at least as large as one bin either side). */
+    private fun isPeak(f: Float): Boolean {
+        return magAt(f) >= magAt(f - BIN_HZ) && magAt(f) >= magAt(f + BIN_HZ)
     }
 
     /** Fine periodogram peak of partial [p] of the string, divided back down to the fundamental. 0 when unusable. */

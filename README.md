@@ -35,7 +35,7 @@ Opens listening. Under 100 KB. Private.
 - **Instruments.** Guitar (standard, half and full step down, Drop D / C, double drop D, DADGAD, open D / G / E / A / C, Nashville, 7-string, 12-string), bass (4, 5 and 6 string, drop D, down tunings), ukulele (standard, low G, baritone), violin, viola, cello, banjo, mandolin, oud and chromatic.
 - **Settings.** Reference pitch A4 400-480 Hz, sharps or flats, letters or solfege, Pro (±3 cents) or Relaxed (±5 cents) in-tune window, chime and vibration when in tune, night / day / system theme, keep screen on.
 - **Quick access.** Quick Settings tile (Android 7+) and launcher shortcut.
-- **Built-in updater.** Checks GitHub Releases when the app opens (a tiny request), downloads in the background and verifies size, SHA-256 and package identity before **Install**.
+- **Built-in updater.** Checks GitHub Releases when the app opens (a tiny request), downloads in the background and only offers **Install** for an update whose size and SHA-256 both verify and whose package is this app, newer, and signed with the same key — an update that cannot be verified is refused, never installed.
 - **Support button.** Free, no ads, no tracking; a heart button opens the support page.
 
 ## Why LiteTuner

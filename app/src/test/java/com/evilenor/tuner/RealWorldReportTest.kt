@@ -173,8 +173,8 @@ fun scenario(f0: Double, seed: Long, detuneCents: Double): Voice {
 }
 /**
  * End-to-end regression: simulated plucked strings (beating pairs, attack glide, wood thump, phone-mic roll-off, hum, noise, clipping)
- * go through the real detector and engine. Strings below 60 Hz (bass B/low E) are reported in build/report-engine.txt but not asserted:
- * with hum or a missing fundamental they are noise-limited.
+ * go through the real detector and engine. Strings below 60 Hz (bass B/low E) are asserted too, with looser gates
+ * (mean error under 5 cents instead of 2, voiced share over 0.7); their P95 is reported separately and not asserted.
  */
 class RealWorldReportTest {
 
@@ -191,7 +191,11 @@ class RealWorldReportTest {
         var runs = 0
         var skipped = 0
         var fails = 0
+        var bassRuns = 0
+        var bassFailed = 0
         val allErr = ArrayList<Double>()
+        val trebleErr = ArrayList<Double>()
+        val bassErr = ArrayList<Double>()
         val cat = java.util.TreeMap<String, Int>()
         for ((iid, tid) in tunings()) {
             val t = Instruments.find(iid).tuning(tid)
@@ -211,6 +215,7 @@ class RealWorldReportTest {
                     var wrong = 0
                     var inTuneFrames = 0
                     var frames = 0
+                    var voiced = 0
                     var eWrong = 0; var eFalse = 0; var eFlash = 0; var eFrames = 0
                     val errs = ArrayList<Double>()
                     val shownVals = ArrayList<Double>()
@@ -242,6 +247,7 @@ class RealWorldReportTest {
                             frames++
                             if (st.hasReading) {
                                 if (st.target != idx) wrong++ else {
+                                    voiced++
                                     errs.add(abs(st.cents - trueCents)); shownVals.add(st.cents.toDouble())
                                     if (st.inTune) inTuneFrames++
                                 }
@@ -250,14 +256,18 @@ class RealWorldReportTest {
                     }
                     if (frames < 6) { skipped++; continue }
                     runs++
+                    val isBass = f0 < 60.0
+                    if (isBass) bassRuns++
                     val mean = if (errs.isEmpty()) 99.0 else errs.average()
                     val sd = if (shownVals.size < 2) 0.0 else { val m = shownVals.average(); sqrt(shownVals.sumOf { (it - m) * (it - m) } / shownVals.size) }
                     allErr.addAll(errs)
+                    if (isBass) bassErr.addAll(errs) else trebleErr.addAll(errs)
                     val problems = ArrayList<String>()
                     if (wrong > 0) problems.add("wrongString($wrong)")
                     if (errs.isEmpty()) problems.add("noReading")
-                    if (mean > 2.0) problems.add("err%.1f".format(mean))
-                    if (sd > 2.0) problems.add("jitter%.1f".format(sd))
+                    if (frames >= 10 && voiced < 0.7 * frames) problems.add("voiced%.2f".format(voiced.toDouble() / frames))
+                    if (mean > if (isBass) 5.0 else 2.0) problems.add("err%.1f".format(mean))
+                    if (sd > 1.5) problems.add("jitter%.1f".format(sd))
                     if (abs(trueCents) >= 7.0 && inTuneFrames > 0) problems.add("falseInTune")
                     if (abs(trueCents) <= 1.5 && frames >= 10 && inTuneFrames == 0 && errs.isNotEmpty()) problems.add("missedInTune")
                     if (lock < 0 || lock > 0.7) problems.add("slowLock(%.2f)".format(lock))
@@ -265,7 +275,8 @@ class RealWorldReportTest {
                     if (eFalse > 0) problems.add("earlyFalseInTune($eFalse/$eFrames)")
                     if (eFlash > 1) problems.add("earlyFlash($eFlash/$eFrames)")
                     if (problems.isNotEmpty()) {
-                        if (f0 >= 60.0) fails++
+                        fails++
+                        if (isBass) bassFailed++
                         if (mean > 50) sb.append(dbg)
                         for (pr in problems) cat[pr.substringBefore('(').replace(Regex("[0-9.]+$"), "")] = (cat[pr.substringBefore('(').replace(Regex("[0-9.]+$"), "")] ?: 0) + 1
                         sb.append("EFAIL %s/%s str=%d midi=%d det=%.1f true=%.1f lock=%.2f err=%.2f sd=%.2f inTune=%d/%d wrong=%d %s | %s\n".format(
@@ -275,12 +286,15 @@ class RealWorldReportTest {
             }
         }
         allErr.sort()
+        trebleErr.sort()
+        bassErr.sort()
         val p50 = if (allErr.isEmpty()) 0.0 else allErr[allErr.size / 2]
-        val p95 = if (allErr.isEmpty()) 0.0 else allErr[(allErr.size * 0.95).toInt().coerceAtMost(allErr.size - 1)]
-        sb.append("ENGINE runs=$runs skipped=$skipped failed=$fails errP50=%.2f errP95=%.2f categories=$cat\n".format(p50, p95))
+        val trebleP95 = if (trebleErr.isEmpty()) 0.0 else trebleErr[(trebleErr.size * 0.95).toInt().coerceAtMost(trebleErr.size - 1)]
+        val bassP95 = if (bassErr.isEmpty()) 0.0 else bassErr[(bassErr.size * 0.95).toInt().coerceAtMost(bassErr.size - 1)]
+        sb.append("ENGINE runs=$runs skipped=$skipped failed=$fails bassRuns=$bassRuns bassFailed=$bassFailed errP50=%.2f trebleP95=%.2f bassP95=%.2f categories=$cat\n".format(p50, trebleP95, bassP95))
         java.io.File("build/report-engine.txt").writeText(sb.toString())
         org.junit.Assert.assertTrue("engine regression failures:\n$sb", fails == 0)
-        org.junit.Assert.assertTrue("P95 displayed error too large: $p95", p95 < 2.0)
+        org.junit.Assert.assertTrue("P95 displayed error too large: $trebleP95", trebleP95 < 2.0)
     }}
 
 
