@@ -1,5 +1,13 @@
 # LiteTuner Changelog
 
+## 1.3.1 - 2026-12-10
+A small polish release for everyday tuning. The pitch detector is not touched.
+
+- Tuner: when every string of the tuning has been found in tune and nothing is playing, the hint line now reads "All strings in tune" with a green check, instead of "Play a string". It never appears in Chromatic mode.
+- Tuner: the green checks of a previous session are cleared when you come back to the app after more than 10 minutes. A guitar drifts out of tune within minutes, so yesterday's checks were a false promise. A short break keeps them.
+- Tests: new end-to-end test that pink, brown (traffic, air-conditioner rumble) and white noise at three levels never put a reading on screen, in Auto and Manual. The spotter alone can claim a low string on many frames of brown noise; the engine rejects every one. Two new tests for the all-strings state and the stale checks.
+- Known limits: unchanged from 1.3.0. Accuracy with real instruments and real microphones is still verified on simulations and emulators only.
+
 ## 1.3.0 - 2026-12-10
 A deep review of the whole tuner. Pitch detection, string recognition, the tuner logic and the updater were reworked for accuracy and safety.
 

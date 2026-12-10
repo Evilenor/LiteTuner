@@ -46,6 +46,8 @@ class MainActivity : Activity(), TunerView.Host {
     private val choreo: Choreographer by lazy { Choreographer.getInstance() }
 
     private var active = false
+    /** Uptime when the tuner last left the front (0 = it is in front or was never left), for [TunerEngine.comeBack]. */
+    private var pausedAt = 0L
     private var audioReady = false
     private var lastSeq = -1
     private var lastResultAt = 0L
@@ -117,6 +119,8 @@ class MainActivity : Activity(), TunerView.Host {
         super.onResume()
         if (Palette.isDark(this, prefs.theme) != Palette.dark) { recreate(); return }
         active = true
+        if (pausedAt > 0L) engine.comeBack(SystemClock.uptimeMillis() - pausedAt)
+        pausedAt = 0L
         applyTuning()
         if (prefs.keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -140,6 +144,7 @@ class MainActivity : Activity(), TunerView.Host {
 
     override fun onPause() {
         active = false
+        pausedAt = SystemClock.uptimeMillis()
         choreo.removeFrameCallback(frameCb)
         upd.stop()
         audioReady = false

@@ -86,6 +86,7 @@ class TunerView(ctx: Context) : View(ctx) {
     private val sUp = context.getString(R.string.hint_tune_up)
     private val sDown = context.getString(R.string.hint_tune_down)
     private val sIn = context.getString(R.string.hint_in_tune)
+    private val sAllTuned = context.getString(R.string.hint_all_tuned)
     private val sMic = context.getString(R.string.hint_mic)
     private val sMicBlocked = context.getString(R.string.hint_mic_blocked)
     private val sMicError = context.getString(R.string.hint_mic_error)
@@ -668,8 +669,12 @@ class TunerView(ctx: Context) : View(ctx) {
             hc = Palette.warm
         } else if (!s.hasReading) {
             val t = tuning
-            hint = if (t == null || t.isChromatic) sPlayAny else sPlay
-            hc = Palette.textDim
+            if (engine.allTuned) {
+                hint = sAllTuned; hc = Palette.good
+            } else {
+                hint = if (t == null || t.isChromatic) sPlayAny else sPlay
+                hc = Palette.textDim
+            }
         } else if (s.inTune) {
             hint = sIn; hc = Palette.good
         } else if (s.cents < 0f) {
@@ -681,7 +686,7 @@ class TunerView(ctx: Context) : View(ctx) {
         pText.textSize = 17f * sp
         pText.color = hc
         pText.textAlign = Paint.Align.CENTER
-        val inTune = micState == 0 && s.hasReading && s.inTune
+        val inTune = micState == 0 && ((s.hasReading && s.inTune) || (!s.hasReading && engine.allTuned))
         val tw = pText.measureText(hint)
         val off = if (inTune) 13f * d else 0f
         centerText(c, hint, cx + off, hintY)

@@ -8,6 +8,7 @@
     <string name="hint_tune_up">Tune up</string>
     <string name="hint_tune_down">Tune down</string>
     <string name="hint_in_tune">In tune</string>
+    <string name="hint_all_tuned">All strings in tune</string>
     <string name="hint_mic">Tap to allow the microphone</string>
     <string name="hint_mic_blocked">Microphone blocked. Tap to open settings</string>
     <string name="hint_mic_error">Microphone busy. Tap to retry</string>

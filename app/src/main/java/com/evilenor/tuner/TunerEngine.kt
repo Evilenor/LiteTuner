@@ -37,6 +37,8 @@ class TunerEngine {
 
     companion object {
         const val HOLD_MS = 1300L
+        /** Green checks older than this when the app returns to the front are cleared (see [comeBack]). */
+        const val TUNED_STALE_MS = 10 * 60 * 1000L
         /** After a pluck the first moments are wood-thump and pick noise, not the note: nothing is committed during them. */
         const val SETTLE_MS = 120L
         private const val JUMP_CENTS = 220f
@@ -101,6 +103,18 @@ class TunerEngine {
     }
 
     fun clearTuned() { tuned = BooleanArray(targetHz.size) }
+
+    /** Every string of the tuning has been found in tune this session (never true for chromatic). */
+    val allTuned: Boolean get() = tuned.isNotEmpty() && tuned.all { it }
+
+    /**
+     * The app comes back to the front after [idleMs]. A guitar drifts out of tune within minutes (temperature,
+     * a knock, string stretch), so green checks from a session that long ago would be a false promise: they are
+     * cleared. A short break (look at a chart, answer a message) keeps them.
+     */
+    fun comeBack(idleMs: Long) {
+        if (idleMs > TUNED_STALE_MS) clearTuned()
+    }
 
     fun resetReading() {
         s.hasReading = false; s.live = false; s.inTune = false; s.justTuned = false

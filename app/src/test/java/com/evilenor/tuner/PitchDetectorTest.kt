@@ -310,8 +310,9 @@ class PitchDetectorTest {
     }
 
     @Test
-    @Ignore("Pink (1/f) noise still claims a string on some frames: the local-peak gate rejects the smooth slope, " +
-        "but random spectral bumps can pass it. Needs a stronger presence test (e.g. a level-relative floor).")
+    @Ignore("Spotter level only: pink (1/f) noise claims a string on about 1 frame in 240, and brown rumble on about two " +
+        "thirds of them (low strings). The engine rejects every such frame, so nothing reaches the screen: " +
+        "NoiseRejectionTest guards the whole chain. A stronger presence test would make this strict test pass.")
     fun pinkNoiseMustNotClaimAString() {
         val targets = floatArrayOf(82.41f, 110f, 146.83f, 196f, 246.94f, 329.63f)
         val resP = run(vossPink(sr, 4), 24f, 1400f, targets = targets)

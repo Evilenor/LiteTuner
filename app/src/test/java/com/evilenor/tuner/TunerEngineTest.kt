@@ -400,6 +400,47 @@ class TunerEngineTest {
         assertEquals(2, e.s.target)
         assertEquals(-7f, e.s.cents, 2f)
     }
+
+    /** Tunes the six strings of standard guitar one after another, a short silence between them. */
+    private fun tuneEveryString(e: TunerEngine): Long {
+        var t = 0L
+        for (n in listOf("E2", "A2", "D3", "G3", "B3", "E4")) {
+            t = feed(e, hz(n, 1f), 30, t)
+            repeat(25) { e.update(null, t); t += 23 }
+        }
+        return t
+    }
+
+    @Test
+    fun allTunedOnlyWhenEveryStringIsChecked() {
+        val e = guitar()
+        assertFalse(e.allTuned)
+        var t = 0L
+        for (n in listOf("E2", "A2", "D3", "G3", "B3")) {
+            t = feed(e, hz(n, 1f), 30, t)
+            repeat(25) { e.update(null, t); t += 23 }
+            assertFalse("five strings are not all six", e.allTuned)
+        }
+        t = feed(e, hz("E4", 1f), 30, t)
+        assertTrue(e.allTuned)
+        // Chromatic mode has no strings: never "all tuned".
+        val c = TunerEngine()
+        c.tuning = Instruments.find("chromatic").tuning(null)
+        feed(c, hz("A4", 0f), 30)
+        assertFalse(c.allTuned)
+    }
+
+    @Test
+    fun staleChecksAreClearedAfterALongBreakButNotAShortOne() {
+        val e = guitar()
+        tuneEveryString(e)
+        assertTrue(e.allTuned)
+        e.comeBack(2 * 60 * 1000L)
+        assertTrue("a two-minute break keeps the checks", e.allTuned)
+        e.comeBack(TunerEngine.TUNED_STALE_MS + 1)
+        assertFalse("a long break clears them", e.allTuned)
+        assertFalse(e.tuned[0])
+    }
 }
 
 
