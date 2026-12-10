@@ -96,19 +96,21 @@ demo 28-light-inline    --es demo_inst guitar --ei demo_split 0 --ei demo_theme 
 demo 29-light-violin    --es demo_inst violin --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 76 --ef demo_cents 8
 # the pencil at work: a faked low E is tuned from 34 cents flat to pure over 8 seconds, so the sheet shows a long line
 SWEEP="--ei demo_midi 40 --ef demo_cents -34 --ef demo_sweep 8"
-DEMO_WAIT=4.5 demo 30-light-tuning $LIGHT $SWEEP
-DEMO_WAIT=4.5 demo 31-dark-tuning  $BASE $SWEEP
-DEMO_WAIT=10  demo 32-light-tuned  $LIGHT $SWEEP
-DEMO_WAIT=10  demo 33-dark-tuned   $BASE $SWEEP
+# (the paper moves with the frames, and an emulator draws slowly: wait long enough for a long line)
+SLOW="--ei demo_midi 40 --ef demo_cents -34 --ef demo_sweep 24"
+DEMO_WAIT=12  demo 30-light-tuning $LIGHT $SLOW
+DEMO_WAIT=12  demo 31-dark-tuning  $BASE $SLOW
+DEMO_WAIT=15  demo 32-light-tuned  $LIGHT $SWEEP
+DEMO_WAIT=15  demo 33-dark-tuned   $BASE $SWEEP
 # when nothing is playing the pencil signs the sheet: halfway through, and finished
 DEMO_WAIT=2.5 demo 34-light-writing $LIGHT
-DEMO_WAIT=8   demo 35-light-signed  $LIGHT
-DEMO_WAIT=8   demo 36-dark-signed   $BASE
+DEMO_WAIT=20  demo 35-light-signed  $LIGHT
+DEMO_WAIT=20  demo 36-dark-signed   $BASE
 # a new version: the badge in the top bar, and the sheet it opens (the badge sits left of the heart)
 DEMO_WAIT=8 demo 37-light-update $LIGHT --ei demo_update 1
-adb shell input tap $((W * 79 / 100)) $((H * 65 / 1000)); sleep 2; shot 38-light-update-sheet
+adb shell input tap $((W * 79 / 100)) $((H * 90 / 1000)); sleep 3; shot 38-light-update-sheet
 # a strum: the finger slides across the neck and every string it crosses rings (Note is on by default)
-DEMO_WAIT=3 demo 39-light-strum $LIGHT $SWEEP
+DEMO_WAIT=9 demo 39-light-strum $LIGHT --ei demo_midi 64 --ef demo_cents -14 --ef demo_sweep 20
 adb shell input swipe $((W * 28 / 100)) $((H * 90 / 100)) $((W * 72 / 100)) $((H * 90 / 100)) 300; sleep 0.3; shot 40-light-strum-sounding
 # fresh start so the headstock setting is 3 + 3 again (the two single-row shots above left it in-line)
 adb shell am force-stop $PKG; sleep 1
