@@ -189,6 +189,7 @@ class MainActivity : Activity(), TunerView.Host {
         tv.split = prefs.split && inst.styleSelectable
         tv.auto = prefs.auto
         tv.refTone = prefs.tapSound
+        warmTones()
     }
 
     private fun applyA4() {
@@ -204,6 +205,7 @@ class MainActivity : Activity(), TunerView.Host {
         audio.maxHz = r[1]
         syncSpot()
         tv.a4 = a4
+        if (changed) warmTones()
     }
 
     /** Tells the audio thread which strings are being tuned (and which one alone in manual mode). */
@@ -400,7 +402,34 @@ class MainActivity : Activity(), TunerView.Host {
         }
     }
 
-    override fun onNeckString(index: Int) = onString(index)
+    /**
+     * A string of the neck was touched (it sounds the moment the finger lands on it) or crossed by a sliding finger.
+     * Unlike a peg tap, it leaves the strings already ringing alone, so a strum sounds as one chord.
+     */
+    override fun onNeckString(index: Int) {
+        val t = engine.tuning ?: return
+        if (index !in t.notes.indices || !prefs.tapSound) return
+        engine.manualIndex = index
+        syncSpot()
+        val hz = Notes.freq(t.notes[index], prefs.a4.toFloat())
+        muteUntil = SystemClock.uptimeMillis() + 2950L
+        chimeMuted = false
+        engine.resetReading()
+        Thread { ToneSynth.pluckLayered(hz) }.start()
+        tv.ring(index, hz, SystemClock.uptimeMillis())
+        warnIfMuted()
+    }
+
+    /** Synthesises the strings of the current tuning in the background so the first touch sounds without delay. */
+    private fun warmTones() {
+        val t = engine.tuning ?: return
+        if (t.isChromatic || t.notes.isEmpty() || !prefs.tapSound) return
+        val a4 = prefs.a4.toFloat()
+        val fs = FloatArray(t.notes.size) { Notes.freq(t.notes[it], a4) }
+        val th = Thread { try { ToneSynth.warm(fs) } catch (_: Throwable) { } }
+        th.priority = Thread.MIN_PRIORITY
+        th.start()
+    }
 
     override fun onToggleNote() {
         val on = !prefs.tapSound
@@ -410,7 +439,7 @@ class MainActivity : Activity(), TunerView.Host {
             ToneSynth.cancel()
             tv.stopRing()
             muteUntil = 0L
-        }
+        } else warmTones()
     }
 
     // ------------------------------------------------------------------------------------------------------------

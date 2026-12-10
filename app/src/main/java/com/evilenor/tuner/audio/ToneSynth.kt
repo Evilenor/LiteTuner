@@ -18,24 +18,98 @@ object ToneSynth {
 
     internal const val SR = 22050
     private const val LENGTH_MS = 2600
+    private const val CACHE_MAX = 16
+    private const val LAYER_GAIN = 0.9f
 
     @Volatile private var current: AudioTrack? = null
     @Volatile private var token = 0
     @Volatile private var request = 0
+    @Volatile private var layerEpoch = 0
+
+    /** Strings of a strum that are still ringing, by pitch (a string plucked again restarts its own sound). */
+    private val layers = HashMap<Int, AudioTrack>()
+
+    /** The last few synthesised strings: a strum must not wait for the maths of every string it crosses. */
+    private val cache = object : LinkedHashMap<Int, ShortArray>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, ShortArray>?): Boolean = size > CACHE_MAX
+    }
+
+    private fun cached(freq: Float): ShortArray {
+        val key = Math.round(freq * 100f)
+        synchronized(cache) { cache[key]?.let { return it } }
+        val pcm = render(freq)
+        synchronized(cache) { cache[key] = pcm }
+        return pcm
+    }
+
+    /** Synthesises these strings ahead of time (call off the main thread) so the first touch already sounds at once. */
+    fun warm(freqs: FloatArray) {
+        for (f in freqs) cached(f)
+    }
 
     /** Stops the sound and drops one that is still being synthesised. */
     fun cancel() {
         request++
+        layerEpoch++
         stop()
+        stopLayers()
     }
 
     /** Plays a string of frequency [freq]. Returns the length of the sound in milliseconds. */
     fun pluck(freq: Float): Int {
         val mine = ++request
-        val pcm = render(freq)
+        val pcm = cached(freq)
         // A newer tap (or stop) arrived while this one was being synthesised: drop it.
-        if (mine == request) play(pcm, LENGTH_MS)
+        if (mine == request) {
+            stopLayers()
+            play(pcm, LENGTH_MS)
+        }
         return LENGTH_MS
+    }
+
+    /**
+     * Plays a string of frequency [freq] without cutting the strings already ringing, so a finger sliding over the
+     * neck leaves every string it crossed sounding together, like a strum. The same string plucked again restarts.
+     */
+    fun pluckLayered(freq: Float): Int {
+        val epoch = layerEpoch
+        val pcm = cached(freq)
+        if (epoch == layerEpoch) playLayer(Math.round(freq * 100f), pcm)
+        return LENGTH_MS
+    }
+
+    @Suppress("DEPRECATION")
+    private fun playLayer(key: Int, pcm: ShortArray) {
+        try {
+            val t = AudioTrack(
+                AudioManager.STREAM_MUSIC, SR, AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT, pcm.size * 2, AudioTrack.MODE_STATIC
+            )
+            if (t.state != AudioTrack.STATE_INITIALIZED) { t.release(); return }
+            t.write(pcm, 0, pcm.size)
+            // Several strings add up in the mixer: the more are ringing, the quieter each new one starts.
+            val ringing = synchronized(layers) { layers.size }
+            try { t.setVolume(LAYER_GAIN / kotlin.math.sqrt((ringing + 1).toFloat())) } catch (_: Throwable) { }
+            val old = synchronized(layers) { layers.put(key, t) }
+            if (old != null) release(old)
+            t.play()
+            Thread {
+                try { Thread.sleep(LENGTH_MS + 150L) } catch (_: InterruptedException) { }
+                val mine = synchronized(layers) { if (layers[key] === t) { layers.remove(key); true } else false }
+                if (mine) release(t)
+            }.start()
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun stopLayers() {
+        val all = synchronized(layers) { val l = ArrayList(layers.values); layers.clear(); l }
+        for (t in all) release(t)
+    }
+
+    private fun release(t: AudioTrack) {
+        try { t.stop() } catch (_: Throwable) { }
+        try { t.release() } catch (_: Throwable) { }
     }
 
     /**

@@ -98,12 +98,13 @@ class TunerView(ctx: Context) : View(ctx) {
     private val sMicError = context.getString(R.string.hint_mic_error)
     private val sAuto = context.getString(R.string.chip_auto)
     private val sManual = context.getString(R.string.chip_manual)
-    private val sNote = context.getString(R.string.chip_note)
 
     // ---- the reference note that is sounding (tune by ear) ----
     private var ringing = -1
     private var ringAt = 0L
     private var ringHint = ""
+    /** When each string last sounded its reference note (0 = not ringing): a strum leaves several shivering at once. */
+    private val ringTs = LongArray(MAXS)
     private var clock = 0L
     // the maker's mark on the headstock (the wordmark) and the room left below it for the donate pick
     private var markTop = 0f
@@ -118,12 +119,14 @@ class TunerView(ctx: Context) : View(ctx) {
     fun ring(index: Int, hz: Float, nowMs: Long) {
         ringing = index
         ringAt = nowMs
+        if (index in 0 until MAXS) ringTs[index] = nowMs
         val tenths = Math.round(hz * 10f)
         ringHint = context.getString(R.string.hint_by_ear, "${tenths / 10}.${tenths % 10}")
         invalidate()
     }
 
     fun stopRing() {
+        java.util.Arrays.fill(ringTs, 0L)
         if (ringing >= 0) { ringing = -1; invalidate() }
     }
 
@@ -188,6 +191,12 @@ class TunerView(ctx: Context) : View(ctx) {
     private var sheetMoving = false
     private val pick = SupportPick(tfBlack, context.getString(R.string.pick_donate))
     private val noteR = RectF()
+    private val iconPath = Path()
+    // a finger sliding over the strings of the neck (see strum())
+    private var strumX = 0f
+    private var strumLast = -1
+    private val strumXs = FloatArray(MAXS)
+    private val strumHit = IntArray(MAXS)
 
     // strings
     private var sn = 0
@@ -325,13 +334,14 @@ class TunerView(ctx: Context) : View(ctx) {
             val aw = max(pText.measureText(sAuto), pText.measureText(sManual)) + 28f * d
             autoR.set(w - 16f * d - aw, chipTop, w - 16f * d, chipTop + chipH)
         } else autoR.setEmpty()
-        // the Note button (tap a string to hear it) sits between the two chips
+        // the Note button (tap or slide over the strings to hear them) is a round icon between the two chips
         if (t != null && !t.isChromatic) {
-            val nw = pText.measureText(sNote) + 28f * d + 18f * d
+            val ns = chipH + 6f * d
             val left = a4R.right + 8f * d
             val right = if (autoR.isEmpty) w - 16f * d else autoR.left - 8f * d
-            val mid = ((left + right) / 2f).coerceIn(left + nw / 2f, max(left + nw / 2f, right - nw / 2f))
-            noteR.set(mid - nw / 2f, chipTop, mid + nw / 2f, chipTop + chipH)
+            val mid = ((left + right) / 2f).coerceIn(left + ns / 2f, max(left + ns / 2f, right - ns / 2f))
+            val my = chipTop + chipH / 2f
+            noteR.set(mid - ns / 2f, my - ns / 2f, mid + ns / 2f, my + ns / 2f)
         } else noteR.setEmpty()
 
         layoutStrings(w)
@@ -879,13 +889,56 @@ class TunerView(ctx: Context) : View(ctx) {
             pText.color = if (auto) Palette.onAccent else Palette.text
             centerText(c, if (auto) sAuto else sManual, autoR.centerX() + m, autoR.centerY() + m)
         }
-        // Note: tap a string to hear it
+        // Note: a round button with a pair of beamed eighth notes. Lit, it sounds the exact pitch of any string you
+        // tap or slide a finger over; dimmed and struck through, the strings stay silent.
         if (!noteR.isEmpty) {
-            val fill = if (refTone) (if (pressed == T_NOTE) Palette.accentHi else Palette.accent)
+            val on = refTone
+            val fill = if (on) (if (pressed == T_NOTE) Palette.accentHi else Palette.accent)
             else (if (pressed == T_NOTE) Palette.surfaceHi else Palette.surface)
-            m = chunky(c, noteR.left, noteR.top, noteR.right, noteR.bottom, chipH / 2f, fill, pressed == T_NOTE, 3f)
-            pText.color = if (refTone) Palette.onAccent else Palette.text
-            centerText(c, sNote, noteR.centerX() + m, noteR.centerY() + m)
+            m = chunky(c, noteR.left, noteR.top, noteR.right, noteR.bottom, noteR.width() / 2f, fill, pressed == T_NOTE, 3f)
+            drawNoteIcon(c, noteR.centerX() + m, noteR.centerY() + m, noteR.width() * 0.52f,
+                if (on) Palette.onAccent else Palette.textDim, !on)
+        }
+    }
+
+    /** Two beamed eighth notes in a square of side [size] centred on ([x], [y]); [struck] adds a slash through them. */
+    private fun drawNoteIcon(c: Canvas, x: Float, y: Float, size: Float, color: Int, struck: Boolean) {
+        val l = x - size / 2f
+        val t = y - size / 2f
+        pFill.color = color
+        pLine.color = color
+        // heads (tilted ovals)
+        for (k in 0..1) {
+            val hx = l + size * (if (k == 0) 0.29f else 0.73f)
+            val hy = t + size * (if (k == 0) 0.76f else 0.68f)
+            c.save()
+            c.rotate(-20f, hx, hy)
+            rr.set(hx - size * 0.16f, hy - size * 0.115f, hx + size * 0.16f, hy + size * 0.115f)
+            c.drawOval(rr, pFill)
+            c.restore()
+        }
+        // stems
+        pLine.strokeWidth = size * 0.075f
+        pLine.strokeCap = Paint.Cap.BUTT
+        c.drawLine(l + size * 0.435f, t + size * 0.70f, l + size * 0.435f, t + size * 0.23f, pLine)
+        c.drawLine(l + size * 0.875f, t + size * 0.62f, l + size * 0.875f, t + size * 0.15f, pLine)
+        pLine.strokeCap = Paint.Cap.ROUND
+        // beam
+        iconPath.rewind()
+        iconPath.moveTo(l + size * 0.40f, t + size * 0.20f)
+        iconPath.lineTo(l + size * 0.91f, t + size * 0.09f)
+        iconPath.lineTo(l + size * 0.91f, t + size * 0.25f)
+        iconPath.lineTo(l + size * 0.40f, t + size * 0.36f)
+        iconPath.close()
+        c.drawPath(iconPath, pFill)
+        if (struck) {
+            // a ring-coloured halo first, so the slash reads on any background
+            pLine.strokeWidth = size * 0.17f
+            pLine.color = Palette.surface
+            c.drawLine(l + size * 0.06f, t + size * 0.94f, l + size * 0.96f, t + size * 0.04f, pLine)
+            pLine.strokeWidth = size * 0.085f
+            pLine.color = color
+            c.drawLine(l + size * 0.06f, t + size * 0.94f, l + size * 0.96f, t + size * 0.04f, pLine)
         }
     }
 
@@ -926,10 +979,14 @@ class TunerView(ctx: Context) : View(ctx) {
         drawMark(c)
 
         // strings: post -> nut slot -> down the neck. The string being tuned glows and shivers with the sound.
-        val amp = if (ringing >= 0) 3.4f * d * (1f - (clock - ringAt).toFloat() / RING_MS).coerceIn(0f, 1f)
-        else if (s.live) min(3.4f * d, lvl * 5f * d) else 0f
+        val liveAmp = if (s.live) min(3.4f * d, lvl * 5f * d) else 0f
         for (i in 0 until sn) {
             val hot = i == active
+            // a string that was just plucked shivers and fades on its own clock, so a strum leaves several moving
+            val rt = ringTs[i]
+            val amp = if (ringing >= 0) {
+                if (rt > 0L) 3.4f * d * (1f - (clock - rt).toFloat() / RING_MS).coerceIn(0f, 1f) else 0f
+            } else if (hot) liveAmp else 0f
             val tw = (2.7f - 1.5f * i / max(1, sn - 1)) * d + (if (hot) 0.9f * d else 0f)
             val col = when {
                 hot -> Palette.mix(Palette.accent, Palette.good, if (goodNow) 1f else 0f)
@@ -947,12 +1004,12 @@ class TunerView(ctx: Context) : View(ctx) {
             pLine.color = if (hot) col else Palette.withAlpha(Palette.woodEdge, 175)
             c.drawLine(kx[i], ky[i], slotX[i], nutY, pLine)
             pLine.color = if (hot) col else Palette.withAlpha(col, 215)
-            if (hot && amp > 0.2f) {
+            if (amp > 0.2f) {
                 path.rewind()
                 path.moveTo(slotX[i], nutY)
                 for (k in 1..16) {
                     val f = k / 16f
-                    val dx = amp * sin(f * 2.4f) * sin(animT * 52f + f * 6f)
+                    val dx = amp * sin(f * 2.4f) * sin(animT * 52f + f * 6f + i * 1.3f)
                     path.lineTo(slotX[i] + (bx - slotX[i]) * f + dx, nutY + (h - nutY) * f)
                 }
                 c.drawPath(path, pLine)
@@ -1077,19 +1134,42 @@ class TunerView(ctx: Context) : View(ctx) {
         if (micState != 0 && y < chipTop) return T_MIC
         if (!noteR.isEmpty && noteR.contains(x, y)) return T_NOTE
         if (sn > 0 && pick.contains(x, y)) return T_PICK
-        if (sn > 0 && refTone && y >= woodTop) {
-            // the nearest string of the headstock / neck under the finger
-            var best = -1
-            var near = 16f * d
-            for (i in 0 until sn) {
-                if (y < ky[i]) continue
-                val sx = if (y <= nutY) kx[i] + (slotX[i] - kx[i]) * (y - ky[i]) / max(1f, nutY - ky[i])
-                else slotX[i] + (cx + (slotX[i] - cx) * NECK_FLARE - slotX[i]) * (y - nutY) / max(1f, height - nutY)
-                if (abs(x - sx) < near) { near = abs(x - sx); best = i }
-            }
-            if (best >= 0) return T_NECK + best
-        }
+        val nk = neckAt(x, y)
+        if (nk >= 0) return T_NECK + nk
         return T_NONE
+    }
+
+    /** Horizontal position of string [i] at height [y]: from its peg, through its nut slot, down the flaring neck. */
+    private fun stringX(i: Int, y: Float): Float =
+        if (y <= nutY) kx[i] + (slotX[i] - kx[i]) * (y - ky[i]) / max(1f, nutY - ky[i])
+        else slotX[i] + (cx + (slotX[i] - cx) * NECK_FLARE - slotX[i]) * (y - nutY) / max(1f, height - nutY)
+
+    /** The string of the headstock / neck under a finger at ([x], [y]) (only while the Note button is on), or -1. */
+    private fun neckAt(x: Float, y: Float): Int {
+        if (sn <= 0 || !refTone || y < woodTop) return -1
+        var best = -1
+        var near = 16f * d
+        for (i in 0 until sn) {
+            if (y < ky[i]) continue
+            val dx = abs(x - stringX(i, y))
+            if (dx < near) { near = dx; best = i }
+        }
+        return best
+    }
+
+    /** A finger slid sideways over the strings: every string it crossed sounds, in the order it met them. */
+    private fun strum(x: Float, y: Float) {
+        if (abs(x - strumX) < 2f * d) return
+        for (i in 0 until sn) strumXs[i] = if (y >= ky[i]) stringX(i, y) else Float.NaN
+        val n = Strum.crossed(strumX, x, strumXs, sn, strumHit)
+        strumX = x
+        val h = host ?: return
+        for (k in 0 until n) {
+            val i = strumHit[k]
+            if (i == strumLast) continue
+            strumLast = i
+            h.onNeckString(i)
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -1097,11 +1177,18 @@ class TunerView(ctx: Context) : View(ctx) {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.x; downY = e.y
+                strumX = e.x; strumLast = -1
                 downTarget = hit(e.x, e.y)
-                pressed = downTarget
+                if (downTarget >= T_NECK) {
+                    // a string sounds the moment the finger lands on it, like a real one, and a slide goes on from there
+                    pressed = T_NONE
+                    strumLast = downTarget - T_NECK
+                    host?.onNeckString(strumLast)
+                } else pressed = downTarget
                 invalidate()
             }
             MotionEvent.ACTION_MOVE -> {
+                if (refTone && sn > 0 && (downTarget == T_NONE || downTarget >= T_NECK) && e.y >= woodTop) strum(e.x, e.y)
                 if (pressed != T_NONE && (abs(e.x - downX) > 24f * d || abs(e.y - downY) > 24f * d)) {
                     pressed = T_NONE
                     invalidate()
