@@ -79,6 +79,8 @@ demo 26-light-chromatic --es demo_inst chromatic --ei demo_theme 2 --ei demo_aut
 # single-row headstocks (guitar with the 6-in-line layout, violin) carry the maker's mark and the donate pick too
 demo 28-light-inline    --es demo_inst guitar --ei demo_split 0 --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 52 --ef demo_cents -12
 demo 29-light-violin    --es demo_inst violin --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 76 --ef demo_cents 8
+# fresh start so the headstock setting is 3 + 3 again (the two single-row shots above left it in-line)
+adb shell am force-stop $PKG; sleep 1
 adb shell am start -W -n "$PKG/.MainActivity" $LIGHT >/dev/null 2>&1; sleep 2
 launch .SettingsActivity >/dev/null; sleep 2; shot 27-light-settings
 adb shell am start -W -n "$PKG/.MainActivity" $BASE >/dev/null 2>&1

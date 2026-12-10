@@ -11,7 +11,8 @@ The headstock gets a maker's mark, a donate pick, and a Note button for tuning b
 - New: with Note on and the media volume all the way down, tapping a string shows "Media volume is off. Turn it up to hear the note." instead of staying silent.
 - Fixed: a reference tone that was still being synthesised could start after you turned Note off or left the app; it is now dropped.
 - Fixed: after switching from an instrument with a headstock to Chromatic, the old position of the donate pick lingered and kept waking the screen for a redraw every few seconds; it is now cleared.
-- CI: the emulator run now also takes day-theme screenshots (idle, a sounding reference note, flat, in tune, bass, ukulele, chromatic, settings).
+- Tests: a new test measures the pitch of the reference tone itself (a spectrum peak on the synthesised sound, not the formula): every guitar string at A4 = 415, 432, 440 and 466 Hz, bass B0 / E1 / A1 and high strings, all within 0.5 cent. Detuning the synthesiser by 0.1 % makes it fail with 1.7 cents, so it does guard the pitch.
+- CI: the emulator run now also takes day-theme screenshots (idle, a sounding reference note, flat, in tune, bass, ukulele, violin, in-line guitar, chromatic, settings).
 - README rewritten: why LiteTuner exists, day-theme screenshots of every mode, the donate link.
 - Known limits: unchanged from 1.4.0. Accuracy with real instruments and real microphones is still verified on simulations and emulators only. Very low reference notes (bass B0, E1) are quiet on phone speakers; their overtones carry the pitch, so they are best heard with headphones.
 

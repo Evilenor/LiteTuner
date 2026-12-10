@@ -16,7 +16,8 @@ import kotlin.math.sin
  */
 object ToneSynth {
 
-    private const val SR = 22050
+    internal const val SR = 22050
+    private const val LENGTH_MS = 2600
 
     @Volatile private var current: AudioTrack? = null
     @Volatile private var token = 0
@@ -31,7 +32,18 @@ object ToneSynth {
     /** Plays a string of frequency [freq]. Returns the length of the sound in milliseconds. */
     fun pluck(freq: Float): Int {
         val mine = ++request
-        val secs = 2.6f
+        val pcm = render(freq)
+        // A newer tap (or stop) arrived while this one was being synthesised: drop it.
+        if (mine == request) play(pcm, LENGTH_MS)
+        return LENGTH_MS
+    }
+
+    /**
+     * The sound of a plucked string of frequency [freq]: 16-bit mono PCM at [SR], [LENGTH_MS] long. Pure maths with
+     * no Android calls, so a unit test can measure that every partial sits exactly on a multiple of [freq].
+     */
+    internal fun render(freq: Float): ShortArray {
+        val secs = LENGTH_MS / 1000f
         val n = (SR * secs).toInt()
         val pcm = ShortArray(n)
         val partials = if (freq < 200f) 9 else if (freq < 600f) 7 else 5
@@ -67,9 +79,7 @@ object ToneSynth {
         }
         val g = if (peak > 0f) 0.85f / peak else 0f
         for (i in 0 until n) pcm[i] = (buf[i] * g * 32767f).toInt().coerceIn(-32768, 32767).toShort()
-        // A newer tap (or stop) arrived while this one was being synthesised: drop it.
-        if (mine == request) play(pcm, (secs * 1000).toInt())
-        return (secs * 1000).toInt()
+        return pcm
     }
 
     /** A short bright "in tune" chime. */
