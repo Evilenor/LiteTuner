@@ -97,8 +97,8 @@
     <string name="set_precision_sub">How close counts as in tune</string>
     <string name="prec_strict">Pro ±3¢</string>
     <string name="prec_relaxed">Relaxed ±5¢</string>
-    <string name="set_tapsound">Play string on tap</string>
-    <string name="set_tapsound_sub">Tap a peg to hear its note</string>
+    <string name="set_tapsound">♪ Note: tune by ear</string>
+    <string name="set_tapsound_sub">Tap a peg or string to hear its exact pitch</string>
     <string name="set_ding">Chime when in tune</string>
     <string name="set_haptics">Vibrate when in tune</string>
     <string name="set_theme">Theme</string>
