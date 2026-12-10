@@ -76,6 +76,9 @@ demo 23-light-intune    $LIGHT --ei demo_midi 40 --ef demo_cents 0.4
 demo 24-light-bass      --es demo_inst bass --ei demo_split 1 --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 28 --ef demo_cents -9
 demo 25-light-ukulele   --es demo_inst ukulele --ei demo_split 1 --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 69 --ef demo_cents 6
 demo 26-light-chromatic --es demo_inst chromatic --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 69 --ef demo_cents 14
+# single-row headstocks (guitar with the 6-in-line layout, violin) carry the maker's mark and the donate pick too
+demo 28-light-inline    --es demo_inst guitar --ei demo_split 0 --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 52 --ef demo_cents -12
+demo 29-light-violin    --es demo_inst violin --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 76 --ef demo_cents 8
 adb shell am start -W -n "$PKG/.MainActivity" $LIGHT >/dev/null 2>&1; sleep 2
 launch .SettingsActivity >/dev/null; sleep 2; shot 27-light-settings
 adb shell am start -W -n "$PKG/.MainActivity" $BASE >/dev/null 2>&1

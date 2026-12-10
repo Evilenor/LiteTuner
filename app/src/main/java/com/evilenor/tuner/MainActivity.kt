@@ -383,6 +383,20 @@ class MainActivity : Activity(), TunerView.Host {
             val hz = Notes.freq(t.notes[index], prefs.a4.toFloat())
             playReference(hz)
             tv.ring(index, hz, SystemClock.uptimeMillis())
+            warnIfMuted()
+        }
+    }
+
+    private var lastVolumeWarn = 0L
+
+    /** The note plays on the media volume: if that is turned all the way down, say so instead of staying silent. */
+    private fun warnIfMuted() {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastVolumeWarn < 5000L) return
+        val am = getSystemService(AUDIO_SERVICE) as? android.media.AudioManager ?: return
+        if (am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) == 0) {
+            lastVolumeWarn = now
+            Ui.toast(this, R.string.volume_off)
         }
     }
 

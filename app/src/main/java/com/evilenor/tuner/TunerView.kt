@@ -110,6 +110,10 @@ class TunerView(ctx: Context) : View(ctx) {
     private var markBottom = 0f
     private var markHalf = 0f
     private var markSize = 0f
+    // single-row headstocks (ukulele, violin, 6-in-line guitar) reserve a band above the pegs for the mark, and
+    // under it one for the donate pick; each is 0 when the screen cannot spare the room
+    private var bandMark = 0f
+    private var bandPick = 0f
     /** String [index] is sounding its reference note: it vibrates and is named on screen for [RING_MS]. */
     fun ring(index: Int, hz: Float, nowMs: Long) {
         ringing = index
@@ -358,6 +362,11 @@ class TunerView(ctx: Context) : View(ctx) {
         val t = tuning
         sn = 0
         inline = false
+        // chromatic mode has no headstock: nothing of the mark or the pick may linger from the previous tuning
+        pick.clear()
+        markHalf = 0f
+        bandMark = 0f
+        bandPick = 0f
         hsPath.rewind()
         neckPath.rewind()
         fretN = 0
@@ -421,7 +430,16 @@ class TunerView(ctx: Context) : View(ctx) {
             kr = min(min(28f * d, (w - 40f * d) / (per * 2.5f)), hsH / (lines * 2.9f + 2.4f))
             val gapX = min((w - 40f * d - 2f * kr) / max(per - 1, 1), kr * 2.7f)
             val rowGap = kr * 2.55f
-            val firstY = hsTop + kr + 16f * d
+            // The room the screen can spare above the pegs becomes a logo band, as on a real headstock: the maker's
+            // mark first and, if there is still room, the donate pick under it. The pegs and strings slide down.
+            val spare = (hsBottom - 30f * d) - (hsTop + 16f * d + 2f * kr + (lines - 1) * rowGap + 44f * d)
+            if (spare >= MARK_BAND_DP * d) {
+                bandMark = MARK_BAND_DP * d
+                val left = spare - bandMark
+                if (left >= PICK_BAND_MIN_DP * d) bandPick = min(left, PICK_BAND_MAX_DP * d)
+            }
+            val bands = bandMark + bandPick
+            val firstY = hsTop + bands + kr + 16f * d
             for (i in 0 until n) {
                 val r = i / per
                 val c = i % per
@@ -435,7 +453,10 @@ class TunerView(ctx: Context) : View(ctx) {
             hwTop = min(gapX * (per - 1) / 2f + kr * 1.4f, w * 0.46f)
             hwNut = min(w * 0.115f, hwTop * 0.8f)
             nutY = min(firstY + (lines - 1) * rowGap + kr + 44f * d, hsBottom - 30f * d)
-            taper = 0.45f
+            // the taper starts the same distance below the pegs however tall the band above them is, so the
+            // headstock stays wide all the way down the peg rows
+            val body = max(1f, nutY - bands - woodTop)
+            taper = ((0.45f * body + bands) / (body + bands)).coerceIn(0.45f, 0.95f)
         }
 
         // nut slots and the neck below them
@@ -506,7 +527,12 @@ class TunerView(ctx: Context) : View(ctx) {
         markHalf = avail
         markTop = top
         markBottom = top + markSize * 0.36f + 5f * d + markSize * 0.78f + 11f * d
-        pick.place(cx, markBottom + 8f * d, nutY - 12f * d, d) { yy -> freeAt(yy) }
+        if (!inline) {
+            pick.place(cx, markBottom + 8f * d, nutY - 12f * d, d) { yy -> freeAt(yy) }
+        } else if (bandPick > 0f) {
+            // single-row headstock: the pick sits in its own band, between the mark and the pegs
+            pick.place(cx, markBottom + 6f * d, woodTop + bandMark + bandPick - 4f * d, d) { yy -> freeAt(yy) }
+        }
     }
 
     private fun drawMark(c: Canvas) {
@@ -1131,5 +1157,9 @@ class TunerView(ctx: Context) : View(ctx) {
         /** Hit codes T_NECK + i: string i of the neck / headstock (only while the Note button is on). */
         private const val T_NECK = 200
         private const val RING_MS = 2600L
+        // single-row headstocks: height (dp) of the band for the maker's mark, and the least / most for the pick's
+        private const val MARK_BAND_DP = 66f
+        private const val PICK_BAND_MIN_DP = 62f
+        private const val PICK_BAND_MAX_DP = 80f
     }
 }
