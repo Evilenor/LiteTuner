@@ -526,8 +526,12 @@ class TunerView(ctx: Context) : View(ctx) {
         pLine.strokeWidth = 1.6f * d
         pLine.color = Palette.withAlpha(Palette.woodEdge, 170)
         val ry = tBase - ts * 0.36f
-        c.drawLine(cx - markHalf, ry, cx - tw / 2f - 7f * d, ry, pLine)
-        c.drawLine(cx + tw / 2f + 9f * d, ry, cx + markHalf, ry, pLine)
+        // the rules stop short of the pegs, so the mark breathes instead of touching them
+        val rule = markHalf - 9f * d
+        if (rule > tw / 2f + 15f * d) {
+            c.drawLine(cx - rule, ry, cx - tw / 2f - 7f * d, ry, pLine)
+            c.drawLine(cx + tw / 2f + 9f * d, ry, cx + rule, ry, pLine)
+        }
         // EVILENOR: ink letters on a hard coral shadow, the same trick as the big note
         val base = tBase + 5f * d + ms * 0.78f
         pText.textSize = ms
@@ -542,8 +546,8 @@ class TunerView(ctx: Context) : View(ctx) {
         val uy = base + so + 5f * d
         pLine.strokeWidth = 2.2f * d
         pLine.color = Palette.woodEdge
-        c.drawLine(cx - markHalf, uy, cx - 7f * d, uy, pLine)
-        c.drawLine(cx + 7f * d, uy, cx + markHalf, uy, pLine)
+        c.drawLine(cx - rule, uy, cx - 7f * d, uy, pLine)
+        c.drawLine(cx + 7f * d, uy, cx + rule, uy, pLine)
         path.rewind()
         path.moveTo(cx, uy - 4.5f * d); path.lineTo(cx + 4.5f * d, uy); path.lineTo(cx, uy + 4.5f * d); path.lineTo(cx - 4.5f * d, uy)
         path.close()

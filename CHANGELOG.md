@@ -1,5 +1,16 @@
 # LiteTuner Changelog
 
+## 1.5.0 - 2026-12-10
+The headstock gets a maker's mark, a donate pick, and a Note button for tuning by ear.
+
+- New: **The Evilenor** maker's mark on the headstock, drawn like a guitar maker's logo: "THE" between two fine rules, EVILENOR in heavy ink letters on a coral shadow, and an underline with a coral diamond. It sizes itself to the room between the pegs, so it fits every instrument and screen; the rules stop short of the pegs.
+- New: a **donate pick** in the free space of the headstock, a guitar pick with a heart that beats softly. Tapping it opens the support page. The heart button at the top still works too.
+- New: **♪ Note** button. When it is on, tapping a peg (or a string on the neck) plays that string's exact reference pitch, the string lights up and vibrates on the neck, and the hint reads "Tune by ear · 82.4 Hz". The tone is synthesised from whole-number harmonics, so its pitch is exactly the target for the chosen A4. Turning Note on no longer drops Auto: a tap only sounds the string, and Auto keeps following what you play. With Note off, tapping a peg selects that string in Manual as before.
+- Fixed: a reference tone that was still being synthesised could start after you turned Note off or left the app; it is now dropped.
+- CI: the emulator run now also takes day-theme screenshots (idle, a sounding reference note, flat, in tune, bass, ukulele, chromatic, settings).
+- README rewritten: why LiteTuner exists, day-theme screenshots of every mode, the donate link.
+- Known limits: unchanged from 1.4.0. Accuracy with real instruments and real microphones is still verified on simulations and emulators only. Very low reference notes (bass B0, E1) are quiet on phone speakers; their overtones carry the pitch, so they are best heard with headphones.
+
 ## 1.4.0 - 2026-12-10
 A new top of the screen, and the tuner now moves on to the next string by itself.
 
