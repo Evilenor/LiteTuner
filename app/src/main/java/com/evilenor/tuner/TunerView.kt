@@ -39,6 +39,9 @@ class TunerView(ctx: Context) : View(ctx) {
         fun onPickA4()
         fun onToggleAuto()
         fun onString(index: Int)
+        /** A string of the neck was tapped (only offered while the Note button is on). */
+        fun onNeckString(index: Int)
+        fun onToggleNote()
         fun onMicTap()
     }
 
@@ -59,6 +62,9 @@ class TunerView(ctx: Context) : View(ctx) {
     var split = true
         set(v) { field = v; dirty() }
     var auto = true
+        set(v) { field = v; dirty() }
+    /** The Note button: when on, a tap on a peg or on a string of the neck sounds that string's exact pitch. */
+    var refTone = true
         set(v) { field = v; dirty() }
     /** 0 ok, 1 microphone permission needed, 2 permission blocked, 3 microphone unavailable. */
     var micState = 0
@@ -92,6 +98,30 @@ class TunerView(ctx: Context) : View(ctx) {
     private val sMicError = context.getString(R.string.hint_mic_error)
     private val sAuto = context.getString(R.string.chip_auto)
     private val sManual = context.getString(R.string.chip_manual)
+    private val sNote = context.getString(R.string.chip_note)
+
+    // ---- the reference note that is sounding (tune by ear) ----
+    private var ringing = -1
+    private var ringAt = 0L
+    private var ringHint = ""
+    private var clock = 0L
+    // the maker's mark on the headstock (the wordmark) and the room left below it for the donate pick
+    private var markTop = 0f
+    private var markBottom = 0f
+    private var markHalf = 0f
+    private var markSize = 0f
+    /** String [index] is sounding its reference note: it vibrates and is named on screen for [RING_MS]. */
+    fun ring(index: Int, hz: Float, nowMs: Long) {
+        ringing = index
+        ringAt = nowMs
+        val tenths = Math.round(hz * 10f)
+        ringHint = context.getString(R.string.hint_by_ear, "${tenths / 10}.${tenths % 10}")
+        invalidate()
+    }
+
+    fun stopRing() {
+        if (ringing >= 0) { ringing = -1; invalidate() }
+    }
 
     // ---- paints (created once) ----
     private val pBg = Paint()
@@ -152,6 +182,8 @@ class TunerView(ctx: Context) : View(ctx) {
     private val trace = PitchTrace { key -> labelFor(key) }
     private val sheet = PitchSheet(trace, tfBlack)
     private var sheetMoving = false
+    private val pick = SupportPick(tfBlack, context.getString(R.string.pick_donate))
+    private val noteR = RectF()
 
     // strings
     private var sn = 0
@@ -209,6 +241,7 @@ class TunerView(ctx: Context) : View(ctx) {
     fun tick(nowMs: Long) {
         val dt = if (lastTick == 0L) 16f else (nowMs - lastTick).coerceIn(1L, 64L).toFloat()
         lastTick = nowMs
+        clock = nowMs
         animT = (nowMs % 1000000L) / 1000f
         val s = engine.s
         val tc = if (s.hasReading) s.cents.coerceIn(-50f, 50f) else 0f
@@ -226,8 +259,9 @@ class TunerView(ctx: Context) : View(ctx) {
         if (s.justTuned) { trace.mark("\u2713", true); pulse = 0f }
         if (pulse <= 1f) pulse += dt / 750f
         if (pulse > 1f && pulse < 2f) pulse = 2f
+        if (ringing >= 0 && nowMs - ringAt >= RING_MS) { ringing = -1; dirtyFrame = true }
         val moving = abs(target - needle) > 0.02f || abs(gm - goodMix) > 0.01f || abs(ra - readAlpha) > 0.01f ||
-            pulse <= 1f || lvl > 0.012f || s.live || sheetMoving
+            pulse <= 1f || lvl > 0.012f || s.live || sheetMoving || ringing >= 0 || pick.beating(animT)
         if (moving || dirtyFrame) {
             dirtyFrame = false
             invalidate()
@@ -287,6 +321,14 @@ class TunerView(ctx: Context) : View(ctx) {
             val aw = max(pText.measureText(sAuto), pText.measureText(sManual)) + 28f * d
             autoR.set(w - 16f * d - aw, chipTop, w - 16f * d, chipTop + chipH)
         } else autoR.setEmpty()
+        // the Note button (tap a string to hear it) sits between the two chips
+        if (t != null && !t.isChromatic) {
+            val nw = pText.measureText(sNote) + 28f * d + 18f * d
+            val left = a4R.right + 8f * d
+            val right = if (autoR.isEmpty) w - 16f * d else autoR.left - 8f * d
+            val mid = ((left + right) / 2f).coerceIn(left + nw / 2f, max(left + nw / 2f, right - nw / 2f))
+            noteR.set(mid - nw / 2f, chipTop, mid + nw / 2f, chipTop + chipH)
+        } else noteR.setEmpty()
 
         layoutStrings(w)
 
@@ -425,6 +467,90 @@ class TunerView(ctx: Context) : View(ctx) {
         }
         pWood.shader = LinearGradient(0f, woodTop, 0f, nutY, Palette.wood0, Palette.wood1, Shader.TileMode.CLAMP)
         pNeck.shader = LinearGradient(0f, nutY, 0f, h, Palette.board0, Palette.board1, Shader.TileMode.CLAMP)
+        layoutMark()
+    }
+
+    /** Clear half-width around the centre line at height [y] on the headstock: its edge, the pegs and the strings. */
+    private fun freeAt(y: Float): Float {
+        var f = hwAt(y) - 4f * d
+        for (i in 0 until sn) {
+            if (abs(y - ky[i]) < kr) f = min(f, abs(kx[i] - cx) - kr - 3f * d)
+            if (y >= ky[i] && y <= nutY && nutY > ky[i]) {
+                val xi = kx[i] + (slotX[i] - kx[i]) * (y - ky[i]) / (nutY - ky[i])
+                f = min(f, abs(xi - cx) - 3f * d)
+            }
+        }
+        return max(f, 0f)
+    }
+
+    /**
+     * The maker's mark ("The Evilenor", written like a guitar maker's logo) goes at the top of the headstock, as
+     * wide as the room between the pegs allows; the donate pick goes in the free space under it.
+     */
+    private fun layoutMark() {
+        pick.clear()
+        markHalf = 0f
+        if (sn == 0) return
+        val top = woodTop + 14f * d
+        var avail = Float.MAX_VALUE
+        var y = top
+        while (y <= top + 46f * d) { avail = min(avail, freeAt(y)); y += 6f * d }
+        avail = (avail - 3f * d).coerceAtMost(70f * d)
+        if (avail < 26f * d) return
+        pText.typeface = tfBlack
+        pText.textSize = 100f
+        pText.letterSpacing = 0.10f
+        val w100 = pText.measureText("EVILENOR")
+        pText.letterSpacing = 0f
+        markSize = (2f * avail * 0.94f / w100 * 100f).coerceIn(10f * d, 27f * d)
+        markHalf = avail
+        markTop = top
+        markBottom = top + markSize * 0.36f + 5f * d + markSize * 0.78f + 11f * d
+        pick.place(cx, markBottom + 8f * d, nutY - 12f * d, d) { yy -> freeAt(yy) }
+    }
+
+    private fun drawMark(c: Canvas) {
+        if (markHalf <= 0f) return
+        val ms = markSize
+        pText.textAlign = Paint.Align.CENTER
+        pText.typeface = tfBlack
+        // "THE", between two short rules
+        val ts = ms * 0.36f
+        pText.textSize = ts
+        pText.letterSpacing = 0.45f
+        pText.color = Palette.withAlpha(Palette.woodEdge, 215)
+        val tw = pText.measureText("THE")
+        val tBase = markTop + ts
+        c.drawText("THE", cx + 2f * d, tBase, pText)
+        pText.letterSpacing = 0f
+        pLine.strokeWidth = 1.6f * d
+        pLine.color = Palette.withAlpha(Palette.woodEdge, 170)
+        val ry = tBase - ts * 0.36f
+        c.drawLine(cx - markHalf, ry, cx - tw / 2f - 7f * d, ry, pLine)
+        c.drawLine(cx + tw / 2f + 9f * d, ry, cx + markHalf, ry, pLine)
+        // EVILENOR: ink letters on a hard coral shadow, the same trick as the big note
+        val base = tBase + 5f * d + ms * 0.78f
+        pText.textSize = ms
+        pText.letterSpacing = 0.10f
+        val so = max(1.5f * d, ms * 0.075f)
+        pText.color = Palette.accent
+        c.drawText("EVILENOR", cx + so, base + so, pText)
+        pText.color = Palette.ink
+        c.drawText("EVILENOR", cx, base, pText)
+        pText.letterSpacing = 0f
+        // underline with a diamond in the middle
+        val uy = base + so + 5f * d
+        pLine.strokeWidth = 2.2f * d
+        pLine.color = Palette.ink
+        c.drawLine(cx - markHalf, uy, cx - 7f * d, uy, pLine)
+        c.drawLine(cx + 7f * d, uy, cx + markHalf, uy, pLine)
+        path.rewind()
+        path.moveTo(cx, uy - 4.5f * d); path.lineTo(cx + 4.5f * d, uy); path.lineTo(cx, uy + 4.5f * d); path.lineTo(cx - 4.5f * d, uy)
+        path.close()
+        pFill.color = Palette.accent
+        c.drawPath(path, pFill)
+        pLine.strokeWidth = 1.6f * d
+        c.drawPath(path, pLine)
     }
 
     /** Half-width of the headstock at height [y]: wide at the top with rounded corners, tapering into the neck at the nut. */
@@ -604,6 +730,8 @@ class TunerView(ctx: Context) : View(ctx) {
         if (micState != 0) {
             hint = when (micState) { 1 -> sMic; 2 -> sMicBlocked; else -> sMicError }
             hc = Palette.warm
+        } else if (ringing >= 0) {
+            hint = ringHint; hc = Palette.accent
         } else if (!s.hasReading) {
             val t = tuning
             if (engine.allTuned) {
@@ -721,11 +849,19 @@ class TunerView(ctx: Context) : View(ctx) {
             pText.color = if (auto) Palette.onAccent else Palette.text
             centerText(c, if (auto) sAuto else sManual, autoR.centerX() + m, autoR.centerY() + m)
         }
+        // Note: tap a string to hear it
+        if (!noteR.isEmpty) {
+            val fill = if (refTone) (if (pressed == T_NOTE) Palette.accentHi else Palette.accent)
+            else (if (pressed == T_NOTE) Palette.surfaceHi else Palette.surface)
+            m = chunky(c, noteR.left, noteR.top, noteR.right, noteR.bottom, chipH / 2f, fill, pressed == T_NOTE, 3f)
+            pText.color = if (refTone) Palette.onAccent else Palette.text
+            centerText(c, sNote, noteR.centerX() + m, noteR.centerY() + m)
+        }
     }
 
     private fun drawStrings(c: Canvas, s: TunerState) {
         val tuned = engine.tuned
-        val active = if (s.hasReading) s.target else if (!engine.auto) engine.manualIndex else -1
+        val active = if (ringing >= 0) ringing else if (s.hasReading) s.target else if (!engine.auto) engine.manualIndex else -1
         val goodNow = s.hasReading && s.inTune
         val h = height.toFloat()
 
@@ -757,16 +893,11 @@ class TunerView(ctx: Context) : View(ctx) {
         rr.set(cx - hwNut - d, nutY - 3.5f * d, cx + hwNut + d, nutY + 3.5f * d)
         pFill.color = Palette.nut
         c.drawRoundRect(rr, 3f * d, 3f * d, pFill)
-        pText.typeface = tfBlack
-        pText.textSize = 10f * sp
-        pText.letterSpacing = 0.30f
-        pText.textAlign = Paint.Align.CENTER
-        pText.color = Palette.withAlpha(Palette.woodEdge, 120)
-        centerText(c, "LITETUNER", cx, woodTop + 15f * d)
-        pText.letterSpacing = 0f
+        drawMark(c)
 
         // strings: post -> nut slot -> down the neck. The string being tuned glows and shivers with the sound.
-        val amp = if (s.live) min(3.4f * d, lvl * 5f * d) else 0f
+        val amp = if (ringing >= 0) 3.4f * d * (1f - (clock - ringAt).toFloat() / RING_MS).coerceIn(0f, 1f)
+        else if (s.live) min(3.4f * d, lvl * 5f * d) else 0f
         for (i in 0 until sn) {
             val hot = i == active
             val tw = (2.7f - 1.5f * i / max(1, sn - 1)) * d + (if (hot) 0.9f * d else 0f)
@@ -799,6 +930,8 @@ class TunerView(ctx: Context) : View(ctx) {
                 c.drawLine(slotX[i], nutY, bx, h, pLine)
             }
         }
+
+        pick.draw(c, pressed == T_PICK, animT)
 
         // tuning keys: a note button per string, with a metal rim
         for (i in 0 until sn) {
@@ -912,6 +1045,20 @@ class TunerView(ctx: Context) : View(ctx) {
             if (dx * dx + dy * dy <= lim * lim) return i
         }
         if (micState != 0 && y < chipTop) return T_MIC
+        if (!noteR.isEmpty && noteR.contains(x, y)) return T_NOTE
+        if (sn > 0 && pick.contains(x, y)) return T_PICK
+        if (sn > 0 && refTone && y >= woodTop) {
+            // the nearest string of the headstock / neck under the finger
+            var best = -1
+            var near = 16f * d
+            for (i in 0 until sn) {
+                if (y < ky[i]) continue
+                val sx = if (y <= nutY) kx[i] + (slotX[i] - kx[i]) * (y - ky[i]) / max(1f, nutY - ky[i])
+                else slotX[i] + (cx + (slotX[i] - cx) * NECK_FLARE - slotX[i]) * (y - nutY) / max(1f, height - nutY)
+                if (abs(x - sx) < near) { near = abs(x - sx); best = i }
+            }
+            if (best >= 0) return T_NECK + best
+        }
         return T_NONE
     }
 
@@ -953,6 +1100,9 @@ class TunerView(ctx: Context) : View(ctx) {
             t == T_A4 -> h.onPickA4()
             t == T_AUTO -> h.onToggleAuto()
             t == T_MIC -> h.onMicTap()
+            t == T_NOTE -> h.onToggleNote()
+            t == T_PICK -> h.onDonate()
+            t >= T_NECK -> h.onNeckString(t - T_NECK)
             t >= 0 -> h.onString(t)
         }
     }
@@ -972,5 +1122,10 @@ class TunerView(ctx: Context) : View(ctx) {
         private const val T_A4 = 103
         private const val T_AUTO = 104
         private const val T_MIC = 105
+        private const val T_NOTE = 106
+        private const val T_PICK = 107
+        /** Hit codes T_NECK + i: string i of the neck / headstock (only while the Note button is on). */
+        private const val T_NECK = 200
+        private const val RING_MS = 2600L
     }
 }

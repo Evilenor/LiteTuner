@@ -149,7 +149,8 @@ class MainActivity : Activity(), TunerView.Host {
         upd.stop()
         audioReady = false
         audio.stop()
-        ToneSynth.stop()
+        ToneSynth.cancel()
+        tv.stopRing()
         super.onPause()
     }
 
@@ -187,6 +188,7 @@ class MainActivity : Activity(), TunerView.Host {
         tv.solfege = prefs.solfege
         tv.split = prefs.split && inst.styleSelectable
         tv.auto = prefs.auto
+        tv.refTone = prefs.tapSound
     }
 
     private fun applyA4() {
@@ -369,14 +371,32 @@ class MainActivity : Activity(), TunerView.Host {
     override fun onString(index: Int) {
         val t = engine.tuning ?: return
         if (index !in t.notes.indices) return
-        if (prefs.auto) {
+        // Note on: a tap only sounds the string, so Auto keeps following what you play.
+        if (prefs.auto && !prefs.tapSound) {
             prefs.auto = false
             engine.auto = false
             tv.auto = false
         }
         engine.manualIndex = index
         syncSpot()
-        if (prefs.tapSound) playReference(Notes.freq(t.notes[index], prefs.a4.toFloat()))
+        if (prefs.tapSound) {
+            val hz = Notes.freq(t.notes[index], prefs.a4.toFloat())
+            playReference(hz)
+            tv.ring(index, hz, SystemClock.uptimeMillis())
+        }
+    }
+
+    override fun onNeckString(index: Int) = onString(index)
+
+    override fun onToggleNote() {
+        val on = !prefs.tapSound
+        prefs.tapSound = on
+        tv.refTone = on
+        if (!on) {
+            ToneSynth.cancel()
+            tv.stopRing()
+            muteUntil = 0L
+        }
     }
 
     // ------------------------------------------------------------------------------------------------------------

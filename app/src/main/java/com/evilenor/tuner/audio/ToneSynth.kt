@@ -20,9 +20,17 @@ object ToneSynth {
 
     @Volatile private var current: AudioTrack? = null
     @Volatile private var token = 0
+    @Volatile private var request = 0
+
+    /** Stops the sound and drops one that is still being synthesised. */
+    fun cancel() {
+        request++
+        stop()
+    }
 
     /** Plays a string of frequency [freq]. Returns the length of the sound in milliseconds. */
     fun pluck(freq: Float): Int {
+        val mine = ++request
         val secs = 2.6f
         val n = (SR * secs).toInt()
         val pcm = ShortArray(n)
@@ -59,7 +67,8 @@ object ToneSynth {
         }
         val g = if (peak > 0f) 0.85f / peak else 0f
         for (i in 0 until n) pcm[i] = (buf[i] * g * 32767f).toInt().coerceIn(-32768, 32767).toShort()
-        play(pcm, (secs * 1000).toInt())
+        // A newer tap (or stop) arrived while this one was being synthesised: drop it.
+        if (mine == request) play(pcm, (secs * 1000).toInt())
         return (secs * 1000).toInt()
     }
 

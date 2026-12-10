@@ -4,6 +4,9 @@
 
     <!-- tuner screen -->
     <string name="hint_play">Play a string</string>
+    <string name="chip_note">♪ Note</string>
+    <string name="pick_donate">DONATE</string>
+    <string name="hint_by_ear">Tune by ear · %1$s Hz</string>
     <string name="hint_play_any">Play any note</string>
     <string name="hint_tune_up">Tune up</string>
     <string name="hint_tune_down">Tune down</string>
