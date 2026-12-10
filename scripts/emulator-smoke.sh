@@ -65,6 +65,20 @@ demo 11-inline     --es demo_inst guitar --ei demo_split 0 --ei demo_theme 1 --e
 demo 12-chromatic  --es demo_inst chromatic --ei demo_theme 1 --ei demo_auto 1 --ei demo_midi 69 --ef demo_cents 14
 demo 13-light      $BASE --ei demo_theme 2 --ei demo_midi 45 --ef demo_cents -6
 demo 14-idle-dark  $BASE
+LIGHT="--es demo_inst guitar --ei demo_split 1 --ei demo_theme 2 --ei demo_auto 1"
+demo 20-light-idle $LIGHT
+# tap the low E peg (Note is on by default) and photograph the sounding string
+read -r W H <<<"$(adb shell wm size | tr -d '\r' | awk '{print $NF}' | tail -1 | tr 'x' ' ')"
+adb shell input tap $((W * 29 / 100)) $((H * 60 / 100)); sleep 0.5; shot 21-light-note
+sleep 3
+demo 22-light-flat      $LIGHT --ei demo_midi 40 --ef demo_cents -18
+demo 23-light-intune    $LIGHT --ei demo_midi 40 --ef demo_cents 0.4
+demo 24-light-bass      --es demo_inst bass --ei demo_split 1 --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 28 --ef demo_cents -9
+demo 25-light-ukulele   --es demo_inst ukulele --ei demo_split 1 --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 69 --ef demo_cents 6
+demo 26-light-chromatic --es demo_inst chromatic --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 69 --ef demo_cents 14
+adb shell am start -W -n "$PKG/.MainActivity" $LIGHT >/dev/null 2>&1; sleep 2
+launch .SettingsActivity >/dev/null; sleep 2; shot 27-light-settings
+adb shell am start -W -n "$PKG/.MainActivity" $BASE >/dev/null 2>&1
 # leave the app in its normal state for the steps below
 adb shell am force-stop $PKG; sleep 1
 adb shell am start -W -n "$PKG/.MainActivity" $BASE >/dev/null 2>&1; sleep 2
