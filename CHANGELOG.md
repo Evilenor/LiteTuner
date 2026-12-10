@@ -1,5 +1,14 @@
 # LiteTuner Changelog
 
+## 1.4.0 - 2026-12-10
+A new top of the screen, and the tuner now moves on to the next string by itself.
+
+- Fixed: after the first string came in tune the tuner could stay stuck on that green string and stop listening. The "string is in tune" signal was never cleared while the chime muted the microphone, so every frame restarted the 650 ms deaf period. It is now consumed once, and when the chime ends the string choice is free again, so the next string you pluck is followed within a fraction of a second, even while the finished string still rings.
+- New top: a sheet of graph paper on which a pencil draws your pitch as you play (a strip-chart recorder). The paper slides left, the pencil stays at the right: sharp is up, flat is down, the green band in the middle is in tune. Squares are 10 cents, a heavier line every 50. Each string you play is written on the paper with its name, and a green check is written where it came in tune. The big note sits under the sheet. The old arc dial is gone.
+- The sheet only moves while there is sound on it. When nothing is playing it is cleared and stops redrawing, so an idle tuner costs no battery.
+- Tests: a new end-to-end test plays strings one after another through the real engine, with the chime and with strings still ringing (216 plucks in 36 sessions, fails without the fix), and unit tests for the pitch trace behind the sheet.
+- Known limits: unchanged from 1.3.1. Accuracy with real instruments and real microphones is still verified on simulations and emulators only. A pluck much quieter than the strings still ringing may be followed late (about 1 in 100 in the simulation).
+
 ## 1.3.1 - 2026-12-10
 A small polish release for everyday tuning. The pitch detector is not touched.
 
