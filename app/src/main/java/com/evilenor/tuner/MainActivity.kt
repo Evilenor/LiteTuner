@@ -15,11 +15,9 @@ import android.provider.Settings
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
-import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.widget.LinearLayout
 import android.widget.TextView
 import com.evilenor.tuner.audio.PitchResult
 import com.evilenor.tuner.audio.ToneSynth
@@ -37,9 +35,6 @@ class MainActivity : Activity(), TunerView.Host {
 
     private lateinit var prefs: Prefs
     private lateinit var tv: TunerView
-    private lateinit var bar: LinearLayout
-    private lateinit var barText: TextView
-    private lateinit var barBtn: TextView
     private lateinit var upd: UpdateController
     private lateinit var audio: TunerAudio
     private val engine = TunerEngine()
@@ -59,6 +54,12 @@ class MainActivity : Activity(), TunerView.Host {
     private var micBlocked = false
     private var demoMidi = -1
     private var demoCents = 0f
+    private var demoUpdate = 0
+    /** Debug demo: seconds the faked string takes to be tuned from [demoCents] to pure (0 = it stays where it is). */
+    private var demoSweep = 0f
+    private var demoT0 = 0L
+    /** The very first launch: the signature is written slowly, and again once the microphone question is answered. */
+    private var firstRun = false
 
     private val frameCb = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -82,18 +83,21 @@ class MainActivity : Activity(), TunerView.Host {
         tv.host = this
         val root = FrameLayout(this)
         root.addView(tv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        buildUpdateBar(root)
         setContentView(root)
         Ui.insets(root) { _, top, _, bottom ->
             insetBottom = bottom
             tv.setInsets(top, bottom)
-            (bar.layoutParams as FrameLayout.LayoutParams).bottomMargin = bottom + Ui.dp(this, 14f)
-            bar.requestLayout()
         }
 
         upd = UpdateController(this) { renderUpdate() }
         upd.restore()
         applyTuning()
+        if (demoUpdate > 0) renderUpdate()
+        if (!prefs.sp.getBoolean("intro_done", false)) {
+            prefs.sp.edit().putBoolean("intro_done", true).apply()
+            firstRun = true
+            tv.sign(true)
+        }
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -113,6 +117,8 @@ class MainActivity : Activity(), TunerView.Host {
         if (i.hasExtra("demo_auto")) prefs.auto = i.getIntExtra("demo_auto", 1) == 1
         demoMidi = i.getIntExtra("demo_midi", -1)
         demoCents = i.getFloatExtra("demo_cents", 0f)
+        demoUpdate = i.getIntExtra("demo_update", 0)
+        demoSweep = i.getFloatExtra("demo_sweep", 0f)
     }
 
     override fun onResume() {
@@ -223,7 +229,15 @@ class MainActivity : Activity(), TunerView.Host {
     private fun pump(now: Long) {
         val s = engine.s
         if (demoMidi >= 0) {
-            val f = (Notes.freq(demoMidi, prefs.a4.toFloat()) * Math.pow(2.0, demoCents / 1200.0)).toFloat()
+            var cents = demoCents
+            if (demoSweep > 0f) {
+                // a string being tuned: it climbs from where it started to pure, wobbling a little like a turning peg
+                if (demoT0 == 0L) demoT0 = now
+                val t = (now - demoT0) / 1000f
+                val k = (t / demoSweep).coerceIn(0f, 1f)
+                cents = demoCents * (1f - k) * (1f - k) + 1.4f * Math.sin(t * 5.3).toFloat() * (1f - k)
+            }
+            val f = (Notes.freq(demoMidi, prefs.a4.toFloat()) * Math.pow(2.0, cents / 1200.0)).toFloat()
             engine.update(PitchResult(f, 0.95f, 0.06f), now)
         } else if (audio.isRunning) {
             if (now < muteUntil) {
@@ -296,6 +310,7 @@ class MainActivity : Activity(), TunerView.Host {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQ_MIC) return
+        if (firstRun) { firstRun = false; tv.sign(true) }   // the system dialog covered the welcome: play it now
         if (hasMic()) {
             micBlocked = false
             if (active) startAudio()
@@ -443,73 +458,81 @@ class MainActivity : Activity(), TunerView.Host {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // update banner
+    // updates: a badge on the tuner, and a sheet with the release notes and one button
     // ------------------------------------------------------------------------------------------------------------
 
-    private fun buildUpdateBar(root: FrameLayout) {
-        bar = LinearLayout(this)
-        bar.orientation = LinearLayout.HORIZONTAL
-        bar.gravity = Gravity.CENTER_VERTICAL
-        bar.background = Ui.rounded(Palette.surfaceHi, Ui.dp(this, 24f).toFloat(), Palette.accent, Ui.dp(this, 1f))
-        bar.setPadding(Ui.dp(this, 18f), Ui.dp(this, 8f), Ui.dp(this, 8f), Ui.dp(this, 8f))
-        barText = Ui.label(this, "", 14f, Palette.text, true)
-        barBtn = Ui.label(this, "", 14f, Palette.onAccent, true)
-        barBtn.gravity = Gravity.CENTER
-        barBtn.minHeight = Ui.dp(this, 40f)
-        barBtn.setPadding(Ui.dp(this, 18f), 0, Ui.dp(this, 18f), 0)
-        barBtn.background = Ui.tap(this, Palette.accent, 20f)
-        bar.addView(barText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(barBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        bar.visibility = View.GONE
-        val lp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-        lp.leftMargin = Ui.dp(this, 16f)
-        lp.rightMargin = Ui.dp(this, 16f)
-        lp.bottomMargin = Ui.dp(this, 14f)
-        root.addView(bar, lp)
-        barBtn.setOnClickListener { upd.primary() }
-        barText.setOnClickListener { whatsNew() }
-    }
+    private var updStatus: TextView? = null
+    private var updButton: TextView? = null
 
     private fun renderUpdate() {
-        val i = upd.info
-        val v = i?.version ?: ""
-        when (upd.phase) {
-            UpdateController.Phase.NONE -> {
-                bar.visibility = View.GONE
-                tv.bottomReserve = 0
-                return
-            }
-            UpdateController.Phase.AVAILABLE -> {
-                barText.text = getString(R.string.update_available, v)
-                barBtn.text = getString(R.string.update)
-            }
-            UpdateController.Phase.DOWNLOADING -> {
-                barText.text = getString(R.string.update_downloading, upd.percent)
-                barBtn.text = getString(R.string.update_cancel)
-            }
-            UpdateController.Phase.READY -> {
-                barText.text = getString(R.string.update_ready, v)
-                barBtn.text = getString(R.string.update_install)
-            }
-            UpdateController.Phase.FAILED -> {
-                barText.text = getString(R.string.update_failed)
-                barBtn.text = getString(R.string.update)
-            }
+        val state = if (demoUpdate > 0) demoUpdate else when (upd.phase) {
+            UpdateController.Phase.NONE -> TunerView.UPD_NONE
+            UpdateController.Phase.AVAILABLE -> TunerView.UPD_AVAILABLE
+            UpdateController.Phase.DOWNLOADING -> TunerView.UPD_LOADING
+            UpdateController.Phase.READY -> TunerView.UPD_READY
+            UpdateController.Phase.FAILED -> TunerView.UPD_FAILED
         }
-        barBtn.isEnabled = !upd.cancelling
-        if (bar.visibility != View.VISIBLE) {
-            bar.visibility = View.VISIBLE
-            tv.bottomReserve = Ui.dp(this, 68f)
-        }
+        tv.setUpdate(state, upd.percent)
+        renderUpdateSheet()
     }
 
-    private fun whatsNew() {
-        val i = upd.info ?: return
-        if (i.notes.isEmpty()) return
+    private fun renderUpdateSheet() {
+        val status = updStatus ?: return
+        val button = updButton ?: return
+        val v = upd.info?.version ?: if (demoUpdate > 0) "9.9.9" else ""
+        when (upd.phase) {
+            UpdateController.Phase.DOWNLOADING -> {
+                status.text = getString(R.string.update_downloading, upd.percent)
+                button.text = getString(R.string.update_cancel)
+            }
+            UpdateController.Phase.READY -> {
+                status.text = getString(R.string.update_ready, v)
+                button.text = getString(R.string.update_install)
+            }
+            UpdateController.Phase.FAILED -> {
+                status.text = getString(R.string.update_failed)
+                button.text = getString(R.string.update)
+            }
+            else -> {
+                status.text = getString(R.string.update_available, v)
+                button.text = getString(R.string.update)
+            }
+        }
+        button.isEnabled = !upd.cancelling
+    }
+
+    override fun onUpdate() {
+        // Debug demo (CI screenshots): the badge was faked, so the sheet shows made-up notes
+        val demo = demoUpdate > 0 && upd.info == null
+        val i = upd.info
+        if (i == null && !demo) return
+        val version = i?.version ?: "9.9.9"
+        val sh = Sheet(this, insetBottom)
+        sh.title(getString(R.string.whats_new, version))
         // Release notes are Markdown; show them as plain, lightly cleaned text.
-        val text = i.notes.replace(Regex("(?m)^#+\\s*"), "").replace("**", "").replace("`", "")
-            .replace(Regex("\\[([^\\]]+)\\]\\(([^)]+)\\)"), "$1")
-        Sheet.message(this, insetBottom, getString(R.string.whats_new, i.version), text, getString(R.string.ok))
+        val raw = i?.notes ?: "## Demo\n- A pencil that signs the tuner\n- Strings you can strum\n- A badge when a new version is out"
+        val notes = raw.replace(Regex("(?m)^#+\\s*"), "").replace("**", "").replace("`", "")
+            .replace(Regex("\\[([^\\]]+)\\]\\(([^)]+)\\)"), "$1").trim()
+        if (notes.isNotEmpty()) {
+            val scroll = MaxHeightScroll(this, (resources.displayMetrics.heightPixels * 0.45f).toInt())
+            val body = Ui.label(this, notes, 15f, Palette.textDim)
+            body.setLineSpacing(0f, 1.15f)
+            scroll.addView(body)
+            sh.add(scroll)
+        }
+        val status = Ui.label(this, "", 14f, Palette.text, true)
+        status.gravity = Gravity.CENTER
+        sh.add(status, 14f)
+        val button = Ui.label(this, "", 16f, Palette.onAccent, true)
+        button.gravity = Gravity.CENTER
+        button.minHeight = Ui.dp(this, 52f)
+        button.background = Ui.tap(this, Palette.accent, 26f)
+        button.setOnClickListener { upd.primary() }
+        sh.add(button, 10f)
+        updStatus = status
+        updButton = button
+        renderUpdateSheet()
+        sh.show()
     }
 
     companion object {

@@ -7,3 +7,13 @@ The LiteTuner name and logo are trademarks of Evilenor.
 
 Official releases: https://github.com/Evilenor/LiteTuner/releases
 Support / donations: https://the-evilenor.vercel.app/support
+
+Third-party material
+--------------------
+The pencil's signature on the tuner sheet ("Made with a heart by The Evilenor") is traced from the "Script Simplex"
+face of the Hershey vector fonts. It was converted offline into a list of points (scripts/signature_gen.py, which
+produces SignatureData.kt); no font file is bundled in the app.
+
+The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U. S. National Bureau of
+Standards. The format of the font data in the distribution used here was originally created by James Hurt,
+Cognition, Inc., 900 Technology Park Drive, Billerica, MA 01821, USA.

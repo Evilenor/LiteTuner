@@ -12,16 +12,30 @@ PKG=com.evilenor.tuner
 mkdir -p "$OUT"
 fail=0
 
+# A wedged emulator must not hang the job for half an hour (API 35 once did): every adb call gives up after two minutes
+# (ADB_T=seconds overrides that for one call, e.g. the long monkey run).
+ADB="$(command -v adb)"
+adb() { timeout "${ADB_T:-120}" "$ADB" "$@"; }
+alive() { [ "$(ADB_T=15 adb get-state 2>/dev/null | tr -d '\r')" = "device" ]; }
+lost() { # the emulator itself vanished (the app is not to blame): say so loudly and stop, keeping what we have
+  echo "::warning::emulator API $API lost its adb connection ($1); the rest of this run was skipped"
+  echo "emulator lost: $1" > "$OUT/api${API}-DEVICE-LOST.txt"
+  ADB_T=20 adb logcat -d > "$OUT/api${API}-logcat.txt" 2>/dev/null || true
+  exit 0
+}
+revive() { alive || { adb reconnect >/dev/null 2>&1; sleep 5; alive || lost "$1"; }; }
+
 shot() { adb exec-out screencap -p > "$OUT/api${API}-$1.png" || true; }
 installed() { adb shell pm list packages 2>/dev/null | tr -d '\r' | grep -q "^package:$PKG$"; }
 foreground() { adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -iE "mResumedActivity|ResumedActivity|mFocusedActivity" | grep -q "$PKG"; }
 launch() { adb shell am start -W -n "$PKG/$1" 2>&1 | tr -d '\r'; }
 need_fg() { # $1 = label
   for _ in 1 2 3 4 5 6; do foreground && return 0; sleep 1; done
+  revive "foreground check ($1)"
   echo "FAIL: $PKG is not in the foreground ($1)"; fail=1; return 1
 }
 
-adb wait-for-device
+adb wait-for-device || lost "wait-for-device at start"
 adb shell input keyevent 82 || true   # dismiss keyguard
 adb logcat -c
 
@@ -39,7 +53,7 @@ shot 1-tuner
 echo "== settings screen =="
 adb root >/dev/null 2>&1 || true
 sleep 2
-adb wait-for-device
+adb wait-for-device || revive "after adb root"
 out="$(launch .SettingsActivity)"; echo "$out"
 if echo "$out" | grep -qiE "error|exception|denial"; then
   echo "WARN: could not open SettingsActivity directly"
@@ -48,11 +62,12 @@ else
 fi
 
 echo "== demo states (debug build fakes the microphone, so every tuner state can be photographed) =="
-demo() { # $1 = shot name, rest = intent extras
+demo() { # $1 = shot name, rest = intent extras; DEMO_WAIT = seconds to wait before the photo (default 4)
   local name="$1"; shift
+  revive "before demo $name"
   adb shell am force-stop $PKG; sleep 1
   adb shell am start -W -n "$PKG/.MainActivity" "$@" >/dev/null 2>&1
-  sleep 4
+  sleep "${DEMO_WAIT:-4}"
   need_fg "demo $name"; shot "$name"
 }
 BASE="--es demo_inst guitar --ei demo_split 1 --ei demo_theme 1 --ei demo_auto 1"
@@ -79,6 +94,22 @@ demo 26-light-chromatic --es demo_inst chromatic --ei demo_theme 2 --ei demo_aut
 # single-row headstocks (guitar with the 6-in-line layout, violin) carry the maker's mark and the donate pick too
 demo 28-light-inline    --es demo_inst guitar --ei demo_split 0 --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 52 --ef demo_cents -12
 demo 29-light-violin    --es demo_inst violin --ei demo_theme 2 --ei demo_auto 1 --ei demo_midi 76 --ef demo_cents 8
+# the pencil at work: a faked low E is tuned from 34 cents flat to pure over 8 seconds, so the sheet shows a long line
+SWEEP="--ei demo_midi 40 --ef demo_cents -34 --ef demo_sweep 8"
+DEMO_WAIT=4.5 demo 30-light-tuning $LIGHT $SWEEP
+DEMO_WAIT=4.5 demo 31-dark-tuning  $BASE $SWEEP
+DEMO_WAIT=10  demo 32-light-tuned  $LIGHT $SWEEP
+DEMO_WAIT=10  demo 33-dark-tuned   $BASE $SWEEP
+# when nothing is playing the pencil signs the sheet: halfway through, and finished
+DEMO_WAIT=2.5 demo 34-light-writing $LIGHT
+DEMO_WAIT=8   demo 35-light-signed  $LIGHT
+DEMO_WAIT=8   demo 36-dark-signed   $BASE
+# a new version: the badge in the top bar, and the sheet it opens (the badge sits left of the heart)
+DEMO_WAIT=8 demo 37-light-update $LIGHT --ei demo_update 1
+adb shell input tap $((W * 79 / 100)) $((H * 65 / 1000)); sleep 2; shot 38-light-update-sheet
+# a strum: the finger slides across the neck and every string it crosses rings (Note is on by default)
+DEMO_WAIT=3 demo 39-light-strum $LIGHT $SWEEP
+adb shell input swipe $((W * 28 / 100)) $((H * 90 / 100)) $((W * 72 / 100)) $((H * 90 / 100)) 300; sleep 0.3; shot 40-light-strum-sounding
 # fresh start so the headstock setting is 3 + 3 again (the two single-row shots above left it in-line)
 adb shell am force-stop $PKG; sleep 1
 adb shell am start -W -n "$PKG/.MainActivity" $LIGHT >/dev/null 2>&1; sleep 2
@@ -105,7 +136,7 @@ done
 need_fg "after taps"; shot 3-after-taps
 
 echo "== monkey stress =="
-adb shell monkey -p $PKG --throttle 120 --ignore-security-exceptions --pct-syskeys 0 --pct-appswitch 0 -s 42 600 > "$OUT/api${API}-monkey.txt" 2>&1 || true
+ADB_T=300 adb shell monkey -p $PKG --throttle 120 --ignore-security-exceptions --pct-syskeys 0 --pct-appswitch 0 -s 42 600 > "$OUT/api${API}-monkey.txt" 2>&1 || true
 launch .MainActivity >/dev/null; sleep 2
 need_fg "after monkey"; shot 4-after-monkey
 

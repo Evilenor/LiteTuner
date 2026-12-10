@@ -43,6 +43,8 @@ class TunerView(ctx: Context) : View(ctx) {
         fun onNeckString(index: Int)
         fun onToggleNote()
         fun onMicTap()
+        /** The update badge in the top bar was tapped. */
+        fun onUpdate()
     }
 
     var host: Host? = null
@@ -69,8 +71,6 @@ class TunerView(ctx: Context) : View(ctx) {
     /** 0 ok, 1 microphone permission needed, 2 permission blocked, 3 microphone unavailable. */
     var micState = 0
         set(v) { field = v; invalidate() }
-    var bottomReserve = 0
-        set(v) { field = v; dirty() }
 
     private var insetTop = 0
     private var insetBottom = 0
@@ -128,6 +128,47 @@ class TunerView(ctx: Context) : View(ctx) {
     fun stopRing() {
         java.util.Arrays.fill(ringTs, 0L)
         if (ringing >= 0) { ringing = -1; invalidate() }
+    }
+
+    // ---- the update badge in the top bar ----
+    private val updateR = RectF()
+    private var updState = UPD_NONE
+    private var updPercent = 0
+
+    /** Shows the update badge in [state] (one of the UPD_ codes; [UPD_NONE] hides it). */
+    fun setUpdate(state: Int, percent: Int) {
+        if ((state == UPD_NONE) != (updState == UPD_NONE)) layoutDirty = true
+        updState = state
+        updPercent = percent.coerceIn(0, 100)
+        invalidate()
+    }
+
+    // ---- the signature and the first-run welcome ----
+    private var introPending = false
+    private var introAt = 0L
+    private var introNext = 0
+    private var wasSigning = false
+
+    /** The pencil signs the sheet again; on the first run it takes its time and the strings shiver one by one. */
+    fun sign(firstRun: Boolean) {
+        sheet.replay(firstRun)
+        introPending = firstRun
+        invalidate()
+    }
+
+    /** The silent welcome strum. Returns true while any of its strings may still be moving. */
+    private fun intro(nowMs: Long, interrupted: Boolean): Boolean {
+        if (introPending) { introPending = false; introAt = nowMs; introNext = 0 }
+        if (introAt == 0L) return false
+        val t = nowMs - introAt
+        if (interrupted || t > INTRO_DELAY_MS + sn * INTRO_STEP_MS + RING_MS) {
+            introAt = 0L
+            if (ringing < 0) java.util.Arrays.fill(ringTs, 0L)
+            dirtyFrame = true
+            return false
+        }
+        while (introNext < sn && t >= INTRO_DELAY_MS + introNext * INTRO_STEP_MS) ringTs[introNext++] = nowMs
+        return introNext > 0
     }
 
     // ---- paints (created once) ----
@@ -273,8 +314,14 @@ class TunerView(ctx: Context) : View(ctx) {
         if (pulse <= 1f) pulse += dt / 750f
         if (pulse > 1f && pulse < 2f) pulse = 2f
         if (ringing >= 0 && nowMs - ringAt >= RING_MS) { ringing = -1; dirtyFrame = true }
+        // while the sheet is empty the pencil signs it; one frame more after it stops, to draw the finished state
+        sheet.advance(dt / 1000f, !s.hasReading && !sheetMoving)
+        val signing = sheet.signing || wasSigning
+        wasSigning = sheet.signing
+        val welcoming = intro(nowMs, s.hasReading || ringing >= 0)
         val moving = abs(target - needle) > 0.02f || abs(gm - goodMix) > 0.01f || abs(ra - readAlpha) > 0.01f ||
-            pulse <= 1f || lvl > 0.012f || s.live || sheetMoving || ringing >= 0 || pick.beating(animT)
+            pulse <= 1f || lvl > 0.012f || s.live || sheetMoving || ringing >= 0 || pick.beating(animT) ||
+            signing || welcoming
         if (moving || dirtyFrame) {
             dirtyFrame = false
             invalidate()
@@ -301,14 +348,25 @@ class TunerView(ctx: Context) : View(ctx) {
         // top bar
         gearR.set(12 * d, top + 6 * d, 56 * d, top + 50 * d)
         heartR.set(w - 56 * d, top + 6 * d, w - 12 * d, top + 50 * d)
-        val pw = min(w - 2f * 66f * d, 300f * d)
-        pillR.set(cx - pw / 2f, top + 8 * d, cx + pw / 2f, top + 48 * d)
-        pText.typeface = tfMed
-        pText.textSize = 14.5f * sp
+        val pw: Float
+        if (updState == UPD_NONE) {
+            updateR.setEmpty()
+            pw = min(w - 2f * 66f * d, 300f * d)
+            pillR.set(cx - pw / 2f, top + 8 * d, cx + pw / 2f, top + 48 * d)
+        } else {
+            // the update badge sits left of the heart and the pill takes what is left between it and the gear
+            updateR.set(heartR.left - 48 * d, top + 6 * d, heartR.left - 4 * d, top + 50 * d)
+            val left = gearR.right + 8 * d
+            pw = min(updateR.left - 8 * d - left, 300f * d)
+            val mid = (left + updateR.left - 8 * d) / 2f
+            pillR.set(mid - pw / 2f, top + 8 * d, mid + pw / 2f, top + 48 * d)
+        }
+        pText.typeface = tfBlack
+        pText.textSize = 14f * sp
         pillLabel = TextUtils.ellipsize(tuningLabel, android.text.TextPaint(pText), pw - 52f * d, TextUtils.TruncateAt.END).toString()
 
         // top: a drafting sheet where a pencil draws the pitch, and under it the big note
-        val avail = h - top - insetBottom - bottomReserve - 78f * d
+        val avail = h - top - insetBottom - 78f * d
         val hsMin = max(0.40f * avail, 200f * d)
         meterR = min(min(w * 0.40f, 158f * d), (avail - hsMin - 192f * d) / 1.33f).coerceAtLeast(84f * d)
         val gaugeTop = top + 66f * d
@@ -321,7 +379,7 @@ class TunerView(ctx: Context) : View(ctx) {
         chipTop = hintY + 20f * d
         chipH = 34f * d
         hsTop = chipTop + chipH + 14f * d
-        hsBottom = max(h - insetBottom - bottomReserve - 18f * d, hsTop + 120f * d)
+        hsBottom = max(h - insetBottom - 18f * d, hsTop + 120f * d)
 
         // chips
         pText.typeface = tfMed
@@ -710,6 +768,7 @@ class TunerView(ctx: Context) : View(ctx) {
         c.drawPath(heart, pFill)
         c.restore()
 
+        if (!updateR.isEmpty) drawUpdateBadge(c)
         // instrument + tuning pill
         m = chunky(c, pillR.left, pillR.top, pillR.right, pillR.bottom, 20f * d,
             if (pressed == T_PILL) Palette.surfaceHi else Palette.surface, pressed == T_PILL, 3f)
@@ -724,6 +783,37 @@ class TunerView(ctx: Context) : View(ctx) {
         pLine.color = Palette.accent
         c.drawLine(chx - 4.5f * d, chy - 2f * d, chx, chy + 2.5f * d, pLine)
         c.drawLine(chx, chy + 2.5f * d, chx + 4.5f * d, chy - 2f * d, pLine)
+    }
+
+    /** A new version: a round button with a download arrow, a progress ring while it loads, a tick when ready. */
+    private fun drawUpdateBadge(c: Canvas) {
+        val x = updateR.centerX(); val y = updateR.centerY()
+        val fill = when (updState) {
+            UPD_READY -> Palette.good
+            UPD_FAILED -> Palette.warm
+            UPD_LOADING -> if (pressed == T_UPDATE) Palette.surfaceHi else Palette.surface
+            else -> Palette.accent
+        }
+        val m = chunky(c, x - 20f * d, y - 20f * d, x + 20f * d, y + 20f * d, 20f * d, fill, pressed == T_UPDATE, 3f)
+        val ox = x + m; val oy = y + m
+        val ink = if (updState == UPD_LOADING) Palette.accent else if (updState == UPD_READY) 0xFF08281C.toInt() else Palette.onAccent
+        pLine.color = ink
+        pLine.strokeWidth = 2.4f * d
+        if (updState == UPD_READY) {
+            c.drawLine(ox - 7f * d, oy, ox - 2f * d, oy + 5f * d, pLine)
+            c.drawLine(ox - 2f * d, oy + 5f * d, ox + 7f * d, oy - 5f * d, pLine)
+            return
+        }
+        // arrow into a tray
+        c.drawLine(ox, oy - 8f * d, ox, oy + 2f * d, pLine)
+        c.drawLine(ox - 4.5f * d, oy - 2.5f * d, ox, oy + 2f * d, pLine)
+        c.drawLine(ox + 4.5f * d, oy - 2.5f * d, ox, oy + 2f * d, pLine)
+        c.drawLine(ox - 6.5f * d, oy + 7.5f * d, ox + 6.5f * d, oy + 7.5f * d, pLine)
+        if (updState == UPD_LOADING) {
+            rr.set(ox - 16f * d, oy - 16f * d, ox + 16f * d, oy + 16f * d)
+            pLine.strokeWidth = 3f * d
+            c.drawArc(rr, -90f, max(8f, updPercent * 3.6f), false, pLine)
+        }
     }
 
     private fun drawMeter(c: Canvas, s: TunerState) {
@@ -984,9 +1074,9 @@ class TunerView(ctx: Context) : View(ctx) {
             val hot = i == active
             // a string that was just plucked shivers and fades on its own clock, so a strum leaves several moving
             val rt = ringTs[i]
-            val amp = if (ringing >= 0) {
-                if (rt > 0L) 3.4f * d * (1f - (clock - rt).toFloat() / RING_MS).coerceIn(0f, 1f) else 0f
-            } else if (hot) liveAmp else 0f
+            val amp = if (rt > 0L && clock - rt < RING_MS) {
+                3.4f * d * (1f - (clock - rt).toFloat() / RING_MS).coerceIn(0f, 1f)
+            } else if (ringing < 0 && hot) liveAmp else 0f
             val tw = (2.7f - 1.5f * i / max(1, sn - 1)) * d + (if (hot) 0.9f * d else 0f)
             val col = when {
                 hot -> Palette.mix(Palette.accent, Palette.good, if (goodNow) 1f else 0f)
@@ -1123,6 +1213,7 @@ class TunerView(ctx: Context) : View(ctx) {
         if (gearR.contains(x, y)) return T_GEAR
         if (heartR.contains(x, y)) return T_HEART
         if (pillR.contains(x, y)) return T_PILL
+        if (!updateR.isEmpty && updateR.contains(x, y)) return T_UPDATE
         if (a4R.contains(x, y)) return T_A4
         if (!autoR.isEmpty && autoR.contains(x, y)) return T_AUTO
         val lim = kr * 1.3f
@@ -1132,6 +1223,7 @@ class TunerView(ctx: Context) : View(ctx) {
             if (dx * dx + dy * dy <= lim * lim) return i
         }
         if (micState != 0 && y < chipTop) return T_MIC
+        if (sheet.rect.contains(x, y)) return T_SHEET
         if (!noteR.isEmpty && noteR.contains(x, y)) return T_NOTE
         if (sn > 0 && pick.contains(x, y)) return T_PICK
         val nk = neckAt(x, y)
@@ -1219,6 +1311,8 @@ class TunerView(ctx: Context) : View(ctx) {
             t == T_MIC -> h.onMicTap()
             t == T_NOTE -> h.onToggleNote()
             t == T_PICK -> h.onDonate()
+            t == T_UPDATE -> h.onUpdate()
+            t == T_SHEET -> { if (!engine.s.hasReading) sign(false) }
             t >= T_NECK -> h.onNeckString(t - T_NECK)
             t >= 0 -> h.onString(t)
         }
@@ -1241,6 +1335,16 @@ class TunerView(ctx: Context) : View(ctx) {
         private const val T_MIC = 105
         private const val T_NOTE = 106
         private const val T_PICK = 107
+        private const val T_UPDATE = 108
+        private const val T_SHEET = 109
+        /** States of the update badge, see [setUpdate]. */
+        const val UPD_NONE = 0
+        const val UPD_AVAILABLE = 1
+        const val UPD_LOADING = 2
+        const val UPD_READY = 3
+        const val UPD_FAILED = 4
+        private const val INTRO_DELAY_MS = 500L
+        private const val INTRO_STEP_MS = 190L
         /** Hit codes T_NECK + i: string i of the neck / headstock (only while the Note button is on). */
         private const val T_NECK = 200
         private const val RING_MS = 2600L

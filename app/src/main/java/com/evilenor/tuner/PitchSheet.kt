@@ -8,14 +8,21 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The top of the tuner: a sheet of graph paper on which a pencil draws the pitch as it happens, like the pen of a
  * strip-chart recorder. The paper slides to the left, the pencil stays at the right: sharp is up, flat is down, the
  * green band in the middle is "in tune". Squares of ten cents, a heavier line every five.
+ *
+ * While nothing is playing the pencil signs the sheet instead: "Made with (heart) by The Evilenor", written in one
+ * unbroken line (see [Signature]). The first time the app is opened it is written more slowly. Once it is finished
+ * nothing moves any more, so an idle tuner still redraws nothing.
  *
  * Nothing is allocated while drawing: every path, paint and array is created once, the gradient at layout time.
  */
@@ -35,6 +42,64 @@ class PitchSheet(private val trace: PitchTrace, private val face: Typeface) {
     private val rr = RectF()
     private val fm = Paint.FontMetrics()
     private var traceShader: Shader? = null
+
+    // ---- the signature, written by the pencil while nothing is playing ----
+    private val sig = Signature()
+    private val sigPath = Path()
+    private val heartPath = Path()
+    private val sigTip = FloatArray(2)
+    private var sigDrawn = 0            // samples of the line already in sigPath
+    private var sigX0 = 0f              // where the signature sits on the sheet, and how big a font unit is
+    private var sigY0 = 0f
+    private var sigScale = 1f
+    private var sigCost = 0f            // how far the pencil has written, in Signature cost units
+    private var sigDelay = 0.45f        // seconds to wait before the pencil starts
+    private var sigDuration = SIG_SECONDS
+    private var sigAlpha = 0f           // how visible the signature is (fades out when a string is played)
+    private var sigAim = 0f
+    private var penK = 1f               // 0 = the pencil is writing, 1 = it is at its place, following the pitch
+    private var penAim = 1f
+    private var sigWriting = false
+    private var used = false            // the sheet was busy since the signature was last written
+
+    /** True while the signature is being written or is fading in or out (the sheet must keep redrawing). */
+    val signing: Boolean get() = sigWriting || sigAlpha != sigAim || penK != penAim
+
+    /** The pencil writes the signature again from the start; [slow] is the first-run version. */
+    fun replay(slow: Boolean = false, delay: Float = 0.3f) {
+        sigCost = 0f
+        sigDelay = delay
+        sigDuration = if (slow) SIG_SECONDS_FIRST else SIG_SECONDS
+        sigDrawn = 0
+        sigPath.rewind()
+        used = false
+        sigWriting = true
+    }
+
+    /** True while the sheet shows the finished signature and nothing is moving. */
+    val signed: Boolean get() = sigCost >= sig.total && !signing && sigAlpha > 0.99f
+
+    /**
+     * Moves the signature on by [dt] seconds. [idle] = nothing is on the sheet (no pitch, no line running off the
+     * left edge), which is when the pencil writes; any sound makes it fade away and the pencil return to the pitch.
+     * When the sheet falls quiet again after being used, the pencil signs it afresh.
+     */
+    fun advance(dt: Float, idle: Boolean) {
+        if (!idle) used = true
+        else if (used) replay(false, AFTER_USE_S)   // a breath between two plucks must not make the pencil wander off
+        sigAim = if (idle) 1f else 0f
+        sigAlpha += (sigAim - sigAlpha) * (1f - exp(-dt * (if (idle) 6f else 14f)))
+        if (abs(sigAlpha - sigAim) < 0.004f) sigAlpha = sigAim
+        if (idle && sigCost < sig.total) {
+            if (sigDelay > 0f) sigDelay -= dt
+            else sigCost = min(sig.total, sigCost + dt * sig.total / sigDuration)
+        }
+        sigWriting = idle && sigCost < sig.total && sigDelay <= 0f
+        penAim = if (sigWriting) 0f else 1f
+        // out to the signature and home again gently, but at once when a string sounds
+        penK += (penAim - penK) * (1f - exp(-dt * (if (sigWriting || !idle) 14f else 4f)))
+        if (abs(penK - penAim) < 0.004f) penK = penAim
+    }
 
     private val hMinor = FloatArray(160)
     private val hMajor = FloatArray(40)
@@ -69,6 +134,23 @@ class PitchSheet(private val trace: PitchTrace, private val face: Typeface) {
         gridDt = cell / pxPerSec                            // square cells
         clip.rewind()
         clip.addRoundRect(rect, radius, radius, Path.Direction.CW)
+
+        // the signature: as big as the sheet allows, clear of the sharp and flat marks on the left
+        val sl = l + 46f * d
+        val sr = r - 20f * d
+        val sh = (b - t) - 30f * d
+        sigScale = min((sr - sl) / sig.width, sh / sig.height)
+        sigX0 = sl + ((sr - sl) - sig.width * sigScale) / 2f
+        sigY0 = t + ((b - t) - sig.height * sigScale) / 2f + 3f * d
+        sigDrawn = 0
+        sigPath.rewind()
+        heartPath.rewind()
+        for (i in sig.heartFrom..sig.heartTo) {
+            val hx = sigX0 + sig.xs[i] * sigScale
+            val hy = sigY0 + sig.ys[i] * sigScale
+            if (i == sig.heartFrom) heartPath.moveTo(hx, hy) else heartPath.lineTo(hx, hy)
+        }
+        heartPath.close()
 
         hMinorN = 0; hMajorN = 0
         var k = 0
@@ -157,6 +239,7 @@ class PitchSheet(private val trace: PitchTrace, private val face: Typeface) {
         pText.typeface = face
         pText.textSize = 11.5f * d
         val ty = centerY()
+        if (sigAlpha > 0.003f) drawSignature(c)
         for (i in 0 until trace.eventCount) {
             val e = trace.eventAt(i)
             val x = penX - (tp - trace.eventT[e]) * pxPerSec
@@ -226,7 +309,7 @@ class PitchSheet(private val trace: PitchTrace, private val face: Typeface) {
         pText.color = Palette.mix(Palette.textDim, dev, flatLit)
         c.drawText("\u266D", l + 18f * d, b - 22f * d + my, pText)
 
-        drawPencil(c, midY - frac.coerceIn(-1f, 1f) * halfY, goodMix, ra)
+        drawPencil(c, penPosX(), penPosY(frac), goodMix, max(ra, 1f - penK))
         c.restore()
 
         pStroke.shader = null
@@ -235,11 +318,60 @@ class PitchSheet(private val trace: PitchTrace, private val face: Typeface) {
         c.drawRoundRect(rect, radius, radius, pStroke)
     }
 
-    private fun drawPencil(c: Canvas, tipY: Float, goodMix: Float, ra: Float) {
+    /** The signature as far as the pencil has written it, with the heart filled in once the pencil has passed it. */
+    private fun drawSignature(c: Canvas) {
+        val cnt = sig.countAt(sigCost)
+        while (sigDrawn < cnt) {
+            val x = sigX0 + sig.xs[sigDrawn] * sigScale
+            val y = sigY0 + sig.ys[sigDrawn] * sigScale
+            if (sigDrawn == 0) sigPath.moveTo(x, y) else sigPath.lineTo(x, y)
+            sigDrawn++
+        }
+        val last = max(sigDrawn - 1, 0)
+        val lx = sigX0 + sig.xs[last] * sigScale
+        val ly = sigY0 + sig.ys[last] * sigScale
+        sig.tipAt(sigCost, sigTip)
+        val tx = sigX0 + sigTip[0] * sigScale
+        val ty = sigY0 + sigTip[1] * sigScale
+
+        val hk = ((sigCost - sig.heartDone) / (HEART_FILL_S * sig.total / sigDuration)).coerceIn(0f, 1f)
+        if (hk > 0f) {
+            pFill.color = Palette.withAlpha(Palette.accent, (hk * 235f * sigAlpha).toInt())
+            c.drawPath(heartPath, pFill)
+        }
+        pStroke.shader = null
+        // graphite: a soft wide line under a firm thin one
+        pStroke.color = Palette.withAlpha(Palette.pencil, (64f * sigAlpha).toInt())
+        pStroke.strokeWidth = 4.4f * d
+        c.drawPath(sigPath, pStroke)
+        c.drawLine(lx, ly, tx, ty, pStroke)
+        pStroke.color = Palette.withAlpha(Palette.pencil, (255f * sigAlpha).toInt())
+        pStroke.strokeWidth = 2.1f * d
+        c.drawPath(sigPath, pStroke)
+        c.drawLine(lx, ly, tx, ty, pStroke)
+    }
+
+    /** Where the pencil is: at the tip of the signature while it writes, at its place on the right otherwise. */
+    private fun penPosX(): Float {
+        if (penK >= 1f) return penX
+        sig.tipAt(sigCost, sigTip)
+        val tx = sigX0 + sigTip[0] * sigScale
+        return tx + (penX - tx) * penK
+    }
+
+    private fun penPosY(frac: Float): Float {
+        val py = midY - frac.coerceIn(-1f, 1f) * halfY
+        if (penK >= 1f) return py
+        sig.tipAt(sigCost, sigTip)
+        val ty = sigY0 + sigTip[1] * sigScale
+        return ty + (py - ty) * penK
+    }
+
+    private fun drawPencil(c: Canvas, tipX: Float, tipY: Float, goodMix: Float, ra: Float) {
         val a = (150f + 105f * ra).toInt()
         val body = Palette.withAlpha(Palette.mix(Palette.accent, Palette.good, goodMix), a)
         c.save()
-        c.translate(penX, tipY)
+        c.translate(tipX, tipY)
         c.rotate(-26f)
         c.scale(d, d)
         // shadow
@@ -271,5 +403,15 @@ class PitchSheet(private val trace: PitchTrace, private val face: Typeface) {
         c.drawLine(40f, -5f, 40f, 5f, pStroke)
         c.drawLine(46f, -5f, 46f, 5f, pStroke)
         c.restore()
+    }
+
+    private companion object {
+        /** Seconds the pencil takes to write the whole signature; the first time the app is opened it takes its time. */
+        const val SIG_SECONDS = 4.8f
+        const val SIG_SECONDS_FIRST = 7.4f
+        /** Seconds the sheet must stay empty after being used before the pencil starts signing it again. */
+        const val AFTER_USE_S = 2.0f
+        /** Seconds the heart takes to fill with colour once the pencil has drawn it. */
+        const val HEART_FILL_S = 0.7f
     }
 }
