@@ -34,6 +34,12 @@ object Palette {
     /** Peach glow behind the note. */
     var glow = 0
 
+    // the drafting sheet at the top: paper, the graph-paper lines (fine, and every fifth) and the pencil line
+    var paper = 0
+    var gridMinor = 0
+    var gridMajor = 0
+    var pencil = 0
+
     // the instrument: headstock, fretboard, frets, nut, strings and the rim of the tuning keys
     var wood0 = 0
     var wood1 = 0
@@ -62,6 +68,7 @@ object Palette {
             board0 = 0xFF2E2430.toInt(); board1 = 0xFF1A1219.toInt(); fret = 0xFF8B7A87.toInt()
             nut = 0xFFFBF3EB.toInt(); stringWound = 0xFFFFC38A.toInt(); stringPlain = 0xFFF0E7E1.toInt()
             metal = 0xFFE3C2B4.toInt()
+            paper = 0xFF2F252D.toInt(); gridMinor = 0x1AFBF3EB; gridMajor = 0x33FBF3EB; pencil = 0xFFFBF3EB.toInt()
         } else {
             bg0 = 0xFFFBF3EB.toInt(); bg1 = 0xFFF3E4D5.toInt()
             surface = 0xFFFFFAF4.toInt(); surfaceHi = 0xFFF5E4D3.toInt(); outline = 0xFFDFCDBB.toInt()
@@ -74,6 +81,7 @@ object Palette {
             board0 = 0xFF3A2C36.toInt(); board1 = 0xFF2B2233.toInt(); fret = 0xFF9A8896.toInt()
             nut = 0xFFFFF6E8.toInt(); stringWound = 0xFFE3BE88.toInt(); stringPlain = 0xFFF3EADA.toInt()
             metal = 0xFFE3C2B4.toInt()
+            paper = 0xFFFFFAF4.toInt(); gridMinor = 0x66E3C2B4; gridMajor = 0xB3D9AE9D.toInt(); pencil = 0xFF2B2233.toInt()
         }
     }
 

@@ -110,7 +110,6 @@ class TunerView(ctx: Context) : View(ctx) {
     private val pDots = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private var dots = FloatArray(0)
     private var dotsN = 0
-    private val arc = RectF()
     private val rr = RectF()
     private val path = Path()
     private val heart = Path().apply {
@@ -149,11 +148,10 @@ class TunerView(ctx: Context) : View(ctx) {
     private val autoR = RectF()
     private var a4Text = ""
     private var pillLabel = ""
-    private var tickN = 0
-    private val tx1 = FloatArray(TICKS)
-    private val ty1 = FloatArray(TICKS)
-    private val tx2 = FloatArray(TICKS)
-    private val ty2 = FloatArray(TICKS)
+    // the drafting sheet at the top (a strip chart of the pitch) and what it is drawing
+    private val trace = PitchTrace { key -> labelFor(key) }
+    private val sheet = PitchSheet(trace, tfBlack)
+    private var sheetMoving = false
 
     // strings
     private var sn = 0
@@ -221,11 +219,15 @@ class TunerView(ctx: Context) : View(ctx) {
         val ra = if (s.hasReading) 1f else 0f
         readAlpha += (ra - readAlpha) * (1f - exp(-dt / 140f))
         lvl += (s.level - lvl) * (1f - exp(-dt / 90f))
-        if (s.justTuned) pulse = 0f
+        // the pencil: while a pitch is heard the paper slides and the pencil draws it; the string being drawn
+        // (or the note, in chromatic mode) names the line
+        val key = if (s.target >= 0) s.target else 1000 + s.midi
+        sheetMoving = trace.step(dt / 1000f, micState == 0 && s.hasReading && s.live, (needle / SWEEP).coerceIn(-1f, 1f), key)
+        if (s.justTuned) { trace.mark("\u2713", true); pulse = 0f }
         if (pulse <= 1f) pulse += dt / 750f
         if (pulse > 1f && pulse < 2f) pulse = 2f
         val moving = abs(target - needle) > 0.02f || abs(gm - goodMix) > 0.01f || abs(ra - readAlpha) > 0.01f ||
-            pulse <= 1f || lvl > 0.012f || s.live
+            pulse <= 1f || lvl > 0.012f || s.live || sheetMoving
         if (moving || dirtyFrame) {
             dirtyFrame = false
             invalidate()
@@ -258,34 +260,21 @@ class TunerView(ctx: Context) : View(ctx) {
         pText.textSize = 14.5f * sp
         pillLabel = TextUtils.ellipsize(tuningLabel, android.text.TextPaint(pText), pw - 52f * d, TextUtils.TruncateAt.END).toString()
 
-        // meter: an arc dial (like a real tuner) with the note inside it
+        // top: a drafting sheet where a pencil draws the pitch, and under it the big note
         val avail = h - top - insetBottom - bottomReserve - 78f * d
         val hsMin = max(0.40f * avail, 200f * d)
-        meterR = min(min(w * 0.40f, 158f * d), (avail - hsMin - 150f * d) / 1.38f).coerceAtLeast(84f * d)
+        meterR = min(min(w * 0.40f, 158f * d), (avail - hsMin - 192f * d) / 1.33f).coerceAtLeast(84f * d)
         val gaugeTop = top + 66f * d
-        cy = gaugeTop + meterR
-        noteBase = cy + meterR * 0.40f
+        val sheetH = meterR * 0.80f + 28f * d
+        sheet.layout(16f * d, gaugeTop, w - 16f * d, gaugeTop + sheetH, d)
+        noteBase = gaugeTop + sheetH + 14f * d + meterR * 0.53f
+        cy = noteBase - meterR * 0.27f
         hzY = noteBase + 28f * d
         hintY = hzY + 34f * d
         chipTop = hintY + 20f * d
         chipH = 34f * d
         hsTop = chipTop + chipH + 14f * d
         hsBottom = max(h - insetBottom - bottomReserve - 18f * d, hsTop + 120f * d)
-
-        // arc: a fat track on a circle around (cx, cy), with a tick every 5 cents just inside it
-        arc.set(cx - meterR, cy - meterR, cx + meterR, cy + meterR)
-        tickN = 21
-        for (k in 0 until tickN) {
-            val c = (k - 10) * 5
-            val len = if (c == 0) 17f * d else if (c % 10 == 0) 12f * d else 7f * d
-            val a = (k - 10) / 10f * ARC * DEG
-            val sa = sin(a)
-            val ca = cos(a)
-            val ro = meterR - 17f * d
-            val ri = ro - len
-            tx1[k] = cx + sa * ri; ty1[k] = cy - ca * ri
-            tx2[k] = cx + sa * ro; ty2[k] = cy - ca * ro
-        }
 
         // chips
         pText.typeface = tfMed
@@ -455,6 +444,13 @@ class TunerView(ctx: Context) : View(ctx) {
     private fun neckHw(y: Float): Float =
         hwNut + hwNut * (NECK_FLARE - 1f) * ((y - nutY) / max(1f, height - nutY)).coerceIn(0f, 1.2f)
 
+    /** Name written on the sheet for a line: a string of the tuning (key 0..), or a note in chromatic mode (key 1000 + midi). */
+    private fun labelFor(key: Int): String {
+        val midi = if (key >= 1000) key - 1000 else tuning?.notes?.getOrNull(key) ?: return ""
+        val nm = Notes.name(midi, flats, solfege)
+        return "${nm.letter}${nm.accidental}${nm.octave}"
+    }
+
     // ------------------------------------------------------------------------------------------------------------
     // drawing
     // ------------------------------------------------------------------------------------------------------------
@@ -596,70 +592,11 @@ class TunerView(ctx: Context) : View(ctx) {
             centerText(c, hzStr, cx, hzY)
         }
 
-        // gauge: pill track, green zone in the middle, the part between the middle and the knob lit
-        val trackW = 18f * d
-        val ang = frac * ARC
-        // track: hard shadow, ink outline, face
-        for (pass in 0..2) {
-            pLine.strokeWidth = if (pass == 2) trackW else trackW + 5f * d
-            pLine.color = when (pass) { 0 -> Palette.hardShadow; 1 -> Palette.ink; else -> Palette.surface }
-            c.save()
-            if (pass == 0) c.translate(3f * d, 3f * d)
-            c.drawArc(arc, 270f - ARC, 2f * ARC, false, pLine)
-            c.restore()
-        }
-        // green zone in the middle and the part between the middle and the knob lit
-        pLine.strokeWidth = trackW - 6f * d
-        pLine.color = Palette.withAlpha(Palette.good, if (goodMix > 0.05f) 255 else 120)
-        c.drawArc(arc, 270f - tol / 50f * ARC, 2f * tol / 50f * ARC, false, pLine)
-        if (ra > 0.02f && abs(ang) > 0.5f) {
-            pLine.color = Palette.withAlpha(col, (215f * ra).toInt())
-            c.drawArc(arc, 270f + min(0f, ang), abs(ang), false, pLine)
-        }
-        val kxp = cx + sin(ang * DEG) * meterR
-        val kyp = cy - cos(ang * DEG) * meterR
-
-        // ticks above the track, lit as the knob passes them
-        pLine.strokeWidth = 2.6f * d
-        for (k in 0 until tickN) {
-            val tc = (k - 10) * 5f
-            val lit = ra > 0.05f && (if (cents >= 0f) tc in 0f..cents else tc in cents..0f)
-            pLine.color = when {
-                tc == 0f -> Palette.good
-                lit -> col
-                abs(tc) <= tol -> Palette.withAlpha(Palette.good, 190)
-                else -> Palette.withAlpha(Palette.textDim, 140)
-            }
-            if (tc == 0f) pLine.strokeWidth = 3.8f * d
-            c.drawLine(tx1[k], ty1[k], tx2[k], ty2[k], pLine)
-            if (tc == 0f) pLine.strokeWidth = 2.6f * d
-        }
-
-        // knob
-        val kk = if (ra > 0.05f) col else Palette.textDim
-        pFill.color = Palette.hardShadow
-        c.drawCircle(kxp + 3f * d, kyp + 3f * d, 15f * d, pFill)
-        pFill.color = kk
-        c.drawCircle(kxp, kyp, 15f * d, pFill)
-        pLine.strokeWidth = 2.4f * d
-        pLine.color = Palette.ink
-        c.drawCircle(kxp, kyp, 15f * d, pLine)
-        pFill.color = Palette.onAccent
-        c.drawCircle(kxp, kyp, 3.6f * d, pFill)
-
-        // flat / sharp marks at the ends: they follow the true deviation too (they saturate past +-22c
-        // either way, so the needle clamp must not decide them)
+        // the drafting sheet: graph paper, the in-tune band, and the pencil drawing the pitch as it goes by.
+        // The flat / sharp marks follow the true deviation (they saturate past +-22c either way), not the clamped pencil.
         val fl = if (ra > 0.05f) (-s.cents / 22f).coerceIn(0f, 1f) else 0f
         val sh = if (ra > 0.05f) (s.cents / 22f).coerceIn(0f, 1f) else 0f
-        pText.typeface = tfBlack
-        pText.textSize = 22f * sp
-        pText.textAlign = Paint.Align.CENTER
-        pText.color = Palette.mix(Palette.textDim, devColor(a), fl)
-        val ey = cy - cos(ARC * DEG) * meterR + 40f * d
-        val ex = sin(ARC * DEG) * meterR
-        centerText(c, "\u266D", cx - ex, ey)
-        pText.color = Palette.mix(Palette.textDim, devColor(a), sh)
-        centerText(c, "\u266F", cx + ex, ey)
+        sheet.draw(c, frac, goodMix, ra, col, tol, fl, sh)
 
         // hint line
         val hint: String
@@ -730,7 +667,7 @@ class TunerView(ctx: Context) : View(ctx) {
         val key = midi * 4 + (if (flats) 1 else 0) + (if (solfege) 2 else 0)
         if (key != noteKey) { noteKey = key; note = Notes.name(midi, flats, solfege) }
         val nn = note ?: return
-        var size = meterR * 1.04f
+        var size = meterR * 0.74f
         val oct = nn.octave.toString()
         pText.textAlign = Paint.Align.LEFT
         pText.typeface = tfBlack

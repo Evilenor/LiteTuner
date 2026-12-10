@@ -316,6 +316,10 @@ class TunerEngine {
      */
     fun muteEnded(now: Long) {
         lastVoiced = now
+        // The chime means this string is finished: the player's next move is another string, which may be plucked
+        // while the finished one still rings. The string choice is free again, so the next string heard is followed
+        // at once instead of the tuner staying on the green one.
+        unlocked = true; unlockCand = -1; unlockCnt = 0
     }
 
     /**

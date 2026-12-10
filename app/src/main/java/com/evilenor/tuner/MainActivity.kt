@@ -250,6 +250,10 @@ class MainActivity : Activity(), TunerView.Host {
         if (s.justTuned) onTuned(now)
         if (audioReady && !audio.isRunning && audio.failed && tv.micState == 0) tv.micState = 3
         tv.tick(now)
+        // justTuned is a one-shot: while the chime mutes the engine, update() is not called and would never clear it,
+        // so onTuned() fired again on every frame, pushed muteUntil forward each time and the tuner stayed deaf for
+        // good after the first green string. It is consumed here, after the view has seen it.
+        s.justTuned = false
     }
 
     private fun onTuned(now: Long) {
