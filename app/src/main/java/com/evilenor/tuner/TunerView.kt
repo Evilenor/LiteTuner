@@ -535,13 +535,13 @@ class TunerView(ctx: Context) : View(ctx) {
         val so = max(1.5f * d, ms * 0.075f)
         pText.color = Palette.accent
         c.drawText("EVILENOR", cx + so, base + so, pText)
-        pText.color = Palette.ink
+        pText.color = Palette.woodEdge
         c.drawText("EVILENOR", cx, base, pText)
         pText.letterSpacing = 0f
         // underline with a diamond in the middle
         val uy = base + so + 5f * d
         pLine.strokeWidth = 2.2f * d
-        pLine.color = Palette.ink
+        pLine.color = Palette.woodEdge
         c.drawLine(cx - markHalf, uy, cx - 7f * d, uy, pLine)
         c.drawLine(cx + 7f * d, uy, cx + markHalf, uy, pLine)
         path.rewind()
