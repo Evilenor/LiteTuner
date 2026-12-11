@@ -1,8 +1,10 @@
 <div align="center">
 
-# 🎸 LiteTuner
+# 🎸 LiteTuner: Free Guitar Tuner App for Android
 
-### A precise, good-looking tuner in about 105 KB. No ads, ever.
+### A precise, good-looking chromatic tuner in about 105 KB. No ads, ever.
+
+**English** · [简体中文](docs/i18n/README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [Español](docs/i18n/README.es.md) · [Português](docs/i18n/README.pt-BR.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Italiano](docs/i18n/README.it.md) · [Русский](docs/i18n/README.ru.md) · [Українська](docs/i18n/README.uk.md) · [Polski](docs/i18n/README.pl.md) · [Türkçe](docs/i18n/README.tr.md) · [العربية](docs/i18n/README.ar.md) · [فارسی](docs/i18n/README.fa.md) · [हिन्दी](docs/i18n/README.hi.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Bahasa Indonesia](docs/i18n/README.id.md) · [Tiếng Việt](docs/i18n/README.vi.md)
 
 [![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](#-light-by-design)
@@ -25,9 +27,11 @@
 &nbsp;
 <img src="docs/screenshots/strum.png" width="31%" alt="Strings strummed on the headstock, sounding">
 
-**[Download](#-install) · [Features](#-features) · [Screenshots](#-screenshots) · [Instruments](#-instruments-and-tunings) · [Support](#-support-the-project)**
+**[Download](#-install) · [Features](#-features) · [Screenshots](#-screenshots) · [Instruments](#-instruments-and-tunings) · [FAQ](#-faq) · [Support](#-support-the-project)**
 
 </div>
+
+**LiteTuner** is a free **guitar tuner app for Android** with no ads, no account and no tracking. It is an accurate **chromatic tuner** that also tunes **bass, ukulele, violin, viola, cello, banjo, mandolin and oud**, with standard, **Drop D, DADGAD, open and 7-string tunings**. It listens through the microphone, shows how many cents sharp or flat each string is, and can play every string's reference note so you can **tune by ear**. The whole app is about 105 KB, starts instantly and runs on Android 5.0 and newer, so it is a light **alternative to heavy tuner apps such as GuitarTuna**.
 
 ---
 
@@ -44,7 +48,17 @@ So I built the tuner I wanted, with one goal: **the best tuner you can fit in un
 
 — **The Evilenor**
 
-## ✨ What's new in 1.6.0
+## ✨ What's new in 1.6.1
+
+| | |
+|---|---|
+| 🔊 **Sound works** | Up to 1.6.0 the reference notes, the strummed strings and the in-tune chime were silent because of an audio bug. Every sound plays now. |
+| 🎻 **A voice per instrument** | Guitar, bass, ukulele, bowed strings, banjo, mandolin and oud each sound like themselves, exactly on pitch for your A4. |
+| 🎵 **Note button above Auto** | The ♪ Note button now sits right on top of Auto. |
+| 🎸 **Better strumming** | Turning your finger back sounds the last string again, and the volume keys set the note loudness. |
+
+<details>
+<summary><b>What came in 1.6.0</b></summary>
 
 | | |
 |---|---|
@@ -52,6 +66,8 @@ So I built the tuner I wanted, with one goal: **the best tuner you can fit in un
 | 🎸 **Strum the headstock** | With ♪ Note on, touch a string on the neck and it sounds. Slide your finger across and every string you cross rings together, so you can hear what an in-tune instrument sounds like. |
 | 🎵 **Round Note button** | A clear on / off button with a drawn music note for tuning by ear. |
 | ⬇️ **Update badge** | A new version shows up on the tuner screen. Tap it to read the release notes and update with one button. |
+
+</details>
 
 ## 🎯 Features
 
@@ -153,6 +169,35 @@ Requires JDK 17 and the Android SDK (API 35).
 
 GitHub Actions builds, tests, signs and publishes each release when a `v*` tag matching `versionName` is pushed. See the [Changelog](CHANGELOG.md), [Security](docs/SECURITY.md) and [Notice](NOTICE).
 
+## ❓ FAQ
+
+**Is LiteTuner really free and without ads?**
+Yes. No ads, no in-app purchases, no account, no analytics. The microphone is used only while the tuner is on screen and nothing is recorded or sent.
+
+**How do I tune a guitar with LiteTuner?**
+Open the app, allow the microphone and pluck a string. In Auto mode the tuner finds the string by itself. If the pencil line is below the green band the string is flat, so tighten it; above the band it is sharp, so loosen it. When the string is in tune it turns green and you hear a short chime.
+
+**What are the notes of standard guitar tuning?**
+From the thickest string to the thinnest: **E2 (82.41 Hz), A2 (110.00 Hz), D3 (146.83 Hz), G3 (196.00 Hz), B3 (246.94 Hz), E4 (329.63 Hz)**, at A4 = 440 Hz. Drop D lowers the sixth string to D2 (73.42 Hz).
+
+**Can it tune a bass, ukulele, violin or other instruments?**
+Yes: 4, 5 and 6-string bass (standard E1 A1 D2 G2), ukulele (G4 C4 E4 A4, high or low G, baritone), violin (G3 D4 A4 E5), viola, cello, 5-string banjo, mandolin and oud. Chromatic mode shows the nearest note of whatever you play, so it works for other instruments too.
+
+**Can I tune by ear?**
+Yes. Turn on ♪ Note and tap a peg to hear that string's exact pitch, or slide a finger across the strings on the neck to hear the whole tuning.
+
+**How accurate is it?**
+The two-stage YIN pitch detector reads test signals to a fraction of a cent and is unit-tested on every string of every tuning. Pro mode calls a string in tune within ±3 cents, Relaxed within ±5 cents.
+
+**Does it work offline? Is it on Google Play?**
+Tuning works fully offline; the internet is used only to check GitHub for updates, and that can be turned off. The app is distributed as a signed APK on [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) and updates itself from there.
+
+**Which phones does it support? What language is the app in?**
+Any Android phone or tablet with Android 5.0 or newer and a microphone. The app's interface is in English.
+
+**Is it a good GuitarTuna alternative?**
+If you want a fast, tiny and ad-free tuner rather than lessons and games, yes: LiteTuner is about 105 KB instead of tens of megabytes and opens straight into tuning. LiteTuner is an independent project and is not affiliated with GuitarTuna or Yousician.
+
 ## ♥ Support the project
 
 <div align="center">
@@ -169,6 +214,12 @@ If it saved your ears, your time or a string, you can keep it going.
 ⭐ A star on this repository helps too.
 
 </div>
+
+## 🌍 In your language
+
+This README is translated into 18 languages (see the links at the top of the page). The app itself is in English and needs no setup, whatever language you search in.
+
+<sub>**Guitar tuner, in other words:** afinador de guitarra · afinador de violão · accordeur de guitare · Gitarrenstimmgerät · accordatore per chitarra · гитарный тюнер · гітарний тюнер · stroik gitarowy · gitar akort aleti · موالف جيتار · تیونر گیتار · गिटार ट्यूनर · 吉他调音器 · 吉他調音器 · ギターチューナー · 기타 튜너 · tuner gitar · ứng dụng lên dây đàn guitar</sub>
 
 ## License
 
