@@ -49,7 +49,7 @@ So I built the tuner I wanted, with one goal: **the best tuner you can fit in un
 | | |
 |---|---|
 | ✏️ **A pencil that signs** | When nothing is playing, the pencil writes *Made with ♥ by The Evilenor* in one unbroken stroke. The first launch gets a slow welcome; tap the paper to see it again. Pluck a string and it steps aside at once. |
-| 🎸 **Strum the headstock** | Touch a string on the neck and it sounds. Slide your finger across and every string you cross rings together, so you can hear what an in-tune instrument sounds like. |
+| 🎸 **Strum the headstock** | With ♪ Note on, touch a string on the neck and it sounds. Slide your finger across and every string you cross rings together, so you can hear what an in-tune instrument sounds like. |
 | 🎵 **Round Note button** | A clear on / off button with a drawn music note for tuning by ear. |
 | ⬇️ **Update badge** | A new version shows up on the tuner screen. Tap it to read the release notes and update with one button. |
 
@@ -63,7 +63,7 @@ So I built the tuner I wanted, with one goal: **the best tuner you can fit in un
 
 **Tune by ear**
 - **♪ Note.** Tap a peg and hear that string's exact reference pitch, synthesised live for your A4.
-- **Strum.** Slide across the neck to hear the whole tuning.
+- **Strum.** With ♪ Note on, slide across the neck to hear the whole tuning.
 
 **Comfort**
 - Remembers your instrument, tuning and settings.
