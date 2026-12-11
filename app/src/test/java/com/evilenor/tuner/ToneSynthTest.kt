@@ -2,6 +2,7 @@
 package com.evilenor.tuner
 
 import com.evilenor.tuner.audio.ToneSynth
+import com.evilenor.tuner.music.Instruments
 import com.evilenor.tuner.music.Notes
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,6 +72,23 @@ class ToneSynthTest {
             val pcm = ToneSynth.render(f.toFloat())
             val off = cents(peakHz(pcm, f * 2), f * 2)
             assertTrue("midi $midi is ${"%.3f".format(off)} cents off", abs(off) < 0.5)
+        }
+    }
+
+    @Test
+    fun everyStringOfEveryInstrumentSoundsOnPitchInItsOwnVoice() {
+        val done = HashSet<String>()
+        for (inst in Instruments.all) {
+            val voice = ToneSynth.Voice.of(inst.id)
+            for (tuning in inst.tunings) for (midi in tuning.notes) {
+                if (!done.add("$voice $midi")) continue
+                val f = Notes.freq(midi, 440f).toDouble()
+                val pcm = ToneSynth.render(f.toFloat(), voice)
+                val off = cents(peakHz(pcm, f * 2), f * 2)
+                assertTrue("${inst.id} midi $midi ($voice) is ${"%.3f".format(off)} cents off", abs(off) < 0.5)
+                val peak = pcm.maxOf { abs(it.toInt()) }
+                assertTrue("${inst.id} midi $midi ($voice) peaks at $peak", peak in 20000..32767)
+            }
         }
     }
 

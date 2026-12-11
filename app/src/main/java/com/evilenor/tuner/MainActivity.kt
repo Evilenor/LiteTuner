@@ -76,6 +76,8 @@ class MainActivity : Activity(), TunerView.Host {
         Palette.apply(Palette.isDark(this, prefs.theme))
         super.onCreate(savedInstanceState)
         Ui.window(this)
+        // the volume keys set the loudness of the notes, not of the ringer
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         audio = TunerAudio(applicationContext)
 
         tv = TunerView(this)
@@ -172,6 +174,7 @@ class MainActivity : Activity(), TunerView.Host {
     /** Applies instrument, tuning, notation and reference pitch from the settings. */
     private fun applyTuning() {
         val inst = Instruments.find(prefs.instrument)
+        ToneSynth.voice = ToneSynth.Voice.of(inst.id)
         val tun = inst.tuning(prefs.tuningId(inst.id))
         val a4 = prefs.a4
         val same = engine.tuning === tun

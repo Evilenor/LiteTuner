@@ -1,5 +1,15 @@
 # LiteTuner Changelog
 
+## 1.6.1 - 2026-12-11
+Sound works now.
+
+- Fixed: **the app played no sound at all** (reference notes, strummed strings and the in-tune chime), in every version up to 1.6.0. The audio track was checked as "ready" before its samples were written, so it was always thrown away.
+- New: each instrument family has its own sound (guitar, bass, ukulele, bowed strings, banjo, mandolin, oud). Only whole-number harmonics are used and the pitch is unit-tested on every note of every tuning.
+- Changed: the Note button sits on top of the Auto button.
+- Fixed: turning the finger back while strumming now sounds the last string again; a slide that starts on the donate pick strums too.
+- Fixed: the volume keys control the note loudness while the tuner is open.
+- CI: the emulator test now fails if a strum plays no audio.
+
 ## 1.6.0 - 2026-12-11
 The pencil signs the tuner, the headstock can be strummed, and updates show up on the tuner screen.
 

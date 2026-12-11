@@ -112,6 +112,13 @@ adb shell input tap $((W * 79 / 100)) $((H * 90 / 1000)); sleep 3; shot 38-light
 # a strum: the finger slides across the neck and every string it crosses rings (Note is on by default)
 DEMO_WAIT=9 demo 39-light-strum $LIGHT --ei demo_midi 64 --ef demo_cents -14 --ef demo_sweep 20
 adb shell input swipe $((W * 28 / 100)) $((H * 90 / 100)) $((W * 72 / 100)) $((H * 90 / 100)) 300; sleep 0.3; shot 40-light-strum-sounding
+# the app must really make sound: samples have to leave the tracks of the strummed strings (the releases up to 1.6.0
+# were silent and still passed every other check)
+sleep 5
+if ! adb logcat -d -s LiteTunerTone | tr -d '\r' | grep -qE "played string head=[1-9]"; then
+  revive "sound check"
+  echo "FAIL: the strum made no sound"; adb logcat -d -s LiteTunerTone; fail=1
+fi
 # fresh start so the headstock setting is 3 + 3 again (the two single-row shots above left it in-line)
 adb shell am force-stop $PKG; sleep 1
 adb shell am start -W -n "$PKG/.MainActivity" $LIGHT >/dev/null 2>&1; sleep 2

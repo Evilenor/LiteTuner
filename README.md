@@ -62,7 +62,7 @@ So I built the tuner I wanted, with one goal: **the best tuner you can fit in un
 - **Two-stage YIN pitch detection.** Reads test signals to a fraction of a cent, guards against octave errors on low strings and rejects mains hum. Unit-tested on every string of every tuning.
 
 **Tune by ear**
-- **♪ Note.** Tap a peg and hear that string's exact reference pitch, synthesised live for your A4.
+- **♪ Note.** Tap a peg and hear that string's exact reference pitch, synthesised live for your A4. Guitar, bass, ukulele, bowed strings, banjo, mandolin and oud each have their own sound. (Sound was broken before 1.6.1: please update.)
 - **Strum.** With ♪ Note on, slide across the neck to hear the whole tuning.
 
 **Comfort**

@@ -236,6 +236,7 @@ class TunerView(ctx: Context) : View(ctx) {
     // a finger sliding over the strings of the neck (see strum())
     private var strumX = 0f
     private var strumLast = -1
+    private var strumLeft = false
     private val strumXs = FloatArray(MAXS)
     private val strumHit = IntArray(MAXS)
 
@@ -392,14 +393,12 @@ class TunerView(ctx: Context) : View(ctx) {
             val aw = max(pText.measureText(sAuto), pText.measureText(sManual)) + 28f * d
             autoR.set(w - 16f * d - aw, chipTop, w - 16f * d, chipTop + chipH)
         } else autoR.setEmpty()
-        // the Note button (tap or slide over the strings to hear them) is a round icon between the two chips
-        if (t != null && !t.isChromatic) {
-            val ns = chipH + 6f * d
-            val left = a4R.right + 8f * d
-            val right = if (autoR.isEmpty) w - 16f * d else autoR.left - 8f * d
-            val mid = ((left + right) / 2f).coerceIn(left + ns / 2f, max(left + ns / 2f, right - ns / 2f))
-            val my = chipTop + chipH / 2f
-            noteR.set(mid - ns / 2f, my - ns / 2f, mid + ns / 2f, my + ns / 2f)
+        // the Note button (tap or slide over the strings to hear them) is a round icon sitting on top of Auto
+        if (!autoR.isEmpty) {
+            val ns = 46f * d
+            val mid = autoR.centerX()
+            val bottom = autoR.top - 10f * d
+            noteR.set(mid - ns / 2f, bottom - ns, mid + ns / 2f, bottom)
         } else noteR.setEmpty()
 
         layoutStrings(w)
@@ -884,8 +883,14 @@ class TunerView(ctx: Context) : View(ctx) {
         // the tick and the arrows belong to the tuning hints, not to the "tune by ear" line of a sounding note
         val tuningHint = ringing < 0
         val inTune = tuningHint && micState == 0 && ((s.hasReading && s.inTune) || (!s.hasReading && engine.allTuned))
-        val tw = pText.measureText(hint)
         val off = if (inTune) 13f * d else 0f
+        // on a narrow screen the line gets smaller rather than running under the Note button
+        var tw = pText.measureText(hint)
+        val room = (if (noteR.isEmpty) width - 12f * d else noteR.left - 6f * d) - cx - off
+        if (room > 0f && tw / 2f > room) {
+            pText.textSize *= room / (tw / 2f)
+            tw = pText.measureText(hint)
+        }
         centerText(c, hint, cx + off, hintY)
         if (inTune) {
             val bx = cx - tw / 2f - 4f * d
@@ -1218,6 +1223,7 @@ class TunerView(ctx: Context) : View(ctx) {
         if (!updateR.isEmpty && updateR.contains(x, y)) return T_UPDATE
         if (a4R.contains(x, y)) return T_A4
         if (!autoR.isEmpty && autoR.contains(x, y)) return T_AUTO
+        if (!noteR.isEmpty && noteR.contains(x, y)) return T_NOTE
         val lim = kr * 1.3f
         for (i in 0 until sn) {
             val dx = x - kx[i]
@@ -1226,7 +1232,6 @@ class TunerView(ctx: Context) : View(ctx) {
         }
         if (micState != 0 && y < chipTop) return T_MIC
         if (sheet.rect.contains(x, y)) return T_SHEET
-        if (!noteR.isEmpty && noteR.contains(x, y)) return T_NOTE
         if (sn > 0 && pick.contains(x, y)) return T_PICK
         val nk = neckAt(x, y)
         if (nk >= 0) return T_NECK + nk
@@ -1260,10 +1265,13 @@ class TunerView(ctx: Context) : View(ctx) {
         val h = host ?: return
         for (k in 0 until n) {
             val i = strumHit[k]
-            if (i == strumLast) continue
+            // the same string again only after the finger has really left it (turning back, not trembling on it)
+            if (i == strumLast && !strumLeft) continue
             strumLast = i
+            strumLeft = false
             h.onNeckString(i)
         }
+        if (strumLast in 0 until sn && y >= ky[strumLast] && abs(x - stringX(strumLast, y)) >= 8f * d) strumLeft = true
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -1271,7 +1279,7 @@ class TunerView(ctx: Context) : View(ctx) {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.x; downY = e.y
-                strumX = e.x; strumLast = -1
+                strumX = e.x; strumLast = -1; strumLeft = false
                 downTarget = hit(e.x, e.y)
                 if (downTarget >= T_NECK) {
                     // a string sounds the moment the finger lands on it, like a real one, and a slide goes on from there
@@ -1282,7 +1290,10 @@ class TunerView(ctx: Context) : View(ctx) {
                 invalidate()
             }
             MotionEvent.ACTION_MOVE -> {
-                if (refTone && sn > 0 && (downTarget == T_NONE || downTarget >= T_NECK) && e.y >= woodTop) strum(e.x, e.y)
+                // a slide that starts on the donate pick is a strum too: the strings run right behind it
+                val fromPick = downTarget == T_PICK && abs(e.x - downX) > 14f * d
+                if (fromPick && refTone) pressed = T_NONE
+                if (refTone && sn > 0 && (downTarget == T_NONE || downTarget >= T_NECK || fromPick) && e.y >= woodTop) strum(e.x, e.y)
                 if (pressed != T_NONE && (abs(e.x - downX) > 24f * d || abs(e.y - downY) > 24f * d)) {
                     pressed = T_NONE
                     invalidate()
