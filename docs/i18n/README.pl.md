@@ -1,23 +1,27 @@
 <div align="center">
 
-# 🎸 LiteTuner: darmowy tuner do gitary na Androida, bez reklam
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune: darmowy tuner do gitary na Androida, bez reklam
 
 ### Precyzyjny i ładny stroik chromatyczny w około 105 KB. Bez reklam, zawsze.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **Polski** · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](#-lekki)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-instalacja)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](#-prywatność)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20Pobierz%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="Pobierz APK" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20Pobierz%20PencilTune.apk-FF5C7A?style=for-the-badge" alt="Pobierz APK" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Wesprzyj-2B2233?style=for-the-badge" alt="Wesprzyj" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="Ekran główny tunera gitarowego LiteTuner">
+<img src="../screenshots/signature.png" width="31%" alt="Ekran główny tunera gitarowego PencilTune">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="Strojenie najniższej struny E">
 &nbsp;
@@ -25,7 +29,7 @@
 
 </div>
 
-**LiteTuner** to **darmowy tuner do gitary na Androida** (stroik do gitary, aplikacja do strojenia) bez reklam, bez konta i bez śledzenia. To precyzyjny **tuner chromatyczny**, który stroi też **gitarę basową, ukulele, skrzypce, altówkę, wiolonczelę, banjo, mandolinę i ud**, w stroju standardowym, **Drop D, DADGAD, strojach otwartych i na gitarze 7-strunowej**. Słucha przez mikrofon, pokazuje, o ile centów każda struna jest za wysoko lub za nisko, i może zagrać dźwięk wzorcowy każdej struny, żebyś mógł **stroić ze słuchu**. Cała aplikacja waży około 105 KB, uruchamia się natychmiast i działa na Androidzie 5.0 i nowszym: lekka alternatywa dla ciężkich aplikacji jak GuitarTuna.
+**PencilTune** to **darmowy tuner do gitary na Androida** (stroik do gitary, aplikacja do strojenia) bez reklam, bez konta i bez śledzenia. To precyzyjny **tuner chromatyczny**, który stroi też **gitarę basową, ukulele, skrzypce, altówkę, wiolonczelę, banjo, mandolinę i ud**, w stroju standardowym, **Drop D, DADGAD, strojach otwartych i na gitarze 7-strunowej**. Słucha przez mikrofon, pokazuje, o ile centów każda struna jest za wysoko lub za nisko, i może zagrać dźwięk wzorcowy każdej struny, żebyś mógł **stroić ze słuchu**. Cała aplikacja waży około 105 KB, uruchamia się natychmiast i działa na Androidzie 5.0 i nowszym: lekka alternatywa dla ciężkich aplikacji jak GuitarTuna.
 
 > Interfejs aplikacji jest po angielsku i bardzo prosty: otwierasz, szarpiesz strunę, patrzysz.
 
@@ -54,11 +58,11 @@
 
 ## 📲 Instalacja
 
-1. Otwórz [najnowszą wersję](https://github.com/Evilenor/LiteTuner/releases/latest) w telefonie.
-2. Pobierz **`LiteTuner.apk`** i otwórz. Android raz zapyta o zgodę na instalację.
+1. Otwórz [najnowszą wersję](https://github.com/Evilenor/PencilTune/releases/latest) w telefonie.
+2. Pobierz **`PencilTune.apk`** i otwórz. Android raz zapyta o zgodę na instalację.
 3. Zezwól na mikrofon i szarpnij strunę.
 
-Każde wydanie zawiera `LiteTuner.apk.sha256` do sprawdzenia pliku. Wymagania: Android 5.0 (API 21) lub nowszy, mikrofon.
+Każde wydanie zawiera `PencilTune.apk.sha256` do sprawdzenia pliku. Wymagania: Android 5.0 (API 21) lub nowszy, mikrofon.
 
 ## 🪶 Lekki
 
@@ -70,29 +74,29 @@ Mikrofon działa tylko wtedy, gdy tuner jest na ekranie. Nic nie jest nagrywane,
 
 ## ❓ Najczęstsze pytania
 
-**Czy LiteTuner naprawdę jest darmowy i bez reklam?**
+**Czy PencilTune naprawdę jest darmowy i bez reklam?**
 Tak. Bez reklam, zakupów w aplikacji, kont i statystyk.
 
 **Jakie są dźwięki standardowego stroju gitary?**
 Od najgrubszej do najcieńszej struny: **E2 (82,41 Hz), A2 (110,00 Hz), D3 (146,83 Hz), G3 (196,00 Hz), H3 / B3 (246,94 Hz), E4 (329,63 Hz)** przy A4 = 440 Hz. W Drop D szósta struna schodzi do D2 (73,42 Hz). (Aplikacja używa zapisu angielskiego, czyli B zamiast H.)
 
-**Jak nastroić gitarę z LiteTuner?**
+**Jak nastroić gitarę z PencilTune?**
 Otwórz aplikację i szarpnij strunę. Jeśli linia jest pod zielonym pasem, struna jest za nisko: dokręć ją. Jeśli nad nim, jest za wysoko: poluzuj. Gdy jest nastrojona, robi się zielona i słychać krótki sygnał.
 
 **Czy nastroję nim bas, ukulele albo skrzypce?**
 Tak. Bas standard E1 A1 D2 G2, ukulele G4 C4 E4 A4, skrzypce G3 D4 A4 E5. Tryb chromatyczny pokazuje najbliższy dźwięk dla każdego instrumentu.
 
 **Czy działa offline? Czy jest w Google Play?**
-Strojenie działa całkowicie offline. Aplikacja jest udostępniana jako podpisany APK na [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) i stamtąd się aktualizuje.
+Strojenie działa całkowicie offline. Aplikacja jest udostępniana jako podpisany APK na [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest) i stamtąd się aktualizuje.
 
 **Czy to dobra alternatywa dla GuitarTuna?**
-Jeśli chcesz szybki, malutki tuner bez reklam zamiast lekcji i gier — tak. LiteTuner to niezależny projekt, niezwiązany z GuitarTuna ani Yousician.
+Jeśli chcesz szybki, malutki tuner bez reklam zamiast lekcji i gier — tak. PencilTune to niezależny projekt, niezwiązany z GuitarTuna ani Yousician.
 
 ## ♥ Wesprzyj projekt
 
 <div align="center">
 
-**LiteTuner jest darmowy i taki pozostanie: bez reklam, śledzenia i zablokowanych funkcji.**<br>
+**PencilTune jest darmowy i taki pozostanie: bez reklam, śledzenia i zablokowanych funkcji.**<br>
 Jeśli ci pomógł, możesz wesprzeć jego rozwój.
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Wesprzyj%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="Wesprzyj The Evilenor" height="52"></a>

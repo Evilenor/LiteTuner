@@ -1,24 +1,28 @@
 
 <div align="center">
 
-# 🎸 LiteTuner: تیونر گیتار رایگان و بدون تبلیغ برای اندروید
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune: تیونر گیتار رایگان و بدون تبلیغ برای اندروید
 
 ### یک تیونر کروماتیک دقیق و زیبا، فقط حدود ۱۰۵ کیلوبایت. هرگز تبلیغ ندارد.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · **فارسی** · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](../../README.md#-light-by-design)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](../../README.md#requirements)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](../../README.md#-private-by-design)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20دانلود%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="دانلود آخرین APK" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20دانلود%20PencilTune.apk-FF5C7A?style=for-the-badge" alt="دانلود آخرین APK" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20حمایت%20مالی-2B2233?style=for-the-badge" alt="حمایت مالی" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="صفحه اصلی تیونر گیتار LiteTuner">
+<img src="../screenshots/signature.png" width="31%" alt="صفحه اصلی تیونر گیتار PencilTune">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="کوک سیم مِی (E) بم">
 &nbsp;
@@ -28,7 +32,7 @@
 
 <div dir="rtl">
 
-**LiteTuner** یک برنامهٔ **تیونر گیتار (کوک گیتار) برای اندروید** است؛ رایگان، بدون تبلیغ، بدون حساب کاربری و بدون ردیابی. این برنامه یک **تیونر کروماتیک** دقیق است که **باس، یوکللی، ویولن، ویولا، ویولن سل، بانجو، ماندولین و عود** را هم کوک می‌کند و کوک‌های استاندارد، **Drop D، DADGAD، کوک‌های باز و گیتار ۷ سیم** را دارد. با میکروفون گوش می‌دهد، نشان می‌دهد هر سیم چند سنت (cent) زیر یا بالاتر از نت درست است و می‌تواند نت مرجع هر سیم را پخش کند تا **با گوش کوک کنید**. حجم کل برنامه حدود ۱۰۵ کیلوبایت است، فوری باز می‌شود و روی اندروید ۵٫۰ به بالا اجرا می‌شود؛ جایگزینی سبک برای برنامه‌های سنگینی مثل **GuitarTuna**.
+**PencilTune** یک برنامهٔ **تیونر گیتار (کوک گیتار) برای اندروید** است؛ رایگان، بدون تبلیغ، بدون حساب کاربری و بدون ردیابی. این برنامه یک **تیونر کروماتیک** دقیق است که **باس، یوکللی، ویولن، ویولا، ویولن سل، بانجو، ماندولین و عود** را هم کوک می‌کند و کوک‌های استاندارد، **Drop D، DADGAD، کوک‌های باز و گیتار ۷ سیم** را دارد. با میکروفون گوش می‌دهد، نشان می‌دهد هر سیم چند سنت (cent) زیر یا بالاتر از نت درست است و می‌تواند نت مرجع هر سیم را پخش کند تا **با گوش کوک کنید**. حجم کل برنامه حدود ۱۰۵ کیلوبایت است، فوری باز می‌شود و روی اندروید ۵٫۰ به بالا اجرا می‌شود؛ جایگزینی سبک برای برنامه‌های سنگینی مثل **GuitarTuna**.
 
 > رابط برنامه انگلیسی است و استفاده از آن بسیار ساده است: باز کنید، یک سیم بزنید و نشانگر را ببینید.
 
@@ -57,11 +61,11 @@
 
 ## 📲 نصب
 
-1. روی گوشی [آخرین نسخه](https://github.com/Evilenor/LiteTuner/releases/latest) را باز کنید.
-2. فایل **`LiteTuner.apk`** را دانلود و باز کنید. اندروید یک بار اجازهٔ نصب از مرورگر یا مدیر فایل را می‌پرسد.
+1. روی گوشی [آخرین نسخه](https://github.com/Evilenor/PencilTune/releases/latest) را باز کنید.
+2. فایل **`PencilTune.apk`** را دانلود و باز کنید. اندروید یک بار اجازهٔ نصب از مرورگر یا مدیر فایل را می‌پرسد.
 3. به میکروفون اجازه بدهید و یک سیم بزنید.
 
-هر نسخه فایل `LiteTuner.apk.sha256` را هم دارد تا دانلود را بررسی کنید. پیش‌نیاز: اندروید ۵٫۰ (API 21) یا بالاتر با میکروفون.
+هر نسخه فایل `PencilTune.apk.sha256` را هم دارد تا دانلود را بررسی کنید. پیش‌نیاز: اندروید ۵٫۰ (API 21) یا بالاتر با میکروفون.
 
 ## 🪶 سبک و کم‌حجم
 
@@ -73,7 +77,7 @@
 
 ## ❓ پرسش‌های متداول
 
-**آیا LiteTuner واقعاً رایگان و بدون تبلیغ است؟**
+**آیا PencilTune واقعاً رایگان و بدون تبلیغ است؟**
 بله. نه تبلیغ دارد، نه خرید درون‌برنامه‌ای، نه حساب کاربری و نه آمارگیری.
 
 **نت‌های کوک استاندارد گیتار چیست؟**
@@ -86,10 +90,10 @@
 بله. باس استاندارد E1 A1 D2 G2، یوکللی G4 C4 E4 A4، ویولن G3 D4 A4 E5 و عود با کوک عربی C F A D G C. حالت کروماتیک برای هر ساز دیگری نزدیک‌ترین نت را نشان می‌دهد.
 
 **آیا بدون اینترنت کار می‌کند؟ در Google Play هست؟**
-کوک کردن کاملاً آفلاین کار می‌کند. برنامه به‌صورت APK امضاشده در [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) منتشر می‌شود و از همان‌جا خودش را به‌روز می‌کند.
+کوک کردن کاملاً آفلاین کار می‌کند. برنامه به‌صورت APK امضاشده در [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest) منتشر می‌شود و از همان‌جا خودش را به‌روز می‌کند.
 
 **آیا جایگزین خوبی برای GuitarTuna است؟**
-اگر به‌جای درس و بازی، یک تیونر سریع، کوچک و بدون تبلیغ می‌خواهید، بله. LiteTuner پروژه‌ای مستقل است و با GuitarTuna یا Yousician ارتباطی ندارد.
+اگر به‌جای درس و بازی، یک تیونر سریع، کوچک و بدون تبلیغ می‌خواهید، بله. PencilTune پروژه‌ای مستقل است و با GuitarTuna یا Yousician ارتباطی ندارد.
 
 ## ♥ از پروژه حمایت کنید
 
@@ -97,7 +101,7 @@
 
 <div align="center">
 
-**LiteTuner رایگان است و رایگان می‌ماند: بدون تبلیغ، بدون ردیابی، بدون قابلیت قفل‌شده.**<br>
+**PencilTune رایگان است و رایگان می‌ماند: بدون تبلیغ، بدون ردیابی، بدون قابلیت قفل‌شده.**<br>
 اگر به کارتان آمد، می‌توانید از توسعه‌دهنده حمایت کنید.
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20حمایت%20از%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="حمایت از The Evilenor" height="52"></a>

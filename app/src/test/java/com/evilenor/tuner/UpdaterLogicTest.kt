@@ -51,19 +51,19 @@ class UpdaterLogicTest {
 
     @Test
     fun allowedUrls() {
-        assertTrue(Updater.isAllowedUpdateUrl("https://github.com/Evilenor/LiteTuner/releases/download/v1.2.0/LiteTuner.apk"))
-        assertTrue(Updater.isAllowedUpdateUrl("https://api.github.com/repos/Evilenor/LiteTuner/releases/latest"))
-        assertTrue(Updater.isAllowedUpdateUrl("https://objects.githubusercontent.com/abc/LiteTuner.apk"))
-        assertTrue(Updater.isAllowedUpdateUrl("https://raw.githubusercontent.com/Evilenor/LiteTuner/main/x"))
+        assertTrue(Updater.isAllowedUpdateUrl("https://github.com/Evilenor/PencilTune/releases/download/v1.2.0/PencilTune.apk"))
+        assertTrue(Updater.isAllowedUpdateUrl("https://api.github.com/repos/Evilenor/PencilTune/releases/latest"))
+        assertTrue(Updater.isAllowedUpdateUrl("https://objects.githubusercontent.com/abc/PencilTune.apk"))
+        assertTrue(Updater.isAllowedUpdateUrl("https://raw.githubusercontent.com/Evilenor/PencilTune/main/x"))
     }
 
     @Test
     fun blockedUrls() {
-        assertFalse(Updater.isAllowedUpdateUrl("http://github.com/Evilenor/LiteTuner/releases/download/v1.2.0/LiteTuner.apk"))
-        assertFalse(Updater.isAllowedUpdateUrl("https://evil.com/LiteTuner.apk"))
-        assertFalse(Updater.isAllowedUpdateUrl("https://github.com.evil.com/LiteTuner.apk"))
-        assertFalse(Updater.isAllowedUpdateUrl("https://sub.github.com/LiteTuner.apk"))
-        assertFalse(Updater.isAllowedUpdateUrl("ftp://github.com/LiteTuner.apk"))
+        assertFalse(Updater.isAllowedUpdateUrl("http://github.com/Evilenor/PencilTune/releases/download/v1.2.0/PencilTune.apk"))
+        assertFalse(Updater.isAllowedUpdateUrl("https://evil.com/PencilTune.apk"))
+        assertFalse(Updater.isAllowedUpdateUrl("https://github.com.evil.com/PencilTune.apk"))
+        assertFalse(Updater.isAllowedUpdateUrl("https://sub.github.com/PencilTune.apk"))
+        assertFalse(Updater.isAllowedUpdateUrl("ftp://github.com/PencilTune.apk"))
         assertFalse(Updater.isAllowedUpdateUrl("not a url"))
         assertFalse(Updater.isAllowedUpdateUrl(""))
     }

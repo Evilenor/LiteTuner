@@ -31,7 +31,7 @@ class MaxHeightScroll(ctx: Context, private val maxPx: Int) : ScrollView(ctx) {
 /** A bottom sheet built in code, in the colours of the current theme. Used for every picker and message. */
 class Sheet(private val ctx: Context, bottomInset: Int) {
 
-    private val dlg = Dialog(ctx, R.style.Theme_LiteTuner_Sheet)
+    private val dlg = Dialog(ctx, R.style.Theme_PencilTune_Sheet)
     val body = LinearLayout(ctx)
     private val root = LinearLayout(ctx)
 

@@ -1,23 +1,27 @@
 <div align="center">
 
-# 🎸 LiteTuner: бесплатный тюнер для гитары на Android без рекламы
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune: бесплатный тюнер для гитары на Android без рекламы
 
 ### Точный и красивый хроматический тюнер размером около 105 КБ. Никакой рекламы.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · **Русский** · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](#-лёгкий)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-установка)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](#-конфиденциальность)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20Скачать%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="Скачать APK" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20Скачать%20PencilTune.apk-FF5C7A?style=for-the-badge" alt="Скачать APK" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Поддержать-2B2233?style=for-the-badge" alt="Поддержать" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="Главный экран гитарного тюнера LiteTuner">
+<img src="../screenshots/signature.png" width="31%" alt="Главный экран гитарного тюнера PencilTune">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="Настройка шестой струны (Ми)">
 &nbsp;
@@ -25,7 +29,7 @@
 
 </div>
 
-**LiteTuner** — это **бесплатный тюнер для гитары на Android** (приложение для настройки гитары) без рекламы, без регистрации и без слежки. Это точный **хроматический тюнер**, который также настраивает **бас-гитару, укулеле, скрипку, альт, виолончель, банджо, мандолину и уд**, со стандартным строем, **Drop D, DADGAD, открытыми строями и 7-струнной гитарой**. Он слушает через микрофон, показывает, на сколько центов каждая струна выше или ниже нужного, и может сыграть эталонную ноту каждой струны, чтобы вы могли **настроить гитару на слух**. Всё приложение весит около 105 КБ, запускается мгновенно и работает на Android 5.0 и новее — лёгкая альтернатива тяжёлым тюнерам вроде GuitarTuna.
+**PencilTune** — это **бесплатный тюнер для гитары на Android** (приложение для настройки гитары) без рекламы, без регистрации и без слежки. Это точный **хроматический тюнер**, который также настраивает **бас-гитару, укулеле, скрипку, альт, виолончель, банджо, мандолину и уд**, со стандартным строем, **Drop D, DADGAD, открытыми строями и 7-струнной гитарой**. Он слушает через микрофон, показывает, на сколько центов каждая струна выше или ниже нужного, и может сыграть эталонную ноту каждой струны, чтобы вы могли **настроить гитару на слух**. Всё приложение весит около 105 КБ, запускается мгновенно и работает на Android 5.0 и новее — лёгкая альтернатива тяжёлым тюнерам вроде GuitarTuna.
 
 > Интерфейс приложения на английском и очень простой: открыли, дёрнули струну, посмотрели.
 
@@ -54,11 +58,11 @@
 
 ## 📲 Установка
 
-1. Откройте [последнюю версию](https://github.com/Evilenor/LiteTuner/releases/latest) на телефоне.
-2. Скачайте **`LiteTuner.apk`** и откройте. Android один раз спросит разрешение на установку.
+1. Откройте [последнюю версию](https://github.com/Evilenor/PencilTune/releases/latest) на телефоне.
+2. Скачайте **`PencilTune.apk`** и откройте. Android один раз спросит разрешение на установку.
 3. Разрешите доступ к микрофону и дёрните струну.
 
-В каждом релизе есть `LiteTuner.apk.sha256` для проверки файла. Требования: Android 5.0 (API 21) или новее, микрофон.
+В каждом релизе есть `PencilTune.apk.sha256` для проверки файла. Требования: Android 5.0 (API 21) или новее, микрофон.
 
 ## 🪶 Лёгкий
 
@@ -70,29 +74,29 @@
 
 ## ❓ Частые вопросы
 
-**LiteTuner правда бесплатный и без рекламы?**
+**PencilTune правда бесплатный и без рекламы?**
 Да. Никакой рекламы, покупок внутри приложения, аккаунтов и аналитики.
 
 **Какие ноты у стандартного строя гитары?**
 От самой толстой струны к самой тонкой: **Ми / E2 (82,41 Гц), Ля / A2 (110,00 Гц), Ре / D3 (146,83 Гц), Соль / G3 (196,00 Гц), Си / B3 (246,94 Гц), Ми / E4 (329,63 Гц)** при A4 = 440 Гц. В Drop D шестая струна опускается до Ре / D2 (73,42 Гц).
 
-**Как настроить гитару с LiteTuner?**
+**Как настроить гитару с PencilTune?**
 Откройте приложение и дёрните струну. Если линия ниже зелёной полосы — струна занижена, подтяните её. Если выше — завышена, ослабьте. Когда струна строит, она становится зелёной и звучит короткий сигнал.
 
 **Можно ли настроить бас, укулеле или скрипку?**
 Да. Бас стандарт E1 A1 D2 G2, укулеле G4 C4 E4 A4, скрипка G3 D4 A4 E5. Хроматический режим показывает ближайшую ноту для любого инструмента.
 
 **Работает без интернета? Есть в Google Play?**
-Настройка работает полностью офлайн. Приложение распространяется как подписанный APK на [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) и обновляется оттуда.
+Настройка работает полностью офлайн. Приложение распространяется как подписанный APK на [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest) и обновляется оттуда.
 
 **Это хорошая замена GuitarTuna?**
-Если вам нужен быстрый, крошечный тюнер без рекламы, а не уроки и игры, — да. LiteTuner — независимый проект, не связанный с GuitarTuna и Yousician.
+Если вам нужен быстрый, крошечный тюнер без рекламы, а не уроки и игры, — да. PencilTune — независимый проект, не связанный с GuitarTuna и Yousician.
 
 ## ♥ Поддержать проект
 
 <div align="center">
 
-**LiteTuner бесплатный и останется таким: без рекламы, слежки и платных функций.**<br>
+**PencilTune бесплатный и останется таким: без рекламы, слежки и платных функций.**<br>
 Если он вам помог, вы можете поддержать разработку.
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Поддержать%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="Поддержать The Evilenor" height="52"></a>

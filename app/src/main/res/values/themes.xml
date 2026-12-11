@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Everything is drawn in code from Palette.kt; the theme only sets the window colours seen while the app starts. -->
-    <style name="Theme.LiteTuner" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.PencilTune" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -10,7 +10,7 @@
     </style>
 
     <!-- Bottom sheet used for every picker and message. -->
-    <style name="Theme.LiteTuner.Sheet" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+    <style name="Theme.PencilTune.Sheet" parent="@android:style/Theme.Material.Dialog.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowAnimationStyle">@style/SheetAnim</item>
         <item name="android:backgroundDimEnabled">true</item>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">LiteTuner</string>
+    <string name="app_name" translatable="false">PencilTune</string>
 
     <!-- tuner screen -->
     <string name="hint_play">Play a string</string>
@@ -112,10 +112,10 @@
     <string name="check_now">Check</string>
     <string name="set_version">Version %1$s</string>
     <string name="set_source">Source code</string>
-    <string name="donate_button">Support LiteTuner</string>
+    <string name="donate_button">Support PencilTune</string>
     <string name="donate_sub">Free, no ads, no tracking. Kept alive by you.</string>
-    <string name="about">About LiteTuner</string>
-    <string name="about_message">LiteTuner %1$s\n\nA tiny, fast, precise tuner. It opens already listening, finds the string by itself and tells you when it is in tune.\n\nNo ads, no account, no tracking. The microphone is used only while the tuner is on screen and nothing is recorded or sent anywhere.\n\nMade by The Evilenor.\n© 2026 Evilenor. All rights reserved.</string>
+    <string name="about">About PencilTune</string>
+    <string name="about_message">PencilTune %1$s\n\nA tiny, fast, precise tuner. It opens already listening, finds the string by itself and tells you when it is in tune.\n\nNo ads, no account, no tracking. The microphone is used only while the tuner is on screen and nothing is recorded or sent anywhere.\n\nMade by The Evilenor.\n© 2026 Evilenor. All rights reserved.</string>
     <string name="footer">made with ♥ by The Evilenor</string>
 
     <!-- updates -->
@@ -128,7 +128,7 @@
     <string name="update_failed">Update failed. Try again</string>
     <string name="update_checking">Checking…</string>
     <string name="update_tap_notes">Tap to see what is new</string>
-    <string name="update_allow">Allow LiteTuner to install the update, then come back</string>
+    <string name="update_allow">Allow PencilTune to install the update, then come back</string>
     <string name="update_check_failed">Could not reach GitHub</string>
     <string name="update_up_to_date">You have the latest version (%1$s)</string>
     <string name="whats_new">What is new in %1$s</string>

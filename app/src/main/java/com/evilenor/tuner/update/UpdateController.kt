@@ -155,7 +155,7 @@ class UpdateController(private val act: Activity, private val onChange: () -> Un
                         )
                         break
                     } catch (t: Throwable) {
-                        Log.w("LiteTuner", "update download failed (attempt ${attempt + 1})", t)
+                        Log.w("PencilTune", "update download failed (attempt ${attempt + 1})", t)
                         if (act.isFinishing || cancelling) break
                         try { Thread.sleep(1500) } catch (_: InterruptedException) { break }
                     }

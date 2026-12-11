@@ -13,5 +13,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "LiteTuner"
+rootProject.name = "PencilTune"
 include(":app")

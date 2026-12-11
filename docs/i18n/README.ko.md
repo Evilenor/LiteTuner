@@ -1,24 +1,28 @@
 
 <div align="center">
 
-# 🎸 LiteTuner: 안드로이드용 무료, 광고 없는 기타 튜너
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune: 안드로이드용 무료, 광고 없는 기타 튜너
 
 ### 정확하고 보기 좋은 크로매틱 튜너, 용량은 약 105 KB. 광고는 절대 없습니다.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · **한국어** · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](../../README.md#-light-by-design)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](../../README.md#requirements)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](../../README.md#-private-by-design)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20LiteTuner.apk%20다운로드-FF5C7A?style=for-the-badge" alt="최신 APK 다운로드" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20PencilTune.apk%20다운로드-FF5C7A?style=for-the-badge" alt="최신 APK 다운로드" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20후원하기-2B2233?style=for-the-badge" alt="후원하기" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="LiteTuner 기타 튜너 메인 화면">
+<img src="../screenshots/signature.png" width="31%" alt="PencilTune 기타 튜너 메인 화면">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="낮은 E 줄 튜닝 중">
 &nbsp;
@@ -26,7 +30,7 @@
 
 </div>
 
-**LiteTuner**는 광고, 계정, 추적이 없는 무료 **안드로이드 기타 튜너 앱**입니다. 정확한 **크로매틱 튜너**이면서 **베이스, 우쿨렐레, 바이올린, 비올라, 첼로, 밴조, 만돌린, 우드**도 튜닝할 수 있고, 스탠다드, **드롭 D, DADGAD, 오픈 튜닝, 7현 기타**를 지원합니다. 마이크로 소리를 듣고 각 줄이 몇 센트(cent) 높거나 낮은지 보여 주며, 각 줄의 기준음을 들려주어 **귀로 튜닝**할 수도 있습니다. 앱 전체가 약 105 KB로, 바로 실행되고 안드로이드 5.0 이상에서 동작하므로 **GuitarTuna 같은 무거운 튜너 앱의 가벼운 대안**입니다.
+**PencilTune**은 광고, 계정, 추적이 없는 무료 **안드로이드 기타 튜너 앱**입니다. 정확한 **크로매틱 튜너**이면서 **베이스, 우쿨렐레, 바이올린, 비올라, 첼로, 밴조, 만돌린, 우드**도 튜닝할 수 있고, 스탠다드, **드롭 D, DADGAD, 오픈 튜닝, 7현 기타**를 지원합니다. 마이크로 소리를 듣고 각 줄이 몇 센트(cent) 높거나 낮은지 보여 주며, 각 줄의 기준음을 들려주어 **귀로 튜닝**할 수도 있습니다. 앱 전체가 약 105 KB로, 바로 실행되고 안드로이드 5.0 이상에서 동작하므로 **GuitarTuna 같은 무거운 튜너 앱의 가벼운 대안**입니다.
 
 > 앱 화면은 영어이지만 사용법은 아주 간단합니다. 앱을 열고, 줄을 하나 튕기고, 표시를 보세요.
 
@@ -55,11 +59,11 @@
 
 ## 📲 설치 방법
 
-1. 휴대폰에서 [최신 릴리스](https://github.com/Evilenor/LiteTuner/releases/latest)를 엽니다.
-2. **`LiteTuner.apk`**를 내려받아 실행합니다. 안드로이드가 브라우저나 파일 관리자에서의 설치 허용 여부를 한 번 묻습니다.
+1. 휴대폰에서 [최신 릴리스](https://github.com/Evilenor/PencilTune/releases/latest)를 엽니다.
+2. **`PencilTune.apk`**를 내려받아 실행합니다. 안드로이드가 브라우저나 파일 관리자에서의 설치 허용 여부를 한 번 묻습니다.
 3. 마이크 권한을 허용하고 줄을 튕겨 보세요.
 
-모든 릴리스에는 다운로드 검증용 `LiteTuner.apk.sha256` 파일이 함께 있습니다. 요구 사항: 마이크가 있는 안드로이드 5.0(API 21) 이상.
+모든 릴리스에는 다운로드 검증용 `PencilTune.apk.sha256` 파일이 함께 있습니다. 요구 사항: 마이크가 있는 안드로이드 5.0(API 21) 이상.
 
 ## 🪶 가볍게 설계
 
@@ -71,7 +75,7 @@
 
 ## ❓ 자주 묻는 질문
 
-**LiteTuner는 정말 무료이고 광고가 없나요?**
+**PencilTune은 정말 무료이고 광고가 없나요?**
 네. 광고, 인앱 결제, 계정, 분석 도구가 없습니다.
 
 **기타 스탠다드 튜닝의 음은 무엇인가요?**
@@ -84,16 +88,16 @@
 네. 베이스 스탠다드 E1 A1 D2 G2, 우쿨렐레 G4 C4 E4 A4, 바이올린 G3 D4 A4 E5, 우드는 아랍식 C F A D G C입니다. 크로매틱 모드는 어떤 악기든 가장 가까운 음을 보여 줍니다.
 
 **오프라인에서도 되나요? Google Play에 있나요?**
-튜닝은 완전히 오프라인으로 작동합니다. 앱은 서명된 APK로 [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest)에서 배포되며 그곳에서 스스로 업데이트합니다.
+튜닝은 완전히 오프라인으로 작동합니다. 앱은 서명된 APK로 [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest)에서 배포되며 그곳에서 스스로 업데이트합니다.
 
 **GuitarTuna의 좋은 대안인가요?**
-레슨이나 게임보다 빠르고 아주 작은 광고 없는 튜너가 필요하다면 그렇습니다. LiteTuner는 독립 프로젝트이며 GuitarTuna나 Yousician과 관련이 없습니다.
+레슨이나 게임보다 빠르고 아주 작은 광고 없는 튜너가 필요하다면 그렇습니다. PencilTune은 독립 프로젝트이며 GuitarTuna나 Yousician과 관련이 없습니다.
 
 ## ♥ 프로젝트 후원
 
 <div align="center">
 
-**LiteTuner는 무료이며 앞으로도 무료입니다. 광고 없음, 추적 없음, 잠긴 기능 없음.**<br>
+**PencilTune은 무료이며 앞으로도 무료입니다. 광고 없음, 추적 없음, 잠긴 기능 없음.**<br>
 도움이 되었다면 개발자를 응원해 주세요.
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20The%20Evilenor%20후원하기-FF5C7A?style=for-the-badge" alt="The Evilenor 후원하기" height="52"></a>

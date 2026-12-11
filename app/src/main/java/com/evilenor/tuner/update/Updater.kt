@@ -23,11 +23,11 @@ import java.security.MessageDigest
  */
 object Updater {
 
-    private const val REPO = "Evilenor/LiteTuner"
+    private const val REPO = "Evilenor/PencilTune"
     private const val API_BASE = "https://api.github.com/repos/$REPO/releases"
     private const val DL_BASE = "https://github.com/$REPO/releases/download"
-    private const val APK_NAME = "LiteTuner.apk"
-    private const val UA = "LiteTuner-Updater"
+    private const val APK_NAME = "PencilTune.apk"
+    private const val UA = "PencilTune-Updater"
     private const val MAX_APK_BYTES = 20L * 1024 * 1024
     /** Slowest acceptable download: readTimeout is per read, so without this a slow drip could run forever. */
     private const val MAX_DOWNLOAD_MS = 10 * 60 * 1000L
@@ -100,7 +100,7 @@ object Updater {
 
     /** The APK we already downloaded for [info], if it is still there and still valid. Otherwise null. */
     fun readyFile(ctx: Context, info: Info): File? {
-        val f = File(updateDir(ctx), "LiteTuner-${info.version}.apk")
+        val f = File(updateDir(ctx), "PencilTune-${info.version}.apk")
         if (!f.isFile) return null
         // Fail closed: a download whose size or checksum is unknown (e.g. saved by an older
         // version) is never trusted — it is deleted and downloaded again, verified, instead.
@@ -122,7 +122,7 @@ object Updater {
         val p = loadPending(ctx)
         if (p != null && compare(p.version, cur) <= 0) clearPending(ctx)
         updateDir(ctx).listFiles()?.forEach { f ->
-            val v = f.name.removePrefix("LiteTuner-").removeSuffix(".part").removeSuffix(".apk")
+            val v = f.name.removePrefix("PencilTune-").removeSuffix(".part").removeSuffix(".apk")
             if (compare(v, cur) <= 0) f.delete()
         }
     }
@@ -258,10 +258,10 @@ object Updater {
         if (sha == null || !isValidSha256(sha) || info.size <= 0) throw IOException("Update cannot be verified")
         val dir = updateDir(ctx)
         dir.listFiles()?.forEach {
-            if (it.name.endsWith(".part") || (it.name.endsWith(".apk") && it.name != "LiteTuner-${info.version}.apk")) it.delete()
+            if (it.name.endsWith(".part") || (it.name.endsWith(".apk") && it.name != "PencilTune-${info.version}.apk")) it.delete()
         }
-        val part = File(dir, "LiteTuner-${info.version}.apk.part")
-        val out = File(dir, "LiteTuner-${info.version}.apk")
+        val part = File(dir, "PencilTune-${info.version}.apk.part")
+        val out = File(dir, "PencilTune-${info.version}.apk")
         out.delete()
         val md = MessageDigest.getInstance("SHA-256")
         val c = openConnected(info.apkUrl)
@@ -318,7 +318,7 @@ object Updater {
         val pi = ctx.packageManager.getPackageArchiveInfo(out.path, signingFlags())
         if (pi == null || pi.packageName != ctx.packageName) {
             out.delete()
-            throw IOException("Not a LiteTuner package")
+            throw IOException("Not a PencilTune package")
         }
         if (compare(pi.versionName ?: "0", installedVersion(ctx)) <= 0) {
             out.delete()

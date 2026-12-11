@@ -1,24 +1,28 @@
 
 <div align="center">
 
-# 🎸 LiteTuner: موالف جيتار مجاني بلا إعلانات لأندرويد
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune: موالف جيتار مجاني بلا إعلانات لأندرويد
 
 ### موالف كروماتي دقيق وجميل بحجم 105 كيلوبايت تقريباً. بلا إعلانات أبداً.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · **العربية** · [فارسی](README.fa.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](../../README.md#-light-by-design)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](../../README.md#requirements)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](../../README.md#-private-by-design)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20تحميل%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="تحميل أحدث ملف APK" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20تحميل%20PencilTune.apk-FF5C7A?style=for-the-badge" alt="تحميل أحدث ملف APK" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20تبرّع-2B2233?style=for-the-badge" alt="تبرّع" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="الشاشة الرئيسية لموالف الجيتار LiteTuner">
+<img src="../screenshots/signature.png" width="31%" alt="الشاشة الرئيسية لموالف الجيتار PencilTune">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="ضبط وتر مي (E) الغليظ">
 &nbsp;
@@ -28,7 +32,7 @@
 
 <div dir="rtl">
 
-**LiteTuner** تطبيق **موالف جيتار لأندرويد** مجاني، بلا إعلانات وبلا حساب وبلا تتبّع. هو **موالف كروماتي** دقيق يضبط أيضاً **الباص والأوكولي والكمان والفيولا والتشيلو والبانجو والماندولين والعود**، ويضم الضبط القياسي و**Drop D وDADGAD والأوتار المفتوحة وجيتار 7 أوتار**. يستمع عبر الميكروفون، ويُظهر بكم سنت (cent) يزيد كل وتر أو ينقص، ويعزف النغمة المرجعية لكل وتر لتتمكن من **الضبط بالأذن**. حجم التطبيق نحو 105 كيلوبايت، يفتح فوراً ويعمل على أندرويد 5.0 وأحدث، وهو **بديل خفيف لتطبيقات الضبط الثقيلة مثل GuitarTuna**.
+**PencilTune** تطبيق **موالف جيتار لأندرويد** مجاني، بلا إعلانات وبلا حساب وبلا تتبّع. هو **موالف كروماتي** دقيق يضبط أيضاً **الباص والأوكولي والكمان والفيولا والتشيلو والبانجو والماندولين والعود**، ويضم الضبط القياسي و**Drop D وDADGAD والأوتار المفتوحة وجيتار 7 أوتار**. يستمع عبر الميكروفون، ويُظهر بكم سنت (cent) يزيد كل وتر أو ينقص، ويعزف النغمة المرجعية لكل وتر لتتمكن من **الضبط بالأذن**. حجم التطبيق نحو 105 كيلوبايت، يفتح فوراً ويعمل على أندرويد 5.0 وأحدث، وهو **بديل خفيف لتطبيقات الضبط الثقيلة مثل GuitarTuna**.
 
 > واجهة التطبيق بالإنجليزية وطريقة استخدامه بسيطة جداً: افتحه، اعزف وتراً، وانظر إلى المؤشر.
 
@@ -57,11 +61,11 @@
 
 ## 📲 التثبيت
 
-1. افتح [أحدث إصدار](https://github.com/Evilenor/LiteTuner/releases/latest) على هاتفك.
-2. نزّل **`LiteTuner.apk`** وافتحه. سيطلب أندرويد مرة واحدة السماح بالتثبيت من المتصفح أو مدير الملفات.
+1. افتح [أحدث إصدار](https://github.com/Evilenor/PencilTune/releases/latest) على هاتفك.
+2. نزّل **`PencilTune.apk`** وافتحه. سيطلب أندرويد مرة واحدة السماح بالتثبيت من المتصفح أو مدير الملفات.
 3. اسمح بالميكروفون ثم اعزف وتراً.
 
-يتضمن كل إصدار ملف `LiteTuner.apk.sha256` للتحقق من التنزيل. المتطلبات: أندرويد 5.0 (API 21) أو أحدث مع ميكروفون.
+يتضمن كل إصدار ملف `PencilTune.apk.sha256` للتحقق من التنزيل. المتطلبات: أندرويد 5.0 (API 21) أو أحدث مع ميكروفون.
 
 ## 🪶 خفيف بالتصميم
 
@@ -73,7 +77,7 @@
 
 ## ❓ أسئلة شائعة
 
-**هل LiteTuner مجاني فعلاً وبلا إعلانات؟**
+**هل PencilTune مجاني فعلاً وبلا إعلانات؟**
 نعم. لا إعلانات ولا مشتريات داخل التطبيق ولا حساب ولا تحليلات.
 
 **ما نغمات الضبط القياسي للجيتار؟**
@@ -86,10 +90,10 @@
 نعم. الباص القياسي E1 A1 D2 G2، والأوكولي G4 C4 E4 A4، والكمان G3 D4 A4 E5، والعود بالضبط العربي C F A D G C. والوضع الكروماتي يعرض أقرب نغمة لأي آلة.
 
 **هل يعمل دون إنترنت؟ وهل هو على Google Play؟**
-الضبط يعمل دون اتصال بالكامل. يُوزَّع التطبيق كملف APK موقَّع عبر [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) ويُحدِّث نفسه منها.
+الضبط يعمل دون اتصال بالكامل. يُوزَّع التطبيق كملف APK موقَّع عبر [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest) ويُحدِّث نفسه منها.
 
 **هل هو بديل جيد لـ GuitarTuna؟**
-إن أردت موالفاً سريعاً صغيراً بلا إعلانات بدل الدروس والألعاب فنعم. LiteTuner مشروع مستقل وغير تابع لـ GuitarTuna أو Yousician.
+إن أردت موالفاً سريعاً صغيراً بلا إعلانات بدل الدروس والألعاب فنعم. PencilTune مشروع مستقل وغير تابع لـ GuitarTuna أو Yousician.
 
 ## ♥ ادعم المشروع
 
@@ -97,7 +101,7 @@
 
 <div align="center">
 
-**LiteTuner مجاني وسيبقى مجانياً: بلا إعلانات وبلا تتبّع وبلا مزايا مقفلة.**<br>
+**PencilTune مجاني وسيبقى مجانياً: بلا إعلانات وبلا تتبّع وبلا مزايا مقفلة.**<br>
 إن أفادك يمكنك دعم المطوّر.
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20تبرّع%20لـ%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="تبرّع لـ The Evilenor" height="52"></a>

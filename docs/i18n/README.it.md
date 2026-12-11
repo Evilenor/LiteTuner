@@ -1,23 +1,27 @@
 <div align="center">
 
-# 🎸 LiteTuner: accordatore per chitarra gratis per Android, senza pubblicità
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune: accordatore per chitarra gratis per Android, senza pubblicità
 
 ### Un accordatore cromatico preciso e bello in circa 105 KB. Mai pubblicità.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Italiano** · [Русский](README.ru.md) · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](#-leggero)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-installazione)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](#-privacy)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20Scarica%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="Scarica l'APK" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20Scarica%20PencilTune.apk-FF5C7A?style=for-the-badge" alt="Scarica l'APK" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Dona-2B2233?style=for-the-badge" alt="Dona" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="Schermata principale dell'accordatore LiteTuner">
+<img src="../screenshots/signature.png" width="31%" alt="Schermata principale dell'accordatore PencilTune">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="Accordatura della corda di Mi basso">
 &nbsp;
@@ -25,7 +29,7 @@
 
 </div>
 
-**LiteTuner** è un **accordatore per chitarra gratis per Android**, senza pubblicità, senza account e senza tracciamento. È un **accordatore cromatico** preciso che accorda anche **basso, ukulele, violino, viola, violoncello, banjo, mandolino e oud**, con accordatura standard, **Drop D, DADGAD, accordature aperte e chitarra a 7 corde**. Ascolta dal microfono, mostra di quanti cent ogni corda è crescente o calante e può suonare la nota di riferimento di ogni corda per **accordare a orecchio**. L'app intera pesa circa 105 KB, si apre all'istante e funziona da Android 5.0 in su: un'alternativa leggera ad app di accordatura pesanti come GuitarTuna.
+**PencilTune** è un **accordatore per chitarra gratis per Android**, senza pubblicità, senza account e senza tracciamento. È un **accordatore cromatico** preciso che accorda anche **basso, ukulele, violino, viola, violoncello, banjo, mandolino e oud**, con accordatura standard, **Drop D, DADGAD, accordature aperte e chitarra a 7 corde**. Ascolta dal microfono, mostra di quanti cent ogni corda è crescente o calante e può suonare la nota di riferimento di ogni corda per **accordare a orecchio**. L'app intera pesa circa 105 KB, si apre all'istante e funziona da Android 5.0 in su: un'alternativa leggera ad app di accordatura pesanti come GuitarTuna.
 
 > L'interfaccia dell'app è in inglese ed è semplicissima: apri, suoni una corda e guardi.
 
@@ -54,11 +58,11 @@
 
 ## 📲 Installazione
 
-1. Apri l'[ultima versione](https://github.com/Evilenor/LiteTuner/releases/latest) sul telefono.
-2. Scarica **`LiteTuner.apk`** e aprilo. Android chiede una volta il permesso di installare.
+1. Apri l'[ultima versione](https://github.com/Evilenor/PencilTune/releases/latest) sul telefono.
+2. Scarica **`PencilTune.apk`** e aprilo. Android chiede una volta il permesso di installare.
 3. Consenti il microfono e suona una corda.
 
-Ogni versione include `LiteTuner.apk.sha256` per verificare il download. Requisiti: Android 5.0 (API 21) o superiore, con microfono.
+Ogni versione include `PencilTune.apk.sha256` per verificare il download. Requisiti: Android 5.0 (API 21) o superiore, con microfono.
 
 ## 🪶 Leggero
 
@@ -70,29 +74,29 @@ Il microfono si usa solo mentre l'accordatore è sullo schermo. Niente viene reg
 
 ## ❓ Domande frequenti
 
-**LiteTuner è davvero gratis e senza pubblicità?**
+**PencilTune è davvero gratis e senza pubblicità?**
 Sì. Niente pubblicità, niente acquisti in-app, niente account, niente statistiche.
 
 **Quali sono le note dell'accordatura standard della chitarra?**
 Dalla corda più spessa alla più sottile: **Mi / E2 (82,41 Hz), La / A2 (110,00 Hz), Re / D3 (146,83 Hz), Sol / G3 (196,00 Hz), Si / B3 (246,94 Hz), Mi / E4 (329,63 Hz)**, con La = 440 Hz. In Drop D la sesta corda scende a Re / D2 (73,42 Hz).
 
-**Come accordo la chitarra con LiteTuner?**
+**Come accordo la chitarra con PencilTune?**
 Apri l'app e suona una corda. Se la linea è sotto la fascia verde la corda è calante: tendila. Se è sopra è crescente: allentala. Quando è intonata diventa verde e senti un breve suono.
 
 **Si può accordare basso, ukulele o violino?**
 Sì. Basso standard E1 A1 D2 G2, ukulele G4 C4 E4 A4, violino G3 D4 A4 E5. La modalità cromatica mostra la nota più vicina per qualsiasi strumento.
 
 **Funziona offline? È su Google Play?**
-L'accordatura funziona completamente offline. L'app è distribuita come APK firmato su [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) e si aggiorna da lì.
+L'accordatura funziona completamente offline. L'app è distribuita come APK firmato su [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest) e si aggiorna da lì.
 
 **È una buona alternativa a GuitarTuna?**
-Se vuoi un accordatore veloce, minuscolo e senza pubblicità invece di lezioni e giochi, sì. LiteTuner è un progetto indipendente e non è collegato a GuitarTuna né a Yousician.
+Se vuoi un accordatore veloce, minuscolo e senza pubblicità invece di lezioni e giochi, sì. PencilTune è un progetto indipendente e non è collegato a GuitarTuna né a Yousician.
 
 ## ♥ Sostieni il progetto
 
 <div align="center">
 
-**LiteTuner è gratis e lo resterà: niente pubblicità, niente tracciamento, nessuna funzione bloccata.**<br>
+**PencilTune è gratis e lo resterà: niente pubblicità, niente tracciamento, nessuna funzione bloccata.**<br>
 Se ti è stato utile, puoi sostenerne lo sviluppo.
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Sostieni%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="Sostieni The Evilenor" height="52"></a>

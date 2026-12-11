@@ -1,4 +1,12 @@
-# LiteTuner Changelog
+# PencilTune Changelog
+
+## 1.7.0 - 2026-12-11
+LiteTuner is now **PencilTune**, with a new icon.
+
+- Changed: new name, **PencilTune**. Same app and package (`com.evilenor.tuner`), so it updates in place and keeps your settings.
+- New: app icon. A guitar pick on graph paper, where the pencil draws a wavering note that settles onto the green in-tune line. Includes a themed icon (Android 13+) and a version for Android 5 to 7.
+- Release files are now `PencilTune.apk`; a `LiteTuner.apk` copy is still published so installed copies keep updating.
+- Repository: renamed to `Evilenor/PencilTune`; new logo, banner and screenshots.
 
 ## 1.6.1 - 2026-12-11
 Sound works now.

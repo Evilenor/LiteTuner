@@ -11,7 +11,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.LiteTuner">
+        android:theme="@style/Theme.PencilTune">
 
         <activity
             android:name=".MainActivity"
@@ -34,7 +34,7 @@
             android:screenOrientation="portrait" />
         <activity android:name=".DiagActivity" android:exported="false" android:screenOrientation="portrait" />
 
-        <!-- Quick Settings tile: pull down the shade, tap LiteTuner, the tuner is already listening. API 24+. -->
+        <!-- Quick Settings tile: pull down the shade, tap PencilTune, the tuner is already listening. API 24+. -->
         <service
             android:name=".TunerTileService"
             android:exported="true"

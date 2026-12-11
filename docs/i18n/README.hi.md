@@ -1,24 +1,28 @@
 
 <div align="center">
 
-# 🎸 LiteTuner: Android के लिए मुफ़्त, बिना विज्ञापन वाला गिटार ट्यूनर
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune: Android के लिए मुफ़्त, बिना विज्ञापन वाला गिटार ट्यूनर
 
 ### सटीक और सुंदर क्रोमैटिक ट्यूनर, सिर्फ़ लगभग 105 KB में। कभी कोई विज्ञापन नहीं।
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · **हिन्दी** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](../../README.md#-light-by-design)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](../../README.md#requirements)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](../../README.md#-private-by-design)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20LiteTuner.apk%20डाउनलोड%20करें-FF5C7A?style=for-the-badge" alt="नवीनतम APK डाउनलोड करें" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20PencilTune.apk%20डाउनलोड%20करें-FF5C7A?style=for-the-badge" alt="नवीनतम APK डाउनलोड करें" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20दान%20करें-2B2233?style=for-the-badge" alt="दान करें" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="LiteTuner गिटार ट्यूनर की मुख्य स्क्रीन">
+<img src="../screenshots/signature.png" width="31%" alt="PencilTune गिटार ट्यूनर की मुख्य स्क्रीन">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="मोटी E तार की ट्यूनिंग">
 &nbsp;
@@ -26,7 +30,7 @@
 
 </div>
 
-**LiteTuner** एक मुफ़्त **Android गिटार ट्यूनर ऐप** है: न विज्ञापन, न अकाउंट, न ट्रैकिंग। यह एक सटीक **क्रोमैटिक ट्यूनर** है जो **बास, यूकूलेले, वायलिन, वायोला, चेलो, बैंजो, मैंडोलिन और ऊद** को भी ट्यून करता है, और इसमें स्टैंडर्ड, **Drop D, DADGAD, ओपन ट्यूनिंग और 7-स्ट्रिंग गिटार** शामिल हैं। यह माइक्रोफ़ोन से सुनता है, हर तार कितने सेंट (cent) ऊँचा या नीचा है यह दिखाता है, और हर तार की रेफ़रेंस नोट बजाकर **कान से ट्यूनिंग** करने देता है। पूरा ऐप लगभग 105 KB का है, तुरंत खुलता है और Android 5.0 व उसके बाद के वर्ज़न पर चलता है, इसलिए यह **GuitarTuna जैसे भारी ट्यूनर ऐप का हल्का विकल्प** है।
+**PencilTune** एक मुफ़्त **Android गिटार ट्यूनर ऐप** है: न विज्ञापन, न अकाउंट, न ट्रैकिंग। यह एक सटीक **क्रोमैटिक ट्यूनर** है जो **बास, यूकूलेले, वायलिन, वायोला, चेलो, बैंजो, मैंडोलिन और ऊद** को भी ट्यून करता है, और इसमें स्टैंडर्ड, **Drop D, DADGAD, ओपन ट्यूनिंग और 7-स्ट्रिंग गिटार** शामिल हैं। यह माइक्रोफ़ोन से सुनता है, हर तार कितने सेंट (cent) ऊँचा या नीचा है यह दिखाता है, और हर तार की रेफ़रेंस नोट बजाकर **कान से ट्यूनिंग** करने देता है। पूरा ऐप लगभग 105 KB का है, तुरंत खुलता है और Android 5.0 व उसके बाद के वर्ज़न पर चलता है, इसलिए यह **GuitarTuna जैसे भारी ट्यूनर ऐप का हल्का विकल्प** है।
 
 > ऐप का इंटरफ़ेस अंग्रेज़ी में है और इस्तेमाल बेहद आसान है: खोलिए, एक तार बजाइए, संकेतक देखिए।
 
@@ -55,11 +59,11 @@
 
 ## 📲 इंस्टॉल कैसे करें
 
-1. अपने फ़ोन पर [नवीनतम रिलीज़](https://github.com/Evilenor/LiteTuner/releases/latest) खोलिए।
-2. **`LiteTuner.apk`** डाउनलोड करके खोलिए। Android एक बार ब्राउज़र या फ़ाइल मैनेजर से इंस्टॉल की अनुमति माँगेगा।
+1. अपने फ़ोन पर [नवीनतम रिलीज़](https://github.com/Evilenor/PencilTune/releases/latest) खोलिए।
+2. **`PencilTune.apk`** डाउनलोड करके खोलिए। Android एक बार ब्राउज़र या फ़ाइल मैनेजर से इंस्टॉल की अनुमति माँगेगा।
 3. माइक्रोफ़ोन की अनुमति दीजिए और एक तार बजाइए।
 
-हर रिलीज़ के साथ `LiteTuner.apk.sha256` भी मिलती है ताकि आप डाउनलोड जाँच सकें। ज़रूरत: माइक्रोफ़ोन वाला Android 5.0 (API 21) या नया।
+हर रिलीज़ के साथ `PencilTune.apk.sha256` भी मिलती है ताकि आप डाउनलोड जाँच सकें। ज़रूरत: माइक्रोफ़ोन वाला Android 5.0 (API 21) या नया।
 
 ## 🪶 जान-बूझकर हल्का
 
@@ -71,7 +75,7 @@
 
 ## ❓ अक्सर पूछे जाने वाले सवाल
 
-**क्या LiteTuner सच में मुफ़्त और बिना विज्ञापन का है?**
+**क्या PencilTune सच में मुफ़्त और बिना विज्ञापन का है?**
 हाँ। कोई विज्ञापन, इन-ऐप ख़रीदारी, अकाउंट या एनालिटिक्स नहीं है।
 
 **गिटार की स्टैंडर्ड ट्यूनिंग के नोट क्या हैं?**
@@ -84,16 +88,16 @@
 हाँ। बास स्टैंडर्ड E1 A1 D2 G2, यूकूलेले G4 C4 E4 A4, वायलिन G3 D4 A4 E5, और ऊद अरबी ट्यूनिंग C F A D G C। क्रोमैटिक मोड किसी भी वाद्य की सबसे नज़दीकी नोट दिखाता है।
 
 **क्या यह ऑफ़लाइन चलता है? क्या यह Google Play पर है?**
-ट्यूनिंग पूरी तरह ऑफ़लाइन चलती है। ऐप हस्ताक्षरित APK के रूप में [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) पर मिलता है और वहीं से ख़ुद को अपडेट करता है।
+ट्यूनिंग पूरी तरह ऑफ़लाइन चलती है। ऐप हस्ताक्षरित APK के रूप में [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest) पर मिलता है और वहीं से ख़ुद को अपडेट करता है।
 
 **क्या यह GuitarTuna का अच्छा विकल्प है?**
-अगर आप पाठों और गेम्स की जगह तेज़, बहुत छोटा और बिना विज्ञापन वाला ट्यूनर चाहते हैं, तो हाँ। LiteTuner एक स्वतंत्र प्रोजेक्ट है और GuitarTuna या Yousician से जुड़ा नहीं है।
+अगर आप पाठों और गेम्स की जगह तेज़, बहुत छोटा और बिना विज्ञापन वाला ट्यूनर चाहते हैं, तो हाँ। PencilTune एक स्वतंत्र प्रोजेक्ट है और GuitarTuna या Yousician से जुड़ा नहीं है।
 
 ## ♥ प्रोजेक्ट का समर्थन करें
 
 <div align="center">
 
-**LiteTuner मुफ़्त है और मुफ़्त ही रहेगा: कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं, कोई लॉक फ़ीचर नहीं।**<br>
+**PencilTune मुफ़्त है और मुफ़्त ही रहेगा: कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं, कोई लॉक फ़ीचर नहीं।**<br>
 अगर इसने आपकी मदद की हो, तो आप डेवलपर का साथ दे सकते हैं।
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20The%20Evilenor%20को%20दान%20करें-FF5C7A?style=for-the-badge" alt="The Evilenor को दान करें" height="52"></a>

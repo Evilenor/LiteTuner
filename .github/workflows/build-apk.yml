@@ -63,7 +63,7 @@ jobs:
           [[ -n "$KS_PASSWORD" ]] || { echo "Required secret TUNER_KEYSTORE_PASSWORD is missing" >&2; exit 1; }
           [[ -n "$KEY_ALIAS" ]] || { echo "Required secret TUNER_KEY_ALIAS is missing" >&2; exit 1; }
           [[ -n "$KEY_PASSWORD" ]] || { echo "Required secret TUNER_KEY_PASSWORD is missing" >&2; exit 1; }
-          key_path="$RUNNER_TEMP/LiteTuner-release.jks"
+          key_path="$RUNNER_TEMP/PencilTune-release.jks"
           printf '%s' "$KS_B64" | base64 --decode > "$key_path"
           keytool -list -keystore "$key_path" -storepass "$KS_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           {
@@ -88,10 +88,13 @@ jobs:
           badging="$("$build_tools/aapt" dump badging "$apk")"
           grep -F "package: name='com.evilenor.tuner'" <<< "$badging"
           grep -F "versionName='$APP_VERSION'" <<< "$badging"
-          cp "$apk" LiteTuner.apk
+          cp "$apk" PencilTune.apk
+          sha256sum PencilTune.apk > PencilTune.apk.sha256
+          cat PencilTune.apk.sha256
+          stat --printf='APK size: %s bytes\n' PencilTune.apk
+          # The app was called LiteTuner up to 1.6.1: those installs and old links look for the old file name.
+          cp PencilTune.apk LiteTuner.apk
           sha256sum LiteTuner.apk > LiteTuner.apk.sha256
-          cat LiteTuner.apk.sha256
-          stat --printf='APK size: %s bytes\n' LiteTuner.apk
 
       - name: Verify release signing certificate matches previous release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -102,11 +105,11 @@ jobs:
           build_tools="$ANDROID_HOME/build-tools/35.0.0"
           previous_dir="$RUNNER_TEMP/previous-release"
           mkdir -p "$previous_dir"
-          if ! gh release download --repo "$GITHUB_REPOSITORY" --pattern LiteTuner.apk --dir "$previous_dir"; then
+          if ! gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$previous_dir"; then
             echo "No previous release found, skipping signer check for the first release."
             exit 0
           fi
-          prev_apk="$previous_dir/LiteTuner.apk"
+          prev_apk="$(find "$previous_dir" -name '*.apk' | sort | head -n 1)"
           previous_signer="$("$build_tools/apksigner" verify --print-certs "$prev_apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           release_signer="$("$build_tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           [[ -n "$previous_signer" && "$release_signer" == "$previous_signer" ]] || {
@@ -118,8 +121,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v5
         with:
-          name: LiteTuner-APK
+          name: PencilTune-APK
           path: |
+            PencilTune.apk
+            PencilTune.apk.sha256
             LiteTuner.apk
             LiteTuner.apk.sha256
 
@@ -136,7 +141,7 @@ jobs:
       - name: Download verified APK artifact
         uses: actions/download-artifact@v5
         with:
-          name: LiteTuner-APK
+          name: PencilTune-APK
           path: dist
 
       - name: Publish release
@@ -147,12 +152,15 @@ jobs:
         run: |
           set -euo pipefail
           NOTES="release-notes/${TAG}.md"
+          test -s dist/PencilTune.apk
+          test -s dist/PencilTune.apk.sha256
           test -s dist/LiteTuner.apk
           test -s dist/LiteTuner.apk.sha256
+          ASSETS=(dist/PencilTune.apk dist/PencilTune.apk.sha256 dist/LiteTuner.apk dist/LiteTuner.apk.sha256)
           if [ -f "$NOTES" ]; then
-            gh release create "$TAG" dist/LiteTuner.apk dist/LiteTuner.apk.sha256 \
-              --title "LiteTuner ${TAG}" --notes-file "$NOTES" --verify-tag --latest
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "PencilTune ${TAG}" --notes-file "$NOTES" --verify-tag --latest
           else
-            gh release create "$TAG" dist/LiteTuner.apk dist/LiteTuner.apk.sha256 \
-              --title "LiteTuner ${TAG}" --generate-notes --verify-tag --latest
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "PencilTune ${TAG}" --generate-notes --verify-tag --latest
           fi

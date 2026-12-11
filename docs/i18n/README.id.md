@@ -1,24 +1,28 @@
 
 <div align="center">
 
-# 🎸 LiteTuner: Aplikasi Tuner Gitar Android Gratis Tanpa Iklan
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune: Aplikasi Tuner Gitar Android Gratis Tanpa Iklan
 
 ### Tuner kromatik yang akurat dan enak dilihat, hanya sekitar 105 KB. Tanpa iklan, selamanya.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Bahasa Indonesia** · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](../../README.md#-light-by-design)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](../../README.md#requirements)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](../../README.md#-private-by-design)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20Unduh%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="Unduh APK terbaru" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20Unduh%20PencilTune.apk-FF5C7A?style=for-the-badge" alt="Unduh APK terbaru" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Donasi-2B2233?style=for-the-badge" alt="Donasi" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="Layar utama tuner gitar LiteTuner">
+<img src="../screenshots/signature.png" width="31%" alt="Layar utama tuner gitar PencilTune">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="Menyetem senar E rendah">
 &nbsp;
@@ -26,7 +30,7 @@
 
 </div>
 
-**LiteTuner** adalah **aplikasi tuner gitar untuk Android** yang gratis, tanpa iklan, tanpa akun, dan tanpa pelacakan. Ini adalah **tuner kromatik** yang akurat dan juga bisa menyetem **bass, ukulele, biola, viola, cello, banjo, mandolin, dan oud**, dengan stem standar, **Drop D, DADGAD, stem terbuka, dan gitar 7 senar**. Aplikasi mendengarkan lewat mikrofon, menunjukkan berapa cent setiap senar terlalu tinggi atau terlalu rendah, dan bisa memainkan nada acuan tiap senar agar Anda bisa **menyetem dengan telinga**. Seluruh aplikasi hanya sekitar 105 KB, langsung terbuka, dan berjalan di Android 5.0 ke atas, jadi ini **alternatif ringan untuk aplikasi tuner berat seperti GuitarTuna**.
+**PencilTune** adalah **aplikasi tuner gitar untuk Android** yang gratis, tanpa iklan, tanpa akun, dan tanpa pelacakan. Ini adalah **tuner kromatik** yang akurat dan juga bisa menyetem **bass, ukulele, biola, viola, cello, banjo, mandolin, dan oud**, dengan stem standar, **Drop D, DADGAD, stem terbuka, dan gitar 7 senar**. Aplikasi mendengarkan lewat mikrofon, menunjukkan berapa cent setiap senar terlalu tinggi atau terlalu rendah, dan bisa memainkan nada acuan tiap senar agar Anda bisa **menyetem dengan telinga**. Seluruh aplikasi hanya sekitar 105 KB, langsung terbuka, dan berjalan di Android 5.0 ke atas, jadi ini **alternatif ringan untuk aplikasi tuner berat seperti GuitarTuna**.
 
 > Tampilan aplikasi berbahasa Inggris, tetapi penggunaannya sangat mudah: buka, petik satu senar, lihat penunjuknya.
 
@@ -55,11 +59,11 @@
 
 ## 📲 Cara memasang
 
-1. Buka [rilis terbaru](https://github.com/Evilenor/LiteTuner/releases/latest) di ponsel Anda.
-2. Unduh **`LiteTuner.apk`** lalu buka. Android akan meminta izin satu kali untuk memasang dari peramban atau pengelola berkas.
+1. Buka [rilis terbaru](https://github.com/Evilenor/PencilTune/releases/latest) di ponsel Anda.
+2. Unduh **`PencilTune.apk`** lalu buka. Android akan meminta izin satu kali untuk memasang dari peramban atau pengelola berkas.
 3. Izinkan mikrofon, lalu petik satu senar.
 
-Setiap rilis juga menyertakan `LiteTuner.apk.sha256` untuk memeriksa hasil unduhan. Persyaratan: Android 5.0 (API 21) atau lebih baru dengan mikrofon.
+Setiap rilis juga menyertakan `PencilTune.apk.sha256` untuk memeriksa hasil unduhan. Persyaratan: Android 5.0 (API 21) atau lebih baru dengan mikrofon.
 
 ## 🪶 Ringan sejak desain
 
@@ -71,29 +75,29 @@ Mikrofon hanya dipakai saat layar tuner tampil. Tidak ada yang direkam, disimpan
 
 ## ❓ Pertanyaan umum
 
-**Apakah LiteTuner benar-benar gratis dan tanpa iklan?**
+**Apakah PencilTune benar-benar gratis dan tanpa iklan?**
 Ya. Tidak ada iklan, pembelian dalam aplikasi, akun, maupun analitik.
 
 **Apa saja nada stem standar gitar?**
 Dari senar paling tebal ke paling tipis: **E2 (82,41 Hz), A2 (110,00 Hz), D3 (146,83 Hz), G3 (196,00 Hz), B3 (246,94 Hz), E4 (329,63 Hz)** pada A4 = 440 Hz. Drop D menurunkan senar keenam ke D2 (73,42 Hz).
 
-**Bagaimana cara menyetem gitar dengan LiteTuner?**
+**Bagaimana cara menyetem gitar dengan PencilTune?**
 Buka aplikasi dan petik satu senar. Jika garis berada di bawah pita hijau, senar terlalu rendah, kencangkan; jika di atasnya, senar terlalu tinggi, kendurkan. Saat sudah pas, senar berubah hijau dan terdengar lonceng pendek.
 
 **Bisakah menyetem bass, ukulele, biola, dan oud?**
 Bisa. Bass standar E1 A1 D2 G2, ukulele G4 C4 E4 A4, biola G3 D4 A4 E5, dan oud stem Arab C F A D G C. Mode kromatik menampilkan nada terdekat untuk alat musik apa pun.
 
 **Apakah bisa dipakai offline? Apakah ada di Google Play?**
-Menyetem berjalan sepenuhnya offline. Aplikasi dibagikan sebagai APK bertanda tangan di [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) dan memperbarui dirinya dari sana.
+Menyetem berjalan sepenuhnya offline. Aplikasi dibagikan sebagai APK bertanda tangan di [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest) dan memperbarui dirinya dari sana.
 
 **Apakah ini alternatif GuitarTuna yang bagus?**
-Jika Anda menginginkan tuner yang cepat, sangat kecil, dan tanpa iklan dibanding pelajaran dan permainan, ya. LiteTuner adalah proyek independen dan tidak berafiliasi dengan GuitarTuna atau Yousician.
+Jika Anda menginginkan tuner yang cepat, sangat kecil, dan tanpa iklan dibanding pelajaran dan permainan, ya. PencilTune adalah proyek independen dan tidak berafiliasi dengan GuitarTuna atau Yousician.
 
 ## ♥ Dukung proyek ini
 
 <div align="center">
 
-**LiteTuner gratis dan akan tetap gratis: tanpa iklan, tanpa pelacakan, tanpa fitur terkunci.**<br>
+**PencilTune gratis dan akan tetap gratis: tanpa iklan, tanpa pelacakan, tanpa fitur terkunci.**<br>
 Jika aplikasi ini membantu, Anda bisa ikut mendukung pengembangnya.
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Donasi%20ke%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="Donasi ke The Evilenor" height="52"></a>

@@ -1,23 +1,27 @@
 <div align="center">
 
-# 🎸 LiteTuner：免費、無廣告的 Android 吉他調音器
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune：免費、無廣告的 Android 吉他調音器
 
 ### 精準又好看的半音階調音器，安裝檔只有約 105 KB，永遠沒有廣告。
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](#-輕巧)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-安裝)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](#-隱私)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20下載%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="下載最新版 APK" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20下載%20PencilTune.apk-FF5C7A?style=for-the-badge" alt="下載最新版 APK" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20贊助-2B2233?style=for-the-badge" alt="贊助" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="LiteTuner 吉他調音器主畫面">
+<img src="../screenshots/signature.png" width="31%" alt="PencilTune 吉他調音器主畫面">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="正在為低音 E 弦調音">
 &nbsp;
@@ -25,7 +29,7 @@
 
 </div>
 
-**LiteTuner** 是一款免費的 **Android 吉他調音器**（吉他調音 App、調音軟體），沒有廣告、不必註冊、不蒐集任何資料。它是精準的**半音階調音器（Chromatic Tuner）**，也能調**貝斯、烏克麗麗、小提琴、中提琴、大提琴、班鳩琴、曼陀林和烏德琴**，內建標準調弦、**Drop D、DADGAD、開放調弦和七弦吉他**等多種調弦。它透過麥克風聽音，即時顯示每條弦偏高或偏低多少音分（cent），還能播放每條弦的標準音，讓你**用耳朵調音**。整個 App 只有約 105 KB，秒開，支援 Android 5.0 以上，是 GuitarTuna 等大型調音 App 的輕量替代品。
+**PencilTune** 是一款免費的 **Android 吉他調音器**（吉他調音 App、調音軟體），沒有廣告、不必註冊、不蒐集任何資料。它是精準的**半音階調音器（Chromatic Tuner）**，也能調**貝斯、烏克麗麗、小提琴、中提琴、大提琴、班鳩琴、曼陀林和烏德琴**，內建標準調弦、**Drop D、DADGAD、開放調弦和七弦吉他**等多種調弦。它透過麥克風聽音，即時顯示每條弦偏高或偏低多少音分（cent），還能播放每條弦的標準音，讓你**用耳朵調音**。整個 App 只有約 105 KB，秒開，支援 Android 5.0 以上，是 GuitarTuna 等大型調音 App 的輕量替代品。
 
 > App 介面為英文，操作非常簡單：打開、撥一條弦、看指示就好。
 
@@ -54,11 +58,11 @@
 
 ## 📲 安裝
 
-1. 用手機打開 [最新版本](https://github.com/Evilenor/LiteTuner/releases/latest)。
-2. 下載 **`LiteTuner.apk`** 並開啟，Android 會詢問一次是否允許安裝。
+1. 用手機打開 [最新版本](https://github.com/Evilenor/PencilTune/releases/latest)。
+2. 下載 **`PencilTune.apk`** 並開啟，Android 會詢問一次是否允許安裝。
 3. 允許使用麥克風，然後撥一條弦。
 
-每個版本都附有 `LiteTuner.apk.sha256`，可用來驗證下載檔。系統需求：Android 5.0（API 21）以上，並有麥克風。
+每個版本都附有 `PencilTune.apk.sha256`，可用來驗證下載檔。系統需求：Android 5.0（API 21）以上，並有麥克風。
 
 ## 🪶 輕巧
 
@@ -70,7 +74,7 @@
 
 ## ❓ 常見問題
 
-**LiteTuner 真的免費又沒有廣告嗎？**
+**PencilTune 真的免費又沒有廣告嗎？**
 是的。沒有廣告、沒有內購、不需帳號、不做任何統計。
 
 **吉他標準調弦是哪些音？**
@@ -83,16 +87,16 @@
 可以。貝斯標準調弦 E1 A1 D2 G2，烏克麗麗 G4 C4 E4 A4，小提琴 G3 D4 A4 E5；半音階模式能顯示任何樂器所彈音符最接近的音名。
 
 **需要連網嗎？在商店下載得到嗎？**
-調音完全可以離線使用。App 以簽章 APK 發佈在 [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest)，並從那裡自動更新。
+調音完全可以離線使用。App 以簽章 APK 發佈在 [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest)，並從那裡自動更新。
 
 **它可以取代 GuitarTuna 嗎？**
-如果你要的是快速、極小、無廣告的調音器，而不是課程與遊戲，那可以。LiteTuner 是獨立專案，與 GuitarTuna 或 Yousician 沒有任何關係。
+如果你要的是快速、極小、無廣告的調音器，而不是課程與遊戲，那可以。PencilTune 是獨立專案，與 GuitarTuna 或 Yousician 沒有任何關係。
 
 ## ♥ 支持這個專案
 
 <div align="center">
 
-**LiteTuner 免費，也會一直免費：沒有廣告、沒有追蹤、沒有付費功能。**<br>
+**PencilTune 免費，也會一直免費：沒有廣告、沒有追蹤、沒有付費功能。**<br>
 如果它幫到了你，歡迎支持開發者。
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20贊助%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="贊助 The Evilenor" height="52"></a>

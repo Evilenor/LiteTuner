@@ -115,7 +115,7 @@ adb shell input swipe $((W * 28 / 100)) $((H * 90 / 100)) $((W * 72 / 100)) $((H
 # the app must really make sound: samples have to leave the tracks of the strummed strings (the releases up to 1.6.0
 # were silent and still passed every other check)
 sleep 5
-played() { adb logcat -d -s LiteTunerTone | tr -d '\r' | grep -qE "played string head=[1-9]"; }
+played() { adb logcat -d -s PencilTuneTone | tr -d '\r' | grep -qE "played string head=[1-9]"; }
 if ! played && [ "$API" -lt 26 ]; then
   # The old x86 emulator is so slow that `input swipe` collapses to DOWN, one MOVE on the start point and UP at the
   # end (seen in its logcat: the finger never crossed a string, and 1.6.0 behaved the same). A finger landing on a
@@ -125,7 +125,7 @@ if ! played && [ "$API" -lt 26 ]; then
 fi
 if ! played; then
   revive "sound check"
-  echo "FAIL: the strum made no sound"; adb logcat -d -s LiteTunerTone; fail=1
+  echo "FAIL: the strum made no sound"; adb logcat -d -s PencilTuneTone; fail=1
 fi
 # fresh start so the headstock setting is 3 + 3 again (the two single-row shots above left it in-line)
 adb shell am force-stop $PKG; sleep 1

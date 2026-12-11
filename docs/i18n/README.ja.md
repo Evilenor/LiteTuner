@@ -1,24 +1,28 @@
 
 <div align="center">
 
-# 🎸 LiteTuner：Android向け 無料・広告なしのギターチューナー
+<img src="../social-preview.svg" width="100%" alt="PencilTune (LiteTuner)">
+
+<sub>PencilTune · ex LiteTuner</sub>
+
+# 🎸 PencilTune：Android向け 無料・広告なしのギターチューナー
 
 ### 正確で見た目も美しいクロマチックチューナーが、わずか約105 KB。広告は一切ありません。
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [हिन्दी](README.hi.md) · **日本語** · [한국어](README.ko.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](../../README.md#-light-by-design)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](../../README.md#requirements)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](../../README.md#-private-by-design)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20LiteTuner.apk%20をダウンロード-FF5C7A?style=for-the-badge" alt="最新のAPKをダウンロード" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20PencilTune.apk%20をダウンロード-FF5C7A?style=for-the-badge" alt="最新のAPKをダウンロード" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20寄付する-2B2233?style=for-the-badge" alt="寄付する" height="44"></a>
 
 <br><br>
 
-<img src="../screenshots/signature.png" width="31%" alt="LiteTuner ギターチューナーのメイン画面">
+<img src="../screenshots/signature.png" width="31%" alt="PencilTune ギターチューナーのメイン画面">
 &nbsp;
 <img src="../screenshots/tuning.png" width="31%" alt="6弦（低いE）をチューニング中">
 &nbsp;
@@ -26,7 +30,7 @@
 
 </div>
 
-**LiteTuner** は、広告なし・アカウント不要・トラッキングなしの無料の **Android用ギターチューナーアプリ**です。高精度な **クロマチックチューナー** で、**ベース、ウクレレ、バイオリン、ビオラ、チェロ、バンジョー、マンドリン、ウード**もチューニングでき、レギュラー、**ドロップD、DADGAD、オープンチューニング、7弦ギター**に対応します。マイクで音を聴き、各弦が何セント（cent）高いか低いかを表示し、各弦の基準音を再生して**耳でチューニング**することもできます。アプリ全体で約105 KB、即座に起動し、Android 5.0以降で動作します。**GuitarTunaなどの重いチューナーアプリの軽量な代替**です。
+**PencilTune** は、広告なし・アカウント不要・トラッキングなしの無料の **Android用ギターチューナーアプリ**です。高精度な **クロマチックチューナー** で、**ベース、ウクレレ、バイオリン、ビオラ、チェロ、バンジョー、マンドリン、ウード**もチューニングでき、レギュラー、**ドロップD、DADGAD、オープンチューニング、7弦ギター**に対応します。マイクで音を聴き、各弦が何セント（cent）高いか低いかを表示し、各弦の基準音を再生して**耳でチューニング**することもできます。アプリ全体で約105 KB、即座に起動し、Android 5.0以降で動作します。**GuitarTunaなどの重いチューナーアプリの軽量な代替**です。
 
 > アプリの画面表示は英語ですが、操作はとても簡単です。開いて、弦を1本弾いて、インジケーターを見るだけ。
 
@@ -55,11 +59,11 @@
 
 ## 📲 インストール
 
-1. スマートフォンで[最新リリース](https://github.com/Evilenor/LiteTuner/releases/latest)を開きます。
-2. **`LiteTuner.apk`** をダウンロードして開きます。Androidがブラウザやファイル管理アプリからのインストール許可を一度だけ尋ねます。
+1. スマートフォンで[最新リリース](https://github.com/Evilenor/PencilTune/releases/latest)を開きます。
+2. **`PencilTune.apk`** をダウンロードして開きます。Androidがブラウザやファイル管理アプリからのインストール許可を一度だけ尋ねます。
 3. マイクを許可して、弦を弾きます。
 
-各リリースにはダウンロードの検証用に `LiteTuner.apk.sha256` が付属します。動作環境：マイク付きのAndroid 5.0（API 21）以降。
+各リリースにはダウンロードの検証用に `PencilTune.apk.sha256` が付属します。動作環境：マイク付きのAndroid 5.0（API 21）以降。
 
 ## 🪶 軽さにこだわり
 
@@ -71,7 +75,7 @@
 
 ## ❓ よくある質問
 
-**LiteTunerは本当に無料で広告なしですか？**
+**PencilTuneは本当に無料で広告なしですか？**
 はい。広告、アプリ内課金、アカウント、アナリティクスはありません。
 
 **ギターのレギュラーチューニングの音は？**
@@ -84,16 +88,16 @@
 はい。ベースはE1 A1 D2 G2、ウクレレはG4 C4 E4 A4、バイオリンはG3 D4 A4 E5、ウードはアラビア式のC F A D G C。クロマチックモードならどんな楽器でも最も近い音名がわかります。
 
 **オフラインで使えますか？ Google Playにありますか？**
-チューニングは完全にオフラインで動作します。アプリは署名済みAPKとして[GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest)で配布され、そこから自動で更新されます。
+チューニングは完全にオフラインで動作します。アプリは署名済みAPKとして[GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest)で配布され、そこから自動で更新されます。
 
 **GuitarTunaの代わりになりますか？**
-レッスンやゲームより、速くて小さい広告なしのチューナーが欲しいならおすすめです。LiteTunerは独立したプロジェクトで、GuitarTunaやYousicianとは関係ありません。
+レッスンやゲームより、速くて小さい広告なしのチューナーが欲しいならおすすめです。PencilTuneは独立したプロジェクトで、GuitarTunaやYousicianとは関係ありません。
 
 ## ♥ プロジェクトを応援する
 
 <div align="center">
 
-**LiteTunerは無料で、これからも無料です。広告なし、トラッキングなし、機能制限なし。**<br>
+**PencilTuneは無料で、これからも無料です。広告なし、トラッキングなし、機能制限なし。**<br>
 お役に立てたなら、開発者を応援していただけると嬉しいです。
 
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20The%20Evilenor%20に寄付する-FF5C7A?style=for-the-badge" alt="The Evilenorに寄付する" height="52"></a>

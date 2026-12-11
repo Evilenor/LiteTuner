@@ -1,21 +1,25 @@
 <div align="center">
 
-# 🎸 LiteTuner: Free Guitar Tuner App for Android
+<img src="docs/social-preview.svg" width="100%" alt="PencilTune, a free guitar tuner app for Android by The Evilenor">
+
+# 🎸 PencilTune: Free Guitar Tuner App for Android
 
 ### A precise, good-looking chromatic tuner in about 105 KB. No ads, ever.
 
+<sub>PencilTune was called LiteTuner up to version 1.6.1. Same app, new name.</sub>
+
 **English** · [简体中文](docs/i18n/README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [Español](docs/i18n/README.es.md) · [Português](docs/i18n/README.pt-BR.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Italiano](docs/i18n/README.it.md) · [Русский](docs/i18n/README.ru.md) · [Українська](docs/i18n/README.uk.md) · [Polski](docs/i18n/README.pl.md) · [Türkçe](docs/i18n/README.tr.md) · [العربية](docs/i18n/README.ar.md) · [فارسی](docs/i18n/README.fa.md) · [हिन्दी](docs/i18n/README.hi.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Bahasa Indonesia](docs/i18n/README.id.md) · [Tiếng Việt](docs/i18n/README.vi.md)
 
-[![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
 [![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](#-light-by-design)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#requirements)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](#-private-by-design)
 
-[![Build](https://img.shields.io/github/actions/workflow/status/Evilenor/LiteTuner/build-apk.yml?style=flat-square&label=build)](https://github.com/Evilenor/LiteTuner/actions/workflows/build-apk.yml)
-[![Emulator tests](https://img.shields.io/github/actions/workflow/status/Evilenor/LiteTuner/emulator-test.yml?style=flat-square&label=android%205%E2%80%9315)](https://github.com/Evilenor/LiteTuner/actions/workflows/emulator-test.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/Evilenor/PencilTune/build-apk.yml?style=flat-square&label=build)](https://github.com/Evilenor/PencilTune/actions/workflows/build-apk.yml)
+[![Emulator tests](https://img.shields.io/github/actions/workflow/status/Evilenor/PencilTune/emulator-test.yml?style=flat-square&label=android%205%E2%80%9315)](https://github.com/Evilenor/PencilTune/actions/workflows/emulator-test.yml)
 [![License](https://img.shields.io/badge/license-proprietary-lightgrey?style=flat-square)](LICENSE)
 
-<a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20Download%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="Download the latest APK" height="44"></a>
+<a href="https://github.com/Evilenor/PencilTune/releases/latest"><img src="https://img.shields.io/badge/⬇%20Download%20PencilTune.apk-FF5C7A?style=for-the-badge" alt="Download the latest APK" height="44"></a>
 &nbsp;
 <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Donate-2B2233?style=for-the-badge" alt="Donate" height="44"></a>
 
@@ -31,11 +35,11 @@
 
 </div>
 
-**LiteTuner** is a free **guitar tuner app for Android** with no ads, no account and no tracking. It is an accurate **chromatic tuner** that also tunes **bass, ukulele, violin, viola, cello, banjo, mandolin and oud**, with standard, **Drop D, DADGAD, open and 7-string tunings**. It listens through the microphone, shows how many cents sharp or flat each string is, and can play every string's reference note so you can **tune by ear**. The whole app is about 105 KB, starts instantly and runs on Android 5.0 and newer, so it is a light **alternative to heavy tuner apps such as GuitarTuna**.
+**PencilTune** is a free **guitar tuner app for Android** with no ads, no account and no tracking. It is an accurate **chromatic tuner** that also tunes **bass, ukulele, violin, viola, cello, banjo, mandolin and oud**, with standard, **Drop D, DADGAD, open and 7-string tunings**. It listens through the microphone, shows how many cents sharp or flat each string is, and can play every string's reference note so you can **tune by ear**. The whole app is about 105 KB, starts instantly and runs on Android 5.0 and newer, so it is a light **alternative to heavy tuner apps such as GuitarTuna**.
 
 ---
 
-## 💡 Why LiteTuner exists
+## 💡 Why PencilTune exists
 
 Every tuner I tried got in the way of tuning:
 
@@ -48,7 +52,15 @@ So I built the tuner I wanted, with one goal: **the best tuner you can fit in un
 
 — **The Evilenor**
 
-## ✨ What's new in 1.6.1
+## ✨ What's new in 1.7.0
+
+| | |
+|---|---|
+| ✏️ **New name** | LiteTuner is now **PencilTune**, after the pencil that draws your pitch. It updates over the installed app and keeps your settings. |
+| 🎨 **New icon** | A guitar pick on graph paper, with the pencil bringing a note onto the in-tune line. |
+
+<details>
+<summary><b>What came in 1.6.1</b></summary>
 
 | | |
 |---|---|
@@ -56,6 +68,8 @@ So I built the tuner I wanted, with one goal: **the best tuner you can fit in un
 | 🎻 **A voice per instrument** | Guitar, bass, ukulele, bowed strings, banjo, mandolin and oud each sound like themselves, exactly on pitch for your A4. |
 | 🎵 **Note button above Auto** | The ♪ Note button now sits right on top of Auto. |
 | 🎸 **Better strumming** | Turning your finger back sounds the last string again, and the volume keys set the note loudness. |
+
+</details>
 
 <details>
 <summary><b>What came in 1.6.0</b></summary>
@@ -142,17 +156,17 @@ The microphone is used only while the tuner is on screen. Nothing is recorded, s
 
 ## 📲 Install
 
-1. Open the [latest release](https://github.com/Evilenor/LiteTuner/releases/latest) on your phone.
-2. Download **`LiteTuner.apk`** and open it. Android asks once to allow installs from your browser or file manager.
+1. Open the [latest release](https://github.com/Evilenor/PencilTune/releases/latest) on your phone.
+2. Download **`PencilTune.apk`** and open it. Android asks once to allow installs from your browser or file manager.
 3. Allow the microphone, then play a string.
 
-**Verify the download (optional).** Every release also contains `LiteTuner.apk.sha256`:
+**Verify the download (optional).** Every release also contains `PencilTune.apk.sha256`:
 
 ```bash
-sha256sum -c LiteTuner.apk.sha256
+sha256sum -c PencilTune.apk.sha256
 ```
 
-On Windows PowerShell, compare `(Get-FileHash LiteTuner.apk -Algorithm SHA256).Hash` with the file.
+On Windows PowerShell, compare `(Get-FileHash PencilTune.apk -Algorithm SHA256).Hash` with the file.
 
 ### Requirements
 
@@ -171,10 +185,10 @@ GitHub Actions builds, tests, signs and publishes each release when a `v*` tag m
 
 ## ❓ FAQ
 
-**Is LiteTuner really free and without ads?**
+**Is PencilTune really free and without ads?**
 Yes. No ads, no in-app purchases, no account, no analytics. The microphone is used only while the tuner is on screen and nothing is recorded or sent.
 
-**How do I tune a guitar with LiteTuner?**
+**How do I tune a guitar with PencilTune?**
 Open the app, allow the microphone and pluck a string. In Auto mode the tuner finds the string by itself. If the pencil line is below the green band the string is flat, so tighten it; above the band it is sharp, so loosen it. When the string is in tune it turns green and you hear a short chime.
 
 **What are the notes of standard guitar tuning?**
@@ -190,19 +204,19 @@ Yes. Turn on ♪ Note and tap a peg to hear that string's exact pitch, or slide 
 The two-stage YIN pitch detector reads test signals to a fraction of a cent and is unit-tested on every string of every tuning. Pro mode calls a string in tune within ±3 cents, Relaxed within ±5 cents.
 
 **Does it work offline? Is it on Google Play?**
-Tuning works fully offline; the internet is used only to check GitHub for updates, and that can be turned off. The app is distributed as a signed APK on [GitHub Releases](https://github.com/Evilenor/LiteTuner/releases/latest) and updates itself from there.
+Tuning works fully offline; the internet is used only to check GitHub for updates, and that can be turned off. The app is distributed as a signed APK on [GitHub Releases](https://github.com/Evilenor/PencilTune/releases/latest) and updates itself from there.
 
 **Which phones does it support? What language is the app in?**
 Any Android phone or tablet with Android 5.0 or newer and a microphone. The app's interface is in English.
 
 **Is it a good GuitarTuna alternative?**
-If you want a fast, tiny and ad-free tuner rather than lessons and games, yes: LiteTuner is about 105 KB instead of tens of megabytes and opens straight into tuning. LiteTuner is an independent project and is not affiliated with GuitarTuna or Yousician.
+If you want a fast, tiny and ad-free tuner rather than lessons and games, yes: PencilTune is about 105 KB instead of tens of megabytes and opens straight into tuning. PencilTune is an independent project and is not affiliated with GuitarTuna or Yousician.
 
 ## ♥ Support the project
 
 <div align="center">
 
-**LiteTuner is free and will stay free: no ads, no tracking, no locked features.**<br>
+**PencilTune is free and will stay free: no ads, no tracking, no locked features.**<br>
 If it saved your ears, your time or a string, you can keep it going.
 
 <br>

@@ -10,7 +10,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 /**
- * Quick Settings tile: pull the shade down, tap LiteTuner, the tuner opens already listening.
+ * Quick Settings tile: pull the shade down, tap PencilTune, the tuner opens already listening.
  * Only the system can bind this service (BIND_QUICK_SETTINGS_TILE). API 24+; never instantiated below that.
  */
 @TargetApi(Build.VERSION_CODES.N)

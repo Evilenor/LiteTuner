@@ -53,7 +53,7 @@ object ToneSynth {
     private const val LENGTH_MS = 2600
     private const val CACHE_MAX = 16
     private const val LAYER_GAIN = 0.9f
-    private const val TAG = "LiteTunerTone"
+    private const val TAG = "PencilTuneTone"
 
     /** The instrument whose sound is played; set when the instrument changes. */
     @Volatile var voice = Voice.GUITAR

@@ -28,7 +28,7 @@ import kotlin.math.sqrt
 /**
  * The whole tuner screen in ONE view, drawn straight on the Canvas: a glowing arc meter with the big note in
  * the middle, the guitar headstock (or a row of pegs) with a button per string, and a few chips.
- * No layouts to inflate, no bitmaps, nothing allocated while drawing, which is what keeps LiteTuner light and quick.
+ * No layouts to inflate, no bitmaps, nothing allocated while drawing, which is what keeps PencilTune light and quick.
  */
 class TunerView(ctx: Context) : View(ctx) {
 

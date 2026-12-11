@@ -88,7 +88,7 @@ class DiagActivity : Activity() {
         copy.background = Ui.tap(this, Palette.accent, 26f)
         copy.setOnClickListener {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("LiteTuner microphone check", report))
+            cm.setPrimaryClip(ClipData.newPlainText("PencilTune microphone check", report))
             Ui.toast(this, "Copied")
         }
         col.addView(copy, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
