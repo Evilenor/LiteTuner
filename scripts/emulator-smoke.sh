@@ -115,7 +115,15 @@ adb shell input swipe $((W * 28 / 100)) $((H * 90 / 100)) $((W * 72 / 100)) $((H
 # the app must really make sound: samples have to leave the tracks of the strummed strings (the releases up to 1.6.0
 # were silent and still passed every other check)
 sleep 5
-if ! adb logcat -d -s LiteTunerTone | tr -d '\r' | grep -qE "played string head=[1-9]"; then
+played() { adb logcat -d -s LiteTunerTone | tr -d '\r' | grep -qE "played string head=[1-9]"; }
+if ! played && [ "$API" -lt 26 ]; then
+  # The old x86 emulator is so slow that `input swipe` collapses to DOWN, one MOVE on the start point and UP at the
+  # end (seen in its logcat: the finger never crossed a string, and 1.6.0 behaved the same). A finger landing on a
+  # string of the neck plays it through the very same layered path, so that is what is checked here instead.
+  echo "note: API $API: the swipe gave no move across the strings; landing a finger on a string instead"
+  adb shell input tap $((W * 50 / 100)) $((H * 90 / 100)); sleep 5
+fi
+if ! played; then
   revive "sound check"
   echo "FAIL: the strum made no sound"; adb logcat -d -s LiteTunerTone; fail=1
 fi
