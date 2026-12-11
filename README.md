@@ -6,8 +6,6 @@
 
 ### A precise, good-looking chromatic tuner in about 105 KB. No ads, ever.
 
-<sub>PencilTune was called LiteTuner up to version 1.6.1. Same app, new name.</sub>
-
 **English** · [简体中文](docs/i18n/README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [Español](docs/i18n/README.es.md) · [Português](docs/i18n/README.pt-BR.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Italiano](docs/i18n/README.it.md) · [Русский](docs/i18n/README.ru.md) · [Українська](docs/i18n/README.uk.md) · [Polski](docs/i18n/README.pl.md) · [Türkçe](docs/i18n/README.tr.md) · [العربية](docs/i18n/README.ar.md) · [فارسی](docs/i18n/README.fa.md) · [हिन्दी](docs/i18n/README.hi.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Bahasa Indonesia](docs/i18n/README.id.md) · [Tiếng Việt](docs/i18n/README.vi.md)
 
 [![Release](https://img.shields.io/github/v/release/Evilenor/PencilTune?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/PencilTune/releases/latest)
@@ -56,7 +54,7 @@ So I built the tuner I wanted, with one goal: **the best tuner you can fit in un
 
 | | |
 |---|---|
-| ✏️ **New name** | LiteTuner is now **PencilTune**, after the pencil that draws your pitch. It updates over the installed app and keeps your settings. |
+| ✏️ **PencilTune** | Named after the pencil that draws your pitch. It updates over the installed app and keeps your settings. |
 | 🎨 **New icon** | A guitar pick on graph paper, with the pencil bringing a note onto the in-tune line. |
 
 <details>
