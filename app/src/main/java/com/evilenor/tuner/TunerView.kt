@@ -881,7 +881,9 @@ class TunerView(ctx: Context) : View(ctx) {
         pText.textSize = 17f * sp
         pText.color = hc
         pText.textAlign = Paint.Align.CENTER
-        val inTune = micState == 0 && ((s.hasReading && s.inTune) || (!s.hasReading && engine.allTuned))
+        // the tick and the arrows belong to the tuning hints, not to the "tune by ear" line of a sounding note
+        val tuningHint = ringing < 0
+        val inTune = tuningHint && micState == 0 && ((s.hasReading && s.inTune) || (!s.hasReading && engine.allTuned))
         val tw = pText.measureText(hint)
         val off = if (inTune) 13f * d else 0f
         centerText(c, hint, cx + off, hintY)
@@ -891,7 +893,7 @@ class TunerView(ctx: Context) : View(ctx) {
             pLine.color = Palette.good
             c.drawLine(bx - 9f * d, hintY + 0.5f * d, bx - 4f * d, hintY + 6f * d, pLine)
             c.drawLine(bx - 4f * d, hintY + 6f * d, bx + 6f * d, hintY - 6f * d, pLine)
-        } else if (micState == 0 && s.hasReading) {
+        } else if (tuningHint && micState == 0 && s.hasReading) {
             // an arrow pointing the way the string has to go
             val up = s.cents < 0f
             val ax = cx - tw / 2f - 18f * d

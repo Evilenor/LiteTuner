@@ -1,5 +1,18 @@
 # LiteTuner Changelog
 
+## 1.6.0 - 2026-12-11
+The pencil signs the tuner, the headstock can be strummed, and updates show up on the tuner screen.
+
+- New: when nothing is playing, the pencil writes **Made with ♥ by The Evilenor** in one unbroken stroke and fills the heart. It fades the moment a string sounds and writes again after a couple of quiet seconds. The first launch gets a slower welcome with a silent shimmer across the strings. Tapping the paper writes it again.
+- New: **strum the headstock.** A string on the neck sounds as soon as the finger lands on it, and sliding across the neck rings every string crossed, each one still ringing under the next (with Note on). Tones are cached and prepared in the background, so the first touch does not wait.
+- New: **update badge** in the top bar, with a sheet showing the release notes and one button. It replaces the bar at the bottom of the screen, so the headstock keeps its full height.
+- Changed: the Note switch is a round button with a drawn music note.
+- Fixed: the "Tune by ear" line of a sounding note could show a green tick or a tune up / down arrow left over from the tuning hints.
+- CI: screenshots of the pencil tuning and signing, the update sheet and a strum; every adb call has a timeout, and a lost emulator is reported as a warning (that run is then partial) instead of hanging the job.
+- Notice: credit for the Hershey font data the signature is drawn from.
+- README rewritten with new screenshots, the full list of instruments and the support section; a Sponsor button on the repository.
+- Known limits: accuracy with real instruments and microphones is still verified on test signals and emulators only.
+
 ## 1.5.0 - 2026-12-10
 The headstock gets a maker's mark, a donate pick, and a Note button for tuning by ear.
 

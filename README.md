@@ -2,10 +2,10 @@
 
 # 🎸 LiteTuner
 
-### The tuner that just works. Precise to a fraction of a cent, about 100 KB, no ads, ever.
+### A precise, good-looking tuner in about 105 KB. No ads, ever.
 
 [![Release](https://img.shields.io/github/v/release/Evilenor/LiteTuner?style=for-the-badge&color=FF5C7A&label=release)](https://github.com/Evilenor/LiteTuner/releases/latest)
-[![APK size](https://img.shields.io/badge/APK-~100%20KB-2B2233?style=for-the-badge)](#-why-litetuner-exists)
+[![APK size](https://img.shields.io/badge/APK-~105%20KB-2B2233?style=for-the-badge)](#-light-by-design)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#requirements)
 [![No ads](https://img.shields.io/badge/ads-none-1FA971?style=for-the-badge)](#-private-by-design)
 
@@ -15,15 +15,17 @@
 
 <a href="https://github.com/Evilenor/LiteTuner/releases/latest"><img src="https://img.shields.io/badge/⬇%20Download%20LiteTuner.apk-FF5C7A?style=for-the-badge" alt="Download the latest APK" height="44"></a>
 &nbsp;
-<a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Support%20the%20project-2B2233?style=for-the-badge" alt="Donate" height="44"></a>
+<a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Donate-2B2233?style=for-the-badge" alt="Donate" height="44"></a>
 
 <br><br>
 
-<img src="docs/screenshots/headstock.png" width="31%" alt="Headstock with The Evilenor mark and the donate pick">
+<img src="docs/screenshots/signature.png" width="31%" alt="The pencil writes: Made with love by The Evilenor">
 &nbsp;
-<img src="docs/screenshots/in-tune.png" width="31%" alt="Low E in tune, drawn by the pencil on graph paper">
+<img src="docs/screenshots/tuning.png" width="31%" alt="Tuning the low E: the pencil draws the pitch">
 &nbsp;
-<img src="docs/screenshots/tune-by-ear.png" width="31%" alt="Note on: the low E reference tone is sounding">
+<img src="docs/screenshots/strum.png" width="31%" alt="Strings strummed on the headstock, sounding">
+
+**[Download](#-install) · [Features](#-features) · [Screenshots](#-screenshots) · [Instruments](#-instruments-and-tunings) · [Support](#-support-the-project)**
 
 </div>
 
@@ -33,59 +35,84 @@
 
 Every tuner I tried got in the way of tuning:
 
-- **Not accurate.** Many free tuners jump around, or read a low E an octave up, so you never know if the string is really in tune.
+- **Not accurate.** The needle jumps around, or a low E reads an octave up, so you never know if the string is really in tune.
 - **Not pleasant to look at.** Cluttered screens, tiny needles, menus before you can play a note.
 - **Too heavy.** Tens of megabytes, slow to start on an ordinary phone, and sometimes they just do not load.
-- **Ads.** A full-screen ad right when you want to tune before a gig is the last thing you need.
+- **Ads.** A full-screen ad right when you want to tune is the last thing anyone needs.
 
-So I built the tuner I wanted: **the best tuner in the world in under one megabyte**, with a design that is a pleasure to use and settings anyone can understand. It opens already listening, it is precise, it is about 100 KB, and it will never show an ad.
+So I built the tuner I wanted, with one goal: **the best tuner you can fit in under one megabyte**, with a design that is a joy to use and settings anyone can understand.
 
 — **The Evilenor**
 
-
-## ✨ What's new in 1.5.0
+## ✨ What's new in 1.6.0
 
 | | |
 |---|---|
-| **The Evilenor mark** | The headstock is signed like a real guitar: "THE" between fine rules, **EVILENOR** in heavy ink on a coral shadow, an underline with a coral diamond. On a 3 + 3 headstock it sizes itself to the room between the pegs; on single-row headstocks (ukulele, violin, mandolin, banjo, oud, guitar in 6-in-line style) it gets a band of its own above the pegs. |
-| **Donate pick** | A guitar pick with a softly beating heart on the headstock, for every instrument that has one. One tap opens the support page. |
-| **♪ Note: tune by ear** | Turn Note on and tap any peg or string: you hear that string's exact reference pitch, the string vibrates on the neck, and the screen shows the target frequency. Auto keeps listening while you tune. |
-
-## 📸 Every mode, in daylight
-
-<div align="center">
-
-| Play a string | Flat: tune up | In tune |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/headstock.png" width="250" alt="Idle, ready to listen"> | <img src="docs/screenshots/flat.png" width="250" alt="Low E 18 cents flat"> | <img src="docs/screenshots/in-tune.png" width="250" alt="Low E in tune"> |
-| **Tune by ear (♪ Note)** | **Bass** | **Chromatic** |
-| <img src="docs/screenshots/tune-by-ear.png" width="250" alt="Reference tone sounding"> | <img src="docs/screenshots/bass.png" width="250" alt="Bass tuning"> | <img src="docs/screenshots/chromatic.png" width="250" alt="Chromatic mode"> |
-| **Violin (single-row headstock)** | **Settings** | **Night theme** |
-| <img src="docs/screenshots/violin.png" width="250" alt="Violin tuning, with the mark and the donate pick above the pegs"> | <img src="docs/screenshots/settings.png" width="250" alt="Settings"> | <img src="docs/screenshots/night.png" width="250" alt="Night theme, in tune"> |
-
-<sub>Captured on an Android 14 emulator by CI; a generated test tone stands in for the guitar.</sub>
-
-</div>
+| ✏️ **A pencil that signs** | When nothing is playing, the pencil writes *Made with ♥ by The Evilenor* in one unbroken stroke. The first launch gets a slow welcome; tap the paper to see it again. Pluck a string and it steps aside at once. |
+| 🎸 **Strum the headstock** | Touch a string on the neck and it sounds. Slide your finger across and every string you cross rings together, so you can hear what an in-tune instrument sounds like. |
+| 🎵 **Round Note button** | A clear on / off button with a drawn music note for tuning by ear. |
+| ⬇️ **Update badge** | A new version shows up on the tuner screen. Tap it to read the release notes and update with one button. |
 
 ## 🎯 Features
 
-- **Opens already listening.** No splash, no account, no menus in the way: launch, play, tune.
-- **A pencil on graph paper.** Your pitch is drawn live like a strip-chart recorder: up is sharp, down is flat, the green band is in tune. Each string is written on the paper with its name and a check where it came in tune.
-- **Auto, Manual and Chromatic.** Auto finds the string you play, even while other strings still ring, and moves on to the next string by itself after the chime. Manual locks one string. Chromatic shows the nearest note.
-- **Tune by ear.** The ♪ Note button turns every peg into a reference tone, synthesised on the fly from pure harmonics, so it is exactly on pitch for your A4.
-- **Precise.** Two-stage YIN pitch detection reads to a fraction of a cent. Low strings a phone microphone barely hears (low E, bass B) are not read an octave up, and mains hum from a charger does not shift the reading. Unit-tested on every string of every tuning, with weak fundamentals, noisy rooms and hum.
-- **Instruments.** Guitar (standard, half and full step down, Drop D / C / B, double drop D, baritone, DADGAD, open D / G / E / A / C, Nashville, 7-string, 12-string), bass (4, 5 and 6 string, drop D, down tunings), ukulele (standard, low G, baritone), violin, viola, cello, banjo, mandolin, oud and chromatic.
-- **Simple settings.** A4 from 400 to 480 Hz, sharps or flats, letters or solfege, Pro (±3 cents) or Relaxed (±5 cents), chime and vibration when in tune, night / day / system theme, keep screen on, and a microphone check.
-- **Quick access.** Quick Settings tile (Android 7+) and launcher shortcut.
-- **Safe built-in updater.** Checks GitHub Releases when the app opens and only offers **Install** for an update whose size and SHA-256 both verify, signed with the same key. Anything that cannot be verified is refused.
+**Tuning**
+- **Opens already listening.** No account, no menus in the way: launch, play, tune.
+- **A pencil on graph paper.** Your pitch is drawn live like a strip-chart recorder: up is sharp, down is flat, the green band is in tune. Each string is written on the paper by name, with a check where it came in tune.
+- **Auto, Manual and Chromatic.** Auto finds the string you play, even while others still ring, and moves on by itself after the chime. Manual locks one string. Chromatic shows the nearest note.
+- **Two-stage YIN pitch detection.** Reads test signals to a fraction of a cent, guards against octave errors on low strings and rejects mains hum. Unit-tested on every string of every tuning.
+
+**Tune by ear**
+- **♪ Note.** Tap a peg and hear that string's exact reference pitch, synthesised live for your A4.
+- **Strum.** Slide across the neck to hear the whole tuning.
+
+**Comfort**
+- Remembers your instrument, tuning and settings.
+- A4 from 400 to 480 Hz, sharps or flats, letters or solfège, Pro (±3 cents) or Relaxed (±5 cents).
+- Chime and vibration when in tune, day / night / system theme, keep screen on, microphone check.
+- 3 + 3 or 6-in-line headstock for guitar and bass.
+- Quick Settings tile (Android 7+) and launcher shortcut.
+- Built-in updater that only installs a download whose size and SHA-256 verify and whose signing key matches.
+
+## 📸 Screenshots
+
+<div align="center">
+
+| Flat: tune up | In tune | Tune by ear |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/flat.png" width="250" alt="Low E flat"> | <img src="docs/screenshots/in-tune.png" width="250" alt="Low E in tune"> | <img src="docs/screenshots/tune-by-ear.png" width="250" alt="Reference tone sounding"> |
+| **Ready** | **Bass** | **Violin** |
+| <img src="docs/screenshots/headstock.png" width="250" alt="Headstock with The Evilenor mark"> | <img src="docs/screenshots/bass.png" width="250" alt="Bass tuning"> | <img src="docs/screenshots/violin.png" width="250" alt="Violin tuning"> |
+| **Chromatic** | **New version** | **Settings** |
+| <img src="docs/screenshots/chromatic.png" width="250" alt="Chromatic mode"> | <img src="docs/screenshots/update.png" width="250" alt="Update sheet with release notes"> | <img src="docs/screenshots/settings.png" width="250" alt="Settings"> |
+| **Night: signature** | **Night: in tune** | |
+| <img src="docs/screenshots/signature-night.png" width="250" alt="Night theme signature"> | <img src="docs/screenshots/night.png" width="250" alt="Night theme in tune"> | |
+
+<sub>Captured on an Android 14 emulator by CI. A generated test signal stands in for the instrument, and the update notes are sample text.</sub>
+
+</div>
+
+## 🎼 Instruments and tunings
+
+| Instrument | Tunings |
+|---|---|
+| **Guitar** | Standard · Half step down · Full step down · Drop D · Drop C · Double drop D · Drop B · Baritone · DADGAD · Open D, G, E, A, C · Nashville · 7-string standard · 7-string drop A · 12-string |
+| **Bass** | 4-string standard, drop D, half and full step down · 5-string · 6-string |
+| **Ukulele** | Standard (high G) · Low G · Baritone |
+| **Violin · Viola · Cello** | Standard |
+| **Banjo** | Open G (5-string) |
+| **Mandolin** | Standard |
+| **Oud** | Arabic (C F A D G C) |
+| **Chromatic** | Any note |
+
+On the 12-string, the second string of the B and high E pairs has the same pitch as the first, so pick it by hand on the headstock.
 
 ## 🪶 Light by design
 
 | | |
 |---|---|
-| **Tiny** | About 100 KB release APK. Zero dependencies: platform APIs only, R8-shrunk. No fonts or sound files bundled: the headstock, the pencil and every tone are drawn or synthesised live. |
-| **Fast on any phone** | Pitch detection runs on one background thread with preallocated buffers. Tested by CI on Android 5, 8, 11, 14 and 15. |
-| **Easy on the battery** | The microphone is released when the app leaves the screen, and an idle screen stops redrawing. |
+| **Tiny** | About 105 KB. Zero libraries, no bundled fonts or sound files: the headstock, the pencil and every tone are drawn or synthesised live. |
+| **Runs on old phones** | Android 5.0 and up. CI runs it on emulators from Android 5 to 15. |
+| **Easy on the battery** | The microphone is released when you leave the app, and an idle screen stops redrawing. |
 
 ## 🔒 Private by design
 
@@ -93,15 +120,15 @@ The microphone is used only while the tuner is on screen. Nothing is recorded, s
 
 | Permission | Why |
 |---|---|
-| `RECORD_AUDIO` | Hear the instrument. Active only while the tuner is on screen. |
-| `INTERNET` | Optional update check against GitHub Releases. |
+| `RECORD_AUDIO` | Hear the instrument. |
+| `INTERNET` | Check GitHub Releases for updates (can be turned off). |
 | `REQUEST_INSTALL_PACKAGES` | Hand a verified update to the Android installer. |
 
 ## 📲 Install
 
 1. Open the [latest release](https://github.com/Evilenor/LiteTuner/releases/latest) on your phone.
 2. Download **`LiteTuner.apk`** and open it. Android asks once to allow installs from your browser or file manager.
-3. Allow the microphone when asked, then play a string.
+3. Allow the microphone, then play a string.
 
 **Verify the download (optional).** Every release also contains `LiteTuner.apk.sha256`:
 
@@ -109,7 +136,7 @@ The microphone is used only while the tuner is on screen. Nothing is recorded, s
 sha256sum -c LiteTuner.apk.sha256
 ```
 
-On Windows PowerShell: `(Get-FileHash LiteTuner.apk -Algorithm SHA256).Hash` and compare with the file.
+On Windows PowerShell, compare `(Get-FileHash LiteTuner.apk -Algorithm SHA256).Hash` with the file.
 
 ### Requirements
 
@@ -124,17 +151,22 @@ Requires JDK 17 and the Android SDK (API 35).
 ./gradlew assembleRelease        # app/build/outputs/apk/release/
 ```
 
-Releases are built, tested, signed and published by GitHub Actions when a `v*` tag is pushed (the tag must match `versionName`). See the [Changelog](CHANGELOG.md) and [Security](docs/SECURITY.md).
+GitHub Actions builds, tests, signs and publishes each release when a `v*` tag matching `versionName` is pushed. See the [Changelog](CHANGELOG.md), [Security](docs/SECURITY.md) and [Notice](NOTICE).
 
-## ♥ Support
-
-LiteTuner is free and will stay free, with no ads and no tracking. If it saves you time or a string, you can support its development:
+## ♥ Support the project
 
 <div align="center">
 
-<a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Donate%20to%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="Donate" height="48"></a>
+**LiteTuner is free and will stay free: no ads, no tracking, no locked features.**<br>
+If it saved your ears, your time or a string, you can keep it going.
 
-<sub>Or tap the pick on the headstock inside the app.</sub>
+<br>
+
+<a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/♥%20Donate%20to%20The%20Evilenor-FF5C7A?style=for-the-badge" alt="Donate to The Evilenor" height="52"></a>
+
+<sub><a href="https://the-evilenor.vercel.app/support">the-evilenor.vercel.app/support</a> · or tap the pick on the headstock inside the app</sub>
+
+⭐ A star on this repository helps too.
 
 </div>
 
